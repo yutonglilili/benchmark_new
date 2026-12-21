@@ -730,6 +730,10 @@ def development_succeeded(row: dict, seeds: list[int]) -> bool:
                 and trial.get('execution_success') is True for trial in trials))
 
 
+def _has_stage_progress(task):
+    return not {'combo_skill_tasks', 'frozen_tasks'}.isdisjoint(Path(task['task_file']).parts)
+
+
 def summarize(trials: list[dict], seeds: list[int], *, combo_task: bool = False) -> dict:
     completed = [t for t in trials if t.get("status") == "complete"]
     if combo_task and any('progress' not in trial for trial in completed):
@@ -742,7 +746,7 @@ def summarize(trials: list[dict], seeds: list[int], *, combo_task: bool = False)
             "missing_seeds": [s for s in seeds if s not in done],
             "complete": len(done) == len(seeds), "success_count": successes,
             "success_rate": successes / len(completed) if completed else None,
-            "mean_progress_score": round(sum(progress_scores) / len(progress_scores), 2)
+            "mean_progress_score": sum(progress_scores) / len(progress_scores)
                 if progress_scores else None,
             "reward_sum": sum(t.get("reward", 0.) for t in completed),
             "execution_success_count": sum(bool(t.get("execution_success")) for t in completed)}
@@ -908,7 +912,7 @@ class TrialExecutor:
         if result.exists():
             prior = json.loads(result.read_text())
             if prior["status"] == "complete":
-                if 'combo_skill_tasks' in Path(self.task['task_file']).parts and 'progress' not in prior:
+                if _has_stage_progress(self.task) and 'progress' not in prior:
                     raise ValueError(f'Completed combination-task trial has no progress: {result}')
                 return prior
         write_json(manifest, identity)
@@ -943,7 +947,7 @@ class TrialExecutor:
                 raise RuntimeError(f"Native evaluator has no terminal result for seed {seed}: {native}")
             if trial.get("executed_code_sha256") != identity["code_sha256"]:
                 raise RuntimeError(f"Executed policy differs from submitted policy: {native}")
-            if 'combo_skill_tasks' in Path(self.task['task_file']).parts and 'progress' not in trial:
+            if _has_stage_progress(self.task) and 'progress' not in trial:
                 raise RuntimeError(f'Combination-task trial has no subtask progress: {native}')
             row.update(trial, instance_id=seed, status="complete", native_result=str(native), returncode=rc)
         except Exception as error:
@@ -997,7 +1001,7 @@ class TrialExecutor:
         for name in names:
             futures = submit(name) if search else queued[name]
             row = summarize([future.result() for future in futures], seeds,
-                            combo_task='combo_skill_tasks' in Path(self.task['task_file']).parts)
+                            combo_task=_has_stage_progress(self.task))
             row.update(candidate=name, code_path=str(codes[name]), code_sha256=digest(codes[name]))
             write_json(output / name / "eval_results.json", row)
             rows.append(row)

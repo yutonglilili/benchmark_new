@@ -850,8 +850,11 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
                 dx, dy, yaw, yaw_base, yaw_jitter = sample_container(path, base[path])
                 states[path] = _transform_state(base[path], base[path]["position"], dx, dy, yaw, Gf)
                 states[path].update({"yaw_base_deg": yaw_base, "yaw_jitter_deg": yaw_jitter, "randomization_class": "container"})
+            object_cfg = dict(randomization["ordinary_object"])
+            if "object_xy_jitter_m" in task:
+                object_cfg["xy_jitter_m"] = task["object_xy_jitter_m"]
             for path in objects:
-                dx, dy, yaw, yaw_base, yaw_jitter = _sample_object(rng, randomization["ordinary_object"])
+                dx, dy, yaw, yaw_base, yaw_jitter = _sample_object(rng, object_cfg)
                 states[path] = _transform_state(base[path], base[path]["position"], dx, dy, yaw, Gf)
                 states[path].update({"yaw_base_deg": yaw_base, "yaw_jitter_deg": yaw_jitter, "randomization_class": "object"})
 
@@ -1101,7 +1104,7 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
             _aabb_overlap(boxes[left], boxes[right], clearance)
             for index, left in enumerate(overlap_paths)
             for right in overlap_paths[index + 1 :]
-            if not ((left in dynamic_set and right in target_set) or (right in dynamic_set and left in target_set))
+            if task.get("separate_static_targets") or not ((left in dynamic_set and right in target_set) or (right in dynamic_set and left in target_set))
         )
         if not overlapping:
             return states
@@ -1191,7 +1194,7 @@ def _sample_joint_states(stage, task, group, rng, config, modules):
 
 
 def _sample_navigation(stage, group, rng, cfg, modules):
-    if group != "navigation":
+    if group != "navigation" and not cfg.get("all_tasks"):
         return None
     Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics = modules
     path = cfg["prim_path"]

@@ -67,10 +67,14 @@ def build_task(job):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--catalog', type=Path, help='Build only the selected benchmark catalog')
     args = parser.parse_args()
     tasks = []
-    for name in ('single_skill', 'combo'):
-        tasks.extend(yaml.safe_load(Path(f'configs/benchmark/{name}_tasks.yaml').read_text())['tasks'])
+    catalogs = [args.catalog] if args.catalog else [
+        Path(f'configs/benchmark/{name}_tasks.yaml') for name in ('single_skill', 'combo')
+    ]
+    for catalog in catalogs:
+        tasks.extend(yaml.safe_load(catalog.read_text())['tasks'])
     output = args.output.resolve()
     if output.exists():
         raise FileExistsError(f'Choose a new cache release directory: {output}')

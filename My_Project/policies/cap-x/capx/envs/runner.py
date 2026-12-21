@@ -219,19 +219,19 @@ def _run_trial_with_retries(
     multi_turn_prompt: str | None,
 ) -> TrialSummary:
     """Attempt a trial up to the configured timeout-attempt limit."""
-    if os.environ.get("CAPX_REPLAY_SOURCE"):
-        from capx.envs.replay_trial import run
-        return _run_single_trial_with_timeout(
+    if os.environ.get("CAPX_REPLAY_SOURCE") or os.environ.get("CAPX_BOUNDED_ROUNDS") == "1":
+        from robolab.tasks.combo_skill_tasks.progress_recording import active_combo_result
+        if os.environ.get("CAPX_REPLAY_SOURCE"):
+            from capx.envs.replay_trial import run
+        else:
+            from capx.envs.bounded_trial import run
+        # Include the last reached milestones on a watchdog timeout as well.
+        summary = _run_single_trial_with_timeout(
             env, trial, args, config, multi_turn_prompt,
             timeout_s=TRIAL_TIMEOUT_SECONDS, trial_runner=run,
         )
-    if os.environ.get("CAPX_BOUNDED_ROUNDS") == "1":
-        from capx.envs.bounded_trial import run
-        # One post-reset deadline covers generation and execution across all rounds.
-        return _run_single_trial_with_timeout(
-            env, trial, args, config, multi_turn_prompt,
-            timeout_s=TRIAL_TIMEOUT_SECONDS, trial_runner=run,
-        )
+        summary.progress = active_combo_result(bool(summary.task_completed))
+        return summary
     configured_attempts = config.get("max_trial_attempts")
     if configured_attempts is None:
         max_attempts = MAX_TRIAL_RETRIES

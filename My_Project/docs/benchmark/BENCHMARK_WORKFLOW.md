@@ -1,14 +1,16 @@
 # 共同评测流程
 
-[Benchmark 任务设计、成功与进度判定规范](TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md#geometry-rules)适用于正式任务 01–34。当前版本为 `stable-state-2026-12-19`。
+[Benchmark 任务设计、成功与进度判定规范](TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md#geometry-rules)适用于正式任务 01–34。组合进度版本为 `combo-weighted-2026-12-21`，共享几何版本为 `stable-state-2026-12-19`。
 
-配置来自 `configs/benchmark/*.yaml`，任务及分区来自 `configs/benchmark/single_skill_tasks.yaml`（24 项）或 `combo_tasks.yaml`（10 项）。两类任务均使用 development 1–12、validation 13–24、evaluation 25–48。计分以真实终态为准；基础设施缺失记录不伪造为已执行失败，部分成绩标明实际分母和缺失 seed。
+[Frozen 35–64](FROZEN_TASKS.md) 的 30 个任务使用 `frozen_eval.yaml` 和 `frozen_tasks.yaml`，仅有 evaluation 25–48。
 
-门、抽屉及家电开关自 2026-12-19 起统一按[唯一评测标准](TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md#joint-standard)执行：以实际场景的完全关闭状态为基准，开门 ≥75°、关门 ≤5°、沿开启轴开抽屉 ≥总行程的 75%、关抽屉距全闭 ≤总行程的 5%。各方法使用同一个 `joint_opening.py` 判定入口，任务局部和 YAML 不覆盖阈值；抽屉不附加横向距离条件。适用范围为 24 单 skill、10 组合 skill 及独立任务入口，frozen 暂不处理。历史成绩保留其原评分含义。
+单技能与组合技能配置来自 `configs/benchmark/*.yaml`，任务及分区来自 `configs/benchmark/single_skill_tasks.yaml`（24 项）或 `combo_tasks.yaml`（10 项）。两类任务均使用 development 1–12、validation 13–24、evaluation 25–48。成功以稳定终态为准。基础设施缺失记录不伪造为已执行失败，部分成绩标明实际分母和缺失 seed。
+
+门、抽屉及家电开关自 2026-12-19 起统一按[唯一评测标准](TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md#joint-standard)执行：以实际场景的完全关闭状态为基准，开门 ≥75°、关门 ≤5°、沿开启轴开抽屉 ≥总行程的 75%、关抽屉距全闭 ≤总行程的 5%。各方法使用同一个 `joint_opening.py` 判定入口，任务局部和 YAML 不覆盖阈值；抽屉不附加横向距离条件。适用范围为 24 单 skill、10 组合 skill、30 Frozen 及独立任务入口。历史成绩保留其原评分含义。
 
 ## 切换到稳定状态判定
 
-使用 [现行判定规范](TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md#geometry-rules)。单技能评价目标状态，组合任务允许后续成果回填关联进度。稳定窗口按仿真时间计算，不能用宿主进程休眠替代。只超时判失败，最后允许步已满足稳定条件则记成功。相机预热不计入判定。程序返回和收到工具成功信号都不能代替环境终止记录。
+使用 [现行判定规范](TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md#geometry-rules)。单技能评价目标状态，[组合任务](combo_tasks.md)的 `score` 累计各项权重，允许后续成果回填关联进度。进度达到 100% 不触发提前结束。稳定窗口按仿真时间计算，不能用宿主进程休眠替代。只超时判失败，最后允许步已满足稳定条件则记成功。相机预热不计入判定。程序返回和收到工具成功信号都不能代替环境终止记录。
 
 05、06、11、12、17、18、21 使用 `seeds_joint_limits_v3`，16 使用 `seeds_clearance_v2`。正式全量表和 25–36 子集均以 YAML 中的 `seed_file` 为准。启动检查分区归属，允许合法子集。沿用同一个编号不保证初态相同。跨版本比较应固定代码、规则、任务文件、清单和场景哈希，旧结果只作历史对照。详见[既有验收记录](../validation/single_skill_audit_20261218/README.md)与[逐 seed 数据](../../main_results/single_skill_audit_20261218/revised_seeds.csv)。
 
@@ -61,7 +63,7 @@ body 范围继续排除手臂和夹爪投影。导航不查询夹持状态，掉
 旧缓存不删除或原地修改，新运行只复用匹配新规则的缓存。新旧运行时成绩不混算。
 此前持物高度过滤提案已废弃、未应用。
 
-**2026-12-19 静态地图发布**  当前目录为 `/data-training/lyt/outputs/navigation_cache_v5_furniture_20261219`，共 24 个单技能、10 个组合任务，每个 48 份，合计 1,632 对 NPZ/JSON，约 4.9 GiB。保留旧目录。正式运行直接读取共享文件，检查清单、SHA-256、版本、场景键、配置和边界。缺清单会阻止启动，缺键或损坏会在首次查询时报错，禁止在线补建。每个 episode 在内存保留静态层副本，门、抽屉等仍用实时位姿覆盖。查看 `navigation_cache.static_seed_status`、`tier` 和 `path` 区分首次共享命中与内存复用。
+**2026-12-21 静态地图发布（保留 1,152 份单技能地图，重建 480 份组合任务地图）**  当前目录为 `/data-training/lyt/outputs/navigation_cache_v5_combo_20261221`，共 24 个单技能、10 个组合任务，每个 48 份，合计 1,632 对 NPZ/JSON，约 4.9 GiB。保留旧目录。正式运行直接读取共享文件，检查清单、SHA-256、版本、场景键、配置和边界。缺清单会阻止启动，缺键或损坏会在首次查询时报错，禁止在线补建。每个 episode 在内存保留静态层副本，门、抽屉等仍用实时位姿覆盖。查看 `navigation_cache.static_seed_status`、`tier` 和 `path` 区分首次共享命中与内存复用。
 
 任务目录、seed、引用的 USD 资产、物体注册或建图策略变更后，先在仓库根目录离线生成一个新版本。键包含绝对路径、场景内容与直接引用，深层依赖变更也要主动重建。下列命令使用本机 Isaac 自带的 OpenUSD，输出目录须尚不存在。
 

@@ -1,4 +1,4 @@
-"""将客厅茶几上的饮料和零食放到厨房湖蓝色柜子里，并关闭柜门。"""
+"""Put both the drink and the snack from the living room coffee table inside the light blue cabinet in the kitchen and close the cabinet door."""
 
 from dataclasses import dataclass
 
@@ -14,62 +14,38 @@ TARGETS = {'cabinet': '/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E
 JOINTS = {'door': ('cabinet',
           '/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_door_7/RevoluteJoint_middle',
           'lower')}
-STAGES = {'navigate_to_cabinet': {'kind': 'navigate',
-                         'object': 'cabinet',
-                         'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                         'after': []},
- 'navigate_to_snack': {'kind': 'navigate',
-                       'object': 'snack',
-                       'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                       'after': [],
-                       'anchor': 'initial'},
- 'navigate_to_drink': {'kind': 'navigate',
-                       'object': 'drink',
-                       'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                       'after': [],
-                       'anchor': 'initial'},
- 'open_door': {'kind': 'open',
-               'object': 'door',
-               'fixed': 'cabinet',
-               'after': ['navigate_to_cabinet']},
- 'grasp_snack': {'kind': 'grasp',
-                 'object': 'snack',
-                 'after': ['navigate_to_snack']},
- 'grasp_drink': {'kind': 'grasp',
-                 'object': 'drink',
-                 'after': ['navigate_to_drink']},
- 'navigate_to_cabinet_with_snack': {'kind': 'navigate',
-                                    'object': 'cabinet',
-                                    'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                                    'after': ['grasp_snack']},
- 'navigate_to_cabinet_with_drink': {'kind': 'navigate',
-                                    'object': 'cabinet',
-                                    'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                                    'after': ['grasp_drink']},
- 'place_snack': {'kind': 'place',
-                 'object': 'snack',
-                 'target': 'cabinet',
-                 'mode': 'inside',
-                 'after': ['open_door',
-                           'grasp_snack',
-                           'navigate_to_cabinet_with_snack'],
-                 'final': True},
- 'place_drink': {'kind': 'place',
-                 'object': 'drink',
-                 'target': 'cabinet',
-                 'mode': 'inside',
-                 'after': ['open_door',
-                           'grasp_drink',
-                           'navigate_to_cabinet_with_drink'],
-                 'final': True},
- 'close_door': {'kind': 'close',
-                'object': 'door',
-                'fixed': 'cabinet',
-                'after': ['place_snack', 'place_drink'],
-                'final': True}}
+STAGES = {
+    'navigate_to_drink': {'kind': 'navigate', 'object': 'drink', 'weight': 5, 'anchor': 'initial'},
+    'navigate_to_snack': {'kind': 'navigate', 'object': 'snack', 'weight': 5, 'anchor': 'initial'},
+    'navigate_to_cabinet': {'kind': 'navigate', 'object': 'cabinet', 'weight': 5},
+    'open_door': {'kind': 'open',
+         'object': 'door',
+         'fixed': 'cabinet',
+         'weight': 20,
+         'after': ['navigate_to_cabinet']},
+    'place_drink': {'kind': 'place',
+         'object': 'drink',
+         'target': 'cabinet',
+         'mode': 'large_cabinet',
+         'weight': 25,
+         'after': ['navigate_to_drink', 'open_door'],
+         'final': True},
+    'place_snack': {'kind': 'place',
+         'object': 'snack',
+         'target': 'cabinet',
+         'mode': 'large_cabinet',
+         'weight': 25,
+         'after': ['navigate_to_snack', 'open_door'],
+         'final': True},
+    'close_door': {'kind': 'close',
+         'object': 'door',
+         'fixed': 'cabinet',
+         'weight': 15,
+         'after': ['place_snack', 'place_drink'],
+         'final': True},
+}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
-SCORED_STAGES = ('navigate_to_snack', 'navigate_to_cabinet', 'open_door',
-                 'place_drink', 'place_snack', 'close_door')
+SCORED_STAGES = tuple(STAGES)
 
 
 def success(env, env_id=None):
@@ -105,7 +81,7 @@ class ComboTask33(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {'default': '将客厅茶几上的饮料和零食放到厨房湖蓝色柜子里，并关闭柜门。'}
+    instruction = {"default": "Put both the drink and the snack from the living room coffee table inside the light blue cabinet in the kitchen and close the cabinet door."}
     episode_length_s: int = 600
     attributes = ["navigation", "combo_skill", "pick_place", "mobile_base", "dual_arm", "articulation"]
     subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

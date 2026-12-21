@@ -1,4 +1,4 @@
-"""将厨房台面上的饼干盒放到客厅的白色托盘上。"""
+"""Put the box of biscuits from the kitchen counter on the white tray on the living room coffee table."""
 
 from dataclasses import dataclass
 
@@ -12,26 +12,19 @@ MOVABLE = {'biscuit': '/root/kitchen/model_snack032/E_snack_1',
            'distractor_drink': '/root/kitchen/model_drink016/E_fanta_ca_1'}
 TARGETS = {'tray': '/root/living_room/model_redtray/E_redtray_28'}
 JOINTS = {}
-STAGES = {'navigate_to_biscuit': {'kind': 'navigate',
-                         'object': 'biscuit',
-                         'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                         'after': [],
-                         'anchor': 'initial'},
- 'grasp_biscuit': {'kind': 'grasp',
-                   'object': 'biscuit',
-                   'after': ['navigate_to_biscuit']},
- 'navigate_to_tray_with_biscuit': {'kind': 'navigate',
-                                   'object': 'tray',
-                                   'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                                   'after': ['grasp_biscuit']},
- 'place_biscuit': {'kind': 'place',
-                   'object': 'biscuit',
-                   'target': 'tray',
-                   'mode': 'tray',
-                   'after': ['grasp_biscuit', 'navigate_to_tray_with_biscuit'],
-                   'final': True}}
+STAGES = {
+    'navigate_to_biscuit': {'kind': 'navigate', 'object': 'biscuit', 'weight': 10, 'anchor': 'initial'},
+    'navigate_to_tray': {'kind': 'navigate', 'object': 'tray', 'weight': 10},
+    'place_biscuit': {'kind': 'place',
+         'object': 'biscuit',
+         'target': 'tray',
+         'mode': 'tray',
+         'weight': 80,
+         'after': ['navigate_to_biscuit', 'navigate_to_tray'],
+         'final': True},
+}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
-SCORED_STAGES = ('navigate_to_biscuit', 'navigate_to_tray_with_biscuit', 'place_biscuit')
+SCORED_STAGES = tuple(STAGES)
 
 
 def success(env, env_id=None):
@@ -66,7 +59,7 @@ class ComboTask31(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {'default': '将厨房台面上的饼干盒放到客厅的白色托盘上。'}
+    instruction = {"default": "Put the box of biscuits from the kitchen counter on the white tray on the living room coffee table."}
     episode_length_s: int = 600
     attributes = ["navigation", "combo_skill", "pick_place", "mobile_base", "dual_arm"]
     subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

@@ -90,7 +90,7 @@ def _summarize_tasks(tasks: dict[str, dict[str, Any]]) -> dict[str, Any]:
             "success_count": successes,
             "failure_count": count - successes,
             "success_rate": successes / count if count else 0.0,
-            "mean_progress_score": round(sum(progress_scores) / count, 2) if count else 0.0,
+            "mean_progress_score": sum(progress_scores) / count if count else 0.0,
             "execution_success_count": execution_successes,
             "execution_success_rate": execution_successes / count if count else 0.0,
             "average_reward": (
@@ -122,7 +122,7 @@ def _summarize_tasks(tasks: dict[str, dict[str, Any]]) -> dict[str, Any]:
             else 0.0
         ),
         "average_reward": total_reward / trial_count if trial_count else 0.0,
-        "mean_progress_score": round(total_progress / trial_count, 2) if trial_count else 0.0,
+        "mean_progress_score": total_progress / trial_count if trial_count else 0.0,
         "tasks": normalized,
     }
 
@@ -197,7 +197,7 @@ def aggregate_documents(documents: list[dict[str, Any]]) -> dict[str, Any]:
             else 0.0
         ),
         "average_reward": total_reward / trial_count if trial_count else 0.0,
-        "mean_progress_score": round(total_progress / trial_count, 2) if trial_count else 0.0,
+        "mean_progress_score": total_progress / trial_count if trial_count else 0.0,
         "architectures": architectures,
     }
     # A per-run document has one architecture/protocol and keeps this alias for

@@ -1,4 +1,4 @@
-"""将红薯放进厨房的微波炉并关门。"""
+"""Put the sweet potato from the plate on the dining table inside the kitchen microwave and close the microwave door."""
 
 from dataclasses import dataclass
 
@@ -14,42 +14,30 @@ TARGETS = {'microwave': '/root/kitchen/model_microwave_3/E_body_3',
 JOINTS = {'door': ('microwave',
           '/root/kitchen/model_microwave_3/E_door_10/RevoluteJoint_microwave_3_left',
           'upper')}
-STAGES = {'navigate_to_potato': {'kind': 'navigate',
-                        'object': 'potato',
-                        'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                        'after': [],
-                        'anchor': 'initial'},
- 'navigate_to_microwave': {'kind': 'navigate',
-                           'object': 'microwave',
-                           'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                           'after': []},
- 'grasp_potato': {'kind': 'grasp',
-                  'object': 'potato',
-                  'after': ['navigate_to_potato']},
- 'open_microwave': {'kind': 'open',
-                    'object': 'door',
-                    'fixed': 'microwave',
-                    'after': ['navigate_to_microwave']},
- 'navigate_to_microwave_with_potato': {'kind': 'navigate',
-                                       'object': 'microwave',
-                                       'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                                       'after': ['grasp_potato']},
- 'place_potato': {'kind': 'place',
-                  'object': 'potato',
-                  'target': 'microwave',
-                  'mode': 'inside',
-                  'after': ['grasp_potato',
-                            'open_microwave',
-                            'navigate_to_microwave_with_potato'],
-                  'final': True},
- 'close_microwave': {'kind': 'close',
-                     'object': 'door',
-                     'fixed': 'microwave',
-                     'after': ['place_potato'],
-                     'final': True}}
+STAGES = {
+    'navigate_to_potato': {'kind': 'navigate', 'object': 'potato', 'weight': 5, 'anchor': 'initial'},
+    'navigate_to_microwave': {'kind': 'navigate', 'object': 'microwave', 'weight': 5},
+    'open_door': {'kind': 'open',
+         'object': 'door',
+         'fixed': 'microwave',
+         'weight': 25,
+         'after': ['navigate_to_microwave']},
+    'place_potato': {'kind': 'place',
+         'object': 'potato',
+         'target': 'microwave',
+         'mode': 'microwave',
+         'weight': 35,
+         'after': ['navigate_to_potato', 'open_door'],
+         'final': True},
+    'close_door': {'kind': 'close',
+         'object': 'door',
+         'fixed': 'microwave',
+         'weight': 30,
+         'after': ['place_potato'],
+         'final': True},
+}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
-SCORED_STAGES = ('navigate_to_potato', 'navigate_to_microwave', 'open_microwave',
-                 'place_potato', 'close_microwave')
+SCORED_STAGES = tuple(STAGES)
 
 
 def success(env, env_id=None):
@@ -85,7 +73,7 @@ class ComboTask29(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {'default': '将红薯放进厨房的微波炉并关门。'}
+    instruction = {"default": "Put the sweet potato from the plate on the dining table inside the kitchen microwave and close the microwave door."}
     episode_length_s: int = 600
     attributes = ["navigation", "combo_skill", "pick_place", "mobile_base", "dual_arm", "articulation"]
     subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

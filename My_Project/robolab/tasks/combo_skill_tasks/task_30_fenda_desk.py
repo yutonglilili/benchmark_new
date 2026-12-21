@@ -1,4 +1,4 @@
-"""将床头柜上的芬达放到书桌上。"""
+"""Move the Fanta from the bedside table to the desk in the same bedroom."""
 
 from dataclasses import dataclass
 
@@ -10,26 +10,19 @@ SCENE_PATH = common.task_scene(TASK_KEY)
 MOVABLE = {'fanta': '/root/second_room/model_drink016/E_fanta_ca_1'}
 TARGETS = {'desk': '/root/second_room/model_table_2/E_body_1/E_part2_4'}
 JOINTS = {}
-STAGES = {'navigate_to_fanta': {'kind': 'navigate',
-                       'object': 'fanta',
-                       'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                       'after': [],
-                       'anchor': 'initial'},
- 'grasp_fanta': {'kind': 'grasp',
-                 'object': 'fanta',
-                 'after': ['navigate_to_fanta']},
- 'navigate_to_desk_with_fanta': {'kind': 'navigate',
-                                 'object': 'desk',
-                                 'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                                 'after': ['grasp_fanta']},
- 'place_fanta': {'kind': 'place',
-                 'object': 'fanta',
-                 'target': 'desk',
-                 'mode': 'surface',
-                 'after': ['grasp_fanta', 'navigate_to_desk_with_fanta'],
-                 'final': True}}
+STAGES = {
+    'navigate_to_fanta': {'kind': 'navigate', 'object': 'fanta', 'weight': 10, 'anchor': 'initial'},
+    'navigate_to_desk': {'kind': 'navigate', 'object': 'desk', 'weight': 10},
+    'place_fanta': {'kind': 'place',
+         'object': 'fanta',
+         'target': 'desk',
+         'mode': 'surface',
+         'weight': 80,
+         'after': ['navigate_to_fanta', 'navigate_to_desk'],
+         'final': True},
+}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
-SCORED_STAGES = ('navigate_to_fanta', 'navigate_to_desk_with_fanta', 'place_fanta')
+SCORED_STAGES = tuple(STAGES)
 
 
 def success(env, env_id=None):
@@ -64,7 +57,7 @@ class ComboTask30(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {'default': '将床头柜上的芬达放到书桌上。'}
+    instruction = {"default": "Move the Fanta from the bedside table to the desk in the same bedroom."}
     episode_length_s: int = 600
     attributes = ["navigation", "combo_skill", "pick_place", "mobile_base", "dual_arm"]
     subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

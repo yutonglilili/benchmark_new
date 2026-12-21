@@ -26,7 +26,7 @@ def worker_gpu_ids(runtime, group):
 def verify_current_tasks(tasks):
     """Official task aliases and evaluation subsets must select the active task release."""
     official = []
-    for name in ("single_skill_tasks", "combo_tasks"):
+    for name in ("single_skill_tasks", "combo_tasks", "frozen_tasks"):
         official.extend(yaml.safe_load((ROOT / f"configs/benchmark/{name}.yaml").read_text())["tasks"])
     for task in tasks:
         ids = {task["task_id"], task.get("source_task_id")}
@@ -46,6 +46,10 @@ def verify_current_tasks(tasks):
 def verify_seed_partitions(task, seeds):
     """Allow evaluation subsets, but never use a seed from another split."""
     rows = json.loads((ROOT / task['seed_file']).read_text())['seeds']
+    if 'frozen_tasks' in Path(task['task_file']).parts:
+        expected = [(seed, 'evaluation') for seed in range(25, 49)]
+        if [(row['seed_id'], row.get('partition')) for row in rows] != expected:
+            raise ValueError(f"{task['task_id']}: expected exactly evaluation seeds 25 through 48")
     if not any('partition' in row for row in rows):
         return  # Legacy, unpartitioned catalogs.
     actual = {row['seed_id']: row['partition'] for row in rows}
@@ -96,11 +100,14 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
     if not required <= set(config) or set(config) - required - {'ours', 'aspire', 'capx', 'initial_skills'} or config['schema_version'] != 1:
         raise ValueError('unsupported benchmark configuration schema')
     catalog = yaml.safe_load((ROOT/config['tasks']).read_text())
+    evaluation_only = catalog.get('evaluation_only', False)
+    if evaluation_only and architecture not in ('capx', 'aspire-transfer'):
+        raise ValueError('Evaluation-only tasks require capx or aspire-transfer, without development or selection')
     config = copy.deepcopy(config)
     if config['model']['provider'] == 'deepseek_harness':
         config['deployment']['dsh'] = str(ROOT / config['deployment']['dsh'])
     runtime, model = config['runtime'], config['model']
-    runtime.setdefault('navigation_cache_seed_dir', '/data-training/lyt/outputs/navigation_cache_v5_furniture_20261219')
+    runtime.setdefault('navigation_cache_seed_dir', '/data-training/lyt/outputs/navigation_cache_v5_combo_20261221')
     if not isinstance(runtime['navigation_cache_seed_dir'], str) or not runtime['navigation_cache_seed_dir'].strip():
         raise ValueError('A published navigation_cache_seed_dir is required')
     if architecture not in ('aspire','aspire-transfer','capx','ours'): raise ValueError('unknown architecture')
@@ -196,7 +203,18 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
             raise ValueError('CAP-X protocol requires nine samples, synthesis and image differencing')
     seeds=catalog['seeds']; flat=[s for v in seeds.values() for s in v]
     if len(flat)!=len(set(flat)) or set(seeds)!={'development','validation','evaluation'}: raise ValueError('seed partitions must be disjoint')
-    if any(not v or any(type(s)!=int or s<1 for s in v) for v in seeds.values()): raise ValueError('invalid seeds')
+    if evaluation_only:
+        if seeds['development'] or seeds['validation'] or not seeds['evaluation']:
+            raise ValueError('Evaluation-only catalogs require an exclusive evaluation partition')
+        if any(t['tier'] != 'final_task' for t in selected):
+            raise ValueError('Evaluation-only catalogs require final tasks')
+    elif any(not v for v in seeds.values()):
+        raise ValueError('invalid seeds')
+    if any(type(s)!=int or s<1 for s in flat):
+        raise ValueError('invalid seeds')
+    if any('frozen_tasks' in Path(t['task_file']).parts for t in selected):
+        if not evaluation_only or seeds['evaluation'] != list(range(25,49)):
+            raise ValueError('Frozen requires exactly the 24 held-out evaluation seeds')
     for task in selected:
         for key in ['task_file','scene_usd','seed_file']:
             if not (ROOT/task[key]).is_file(): raise FileNotFoundError(task[key])
@@ -215,6 +233,9 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
                       'robolab/registrations', 'robolab/tasks/single_skill_tasks',
                       'robolab/tasks/combo_skill_tasks'):
         sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / directory).rglob('*.py')))
+    if evaluation_only:
+        sources.extend(str(p.relative_to(ROOT)) for p in (ROOT/'robolab/tasks/frozen_tasks').glob('*.py'))
+        sources.extend([config['tasks'], 'configs/frozen_scene_assets.json', 'configs/benchmark/frozen_seed_pipeline.json'])
     sources += ['configs/agent_tools/contracts/lift2_tool_contract.json',
                 'configs/agent_tools/lift2_curobo.yaml',
                 config['services']['config'],

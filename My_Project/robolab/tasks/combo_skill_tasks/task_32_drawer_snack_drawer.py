@@ -1,4 +1,4 @@
-"""从餐桌上的抽屉里取出零食罐子，放到客厅茶几的开着的抽屉里，并关闭抽屉。"""
+"""Move the snack canister from the drawer on the dining table to the open drawer in the living room coffee table. Close both drawers."""
 
 from dataclasses import dataclass
 
@@ -18,47 +18,38 @@ JOINTS = {'source_drawer': ('source_base',
  'target_drawer': ('target_base',
                    '/root/furnished_living_and_dining/living_coffee_table/E_drawer1_30/PrismaticJoint_tea_table_003_down5',
                    'lower')}
-STAGES = {'open_target': {'kind': 'open',
-                 'object': 'target_drawer',
-                 'fixed': 'target_base'},
- 'navigate_to_source_drawer': {'kind': 'navigate',
-                               'object': 'source_drawer',
-                               'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                               'after': [],
-                               'anchor': 'initial'},
- 'open_source': {'kind': 'open',
-                 'object': 'source_drawer',
-                 'fixed': 'source_base',
-                 'after': ['navigate_to_source_drawer']},
- 'grasp_snack': {'kind': 'grasp',
-                 'object': 'snack',
-                 'after': ['open_source', 'navigate_to_source_drawer']},
- 'close_source': {'kind': 'close',
-                  'object': 'source_drawer',
-                  'fixed': 'source_base',
-                  'after': ['grasp_snack'],
-                  'final': True},
- 'navigate_to_target_drawer_with_snack': {'kind': 'navigate',
-                                          'object': 'target_drawer',
-                                          'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                                          'after': ['grasp_snack', 'close_source']},
- 'place_snack': {'kind': 'place',
-                 'object': 'snack',
-                 'target': 'target_drawer',
-                 'mode': 'inside',
-                 'after': ['grasp_snack',
-                           'open_target',
-                           'navigate_to_target_drawer_with_snack'],
-                 'final': True},
- 'close_target': {'kind': 'close',
-                  'object': 'target_drawer',
-                  'fixed': 'target_base',
-                  'after': ['place_snack',
-                            'navigate_to_target_drawer_with_snack'],
-                  'final': True}}
+STAGES = {
+    'navigate_to_source_drawer': {'kind': 'navigate', 'object': 'source_drawer', 'weight': 5, 'anchor': 'initial'},
+    'open_source_drawer': {'kind': 'open',
+         'object': 'source_drawer',
+         'fixed': 'source_base',
+         'weight': 15,
+         'after': ['navigate_to_source_drawer']},
+    'close_source_drawer': {'kind': 'close',
+         'object': 'source_drawer',
+         'fixed': 'source_base',
+         'weight': 10,
+         'after': ['open_source_drawer'],
+         'final': True,
+         'outside': 'snack'},
+    'navigate_to_target_drawer': {'kind': 'navigate', 'object': 'target_drawer', 'weight': 5},
+    'place_snack': {'kind': 'place',
+         'object': 'snack',
+         'target': 'target_drawer',
+         'mode': 'drawer',
+         'weight': 50,
+         'after': ['open_source_drawer', 'navigate_to_target_drawer'],
+         'final': True,
+         'source': 'source_drawer'},
+    'close_target_drawer': {'kind': 'close',
+         'object': 'target_drawer',
+         'fixed': 'target_base',
+         'weight': 15,
+         'after': ['place_snack'],
+         'final': True},
+}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
-SCORED_STAGES = ('navigate_to_source_drawer', 'open_source', 'close_source',
-                 'navigate_to_target_drawer_with_snack', 'place_snack', 'close_target')
+SCORED_STAGES = tuple(STAGES)
 
 
 def success(env, env_id=None):
@@ -94,7 +85,7 @@ class ComboTask32(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {'default': '从餐桌上的抽屉里取出零食罐子，放到客厅茶几的开着的抽屉里，并关闭抽屉。'}
+    instruction = {"default": "Move the snack canister from the drawer on the dining table to the open drawer in the living room coffee table. Close both drawers."}
     episode_length_s: int = 600
     attributes = ["navigation", "combo_skill", "pick_place", "mobile_base", "dual_arm", "articulation"]
     subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

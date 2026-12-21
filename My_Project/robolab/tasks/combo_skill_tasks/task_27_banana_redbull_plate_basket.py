@@ -1,4 +1,4 @@
-"""将香蕉放到篮筐里，将红牛放到盘子里。"""
+"""Put the banana in the pink storage bin and the can of Red Bull on the pink plate."""
 
 from dataclasses import dataclass
 
@@ -12,22 +12,24 @@ MOVABLE = {'banana': '/root/kitchen/model_Banana_A_69323/E_Object002_2',
 TARGETS = {'plate': '/root/kitchen/model_plate/E_body_92',
  'basket': '/root/kitchen/model_pinkstoragebox/E_body_7'}
 JOINTS = {}
-STAGES = {'grasp_banana': {'kind': 'grasp', 'object': 'banana', 'after': []},
- 'place_banana': {'kind': 'place',
-                  'object': 'banana',
-                  'target': 'basket',
-                  'mode': 'bin',
-                  'after': ['grasp_banana'],
-                  'final': True},
- 'grasp_redbull': {'kind': 'grasp', 'object': 'redbull', 'after': []},
- 'place_redbull': {'kind': 'place',
-                   'object': 'redbull',
-                   'target': 'plate',
-                   'mode': 'plate',
-                   'after': ['grasp_redbull'],
-                   'final': True}}
+STAGES = {
+    'place_banana': {'kind': 'place',
+         'object': 'banana',
+         'target': 'basket',
+         'mode': 'bin',
+         'weight': 45,
+         'after': [],
+         'final': True},
+    'place_redbull': {'kind': 'place',
+         'object': 'redbull',
+         'target': 'plate',
+         'mode': 'plate',
+         'weight': 55,
+         'after': [],
+         'final': True},
+}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
-SCORED_STAGES = ('place_banana', 'place_redbull')
+SCORED_STAGES = tuple(STAGES)
 
 
 def success(env, env_id=None):
@@ -62,7 +64,7 @@ class ComboTask27(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {"default": '将香蕉放到篮筐里，将红牛放到盘子里。'}
+    instruction = {"default": "Put the banana in the pink storage bin and the can of Red Bull on the pink plate."}
     episode_length_s: int = 600
     attributes = ["combo_skill", "pick_place", "mobile_base", "dual_arm"]
     subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

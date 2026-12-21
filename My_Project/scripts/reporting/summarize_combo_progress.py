@@ -1,4 +1,4 @@
-"""Read persisted combo milestones without importing Isaac or calling models."""
+"""Read persisted combo and Frozen milestones without importing Isaac or calling models."""
 import argparse
 import json
 from pathlib import Path
@@ -15,6 +15,7 @@ def collect(root):
             for env in data['environments']:
                 rows.append(dict(task=data['task'], seed=data.get('seed'), env_id=env['env_id'],
                     completed=env['completed'], total=env['total'], task_success=env['task_success'],
+                    score=env.get('score'), **({'historical_fraction': env['fraction']} if 'fraction' in env else {}),
                     completed_stages=[n for n, v in env['stages'].items() if v['completed']],
                     pending_stages=[n for n, v in env['stages'].items() if not v['completed']],
                     step=env['step'], seconds_since_observation=round(time.time()-env['observed_at'], 1),

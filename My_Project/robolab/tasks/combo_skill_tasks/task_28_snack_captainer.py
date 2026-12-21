@@ -1,4 +1,4 @@
-"""将桌子上的口香糖放到厨房微波炉旁的开放柜里。"""
+"""Put the chewing gum from the dining table on the open shelf of the cabinet next to the microwave in the kitchen."""
 
 from dataclasses import dataclass
 
@@ -9,28 +9,22 @@ TASK_KEY = 'Task_28_snack_captainer'
 SCENE_PATH = common.task_scene(TASK_KEY)
 MOVABLE = {'snack': '/root/kitchen/model_snack030/E_snack_1',
            'milk': '/root/kitchen/model_drink092/E_milk_1'}
-TARGETS = {'cabinet': '/root/kitchen/model_sliding_door_2/E_body_1'}
+TARGETS = {'cabinet': '/root/kitchen/model_sliding_door_2/E_body_1',
+           'shelf': '/root/kitchen/model_sliding_door_2/E_body_1/E_Component4_13'}
 JOINTS = {}
-STAGES = {'navigate_to_snack': {'kind': 'navigate',
-                       'object': 'snack',
-                       'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                       'after': [],
-                       'anchor': 'initial'},
- 'grasp_snack': {'kind': 'grasp',
-                 'object': 'snack',
-                 'after': ['navigate_to_snack']},
- 'navigate_to_cabinet_with_snack': {'kind': 'navigate',
-                                    'object': 'cabinet',
-                                    'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                                    'after': ['grasp_snack']},
- 'place_snack': {'kind': 'place',
-                 'object': 'snack',
-                 'target': 'cabinet',
-                 'mode': 'inside',
-                 'after': ['grasp_snack', 'navigate_to_cabinet_with_snack'],
-                 'final': True}}
+STAGES = {
+    'navigate_to_snack': {'kind': 'navigate', 'object': 'snack', 'weight': 10, 'anchor': 'initial'},
+    'navigate_to_cabinet': {'kind': 'navigate', 'object': 'cabinet', 'weight': 10},
+    'place_snack': {'kind': 'place',
+         'object': 'snack',
+         'target': 'cabinet',
+         'mode': 'shelf',
+         'weight': 80,
+         'after': ['navigate_to_snack', 'navigate_to_cabinet'],
+         'final': True},
+}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
-SCORED_STAGES = ('navigate_to_snack', 'navigate_to_cabinet_with_snack', 'place_snack')
+SCORED_STAGES = tuple(STAGES)
 
 
 def success(env, env_id=None):
@@ -65,7 +59,7 @@ class ComboTask28(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {'default': '将桌子上的口香糖放到厨房微波炉旁的开放柜里。'}
+    instruction = {"default": "Put the chewing gum from the dining table on the open shelf of the cabinet next to the microwave in the kitchen."}
     episode_length_s: int = 600
     attributes = ["navigation", "combo_skill", "pick_place", "mobile_base", "dual_arm"]
     subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

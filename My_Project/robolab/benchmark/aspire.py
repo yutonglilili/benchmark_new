@@ -786,10 +786,13 @@ class AspireCampaign:
                    for task in tasks if (self.root / 'tasks' / task['task_id'] / 'report.json').exists()}
         complete = all(all(state['tasks'].get(t['task_id'], {}).get(phase) == 'complete' for phase in self.phases) for t in tasks)
         write_json(self.root / 'report.json', {'status': 'complete' if complete else 'partial', 'tasks': reports, 'state': state, 'usage': usage_report(self.root), 'scheduled_tasks': sorted(scheduled)})
-        snapshot = self.root / 'skill-library/frozen'
         if complete:
             from policies.ASPIRE.aspire.sim.scripts.lift2.freeze_snapshot import freeze_snapshot
-            freeze_snapshot(self.skills, snapshot, self.root / 'skill-library/snapshot-manifest.json',
+            library = self.root / 'skill-library'
+            # A Fix-only checkpoint must leave the final Evo destination free.
+            if tuple(self.phases) == ('fix',):
+                library = library / 'fix-checkpoint'
+            freeze_snapshot(self.skills, library / 'frozen', library / 'snapshot-manifest.json',
                             [ROOT / name for name in self.config.get('source_sha256', {})])
         scheduled_complete = all(all(state['tasks'].get(t, {}).get(phase) == 'complete'
                                      for phase in self.phases) for t in scheduled)

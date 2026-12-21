@@ -1,4 +1,4 @@
-"""将可乐放到桌面上的柜子里，并关闭柜门。"""
+"""Put the can of cola in the small cabinet on the dining table and close the cabinet door."""
 
 from dataclasses import dataclass
 
@@ -13,23 +13,24 @@ TARGETS = {'cabinet': '/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E
 JOINTS = {'door': ('cabinet',
           '/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_door_7/RevoluteJoint_middle',
           'lower')}
-STAGES = {'open_door': {'kind': 'open',
-               'object': 'door',
-               'fixed': 'cabinet'},
- 'grasp_drink': {'kind': 'grasp', 'object': 'drink', 'after': []},
- 'place_drink': {'kind': 'place',
-                 'object': 'drink',
-                 'target': 'cabinet',
-                 'mode': 'inside',
-                 'after': ['open_door', 'grasp_drink'],
-                 'final': True},
- 'close_door': {'kind': 'close',
-                'object': 'door',
-                'fixed': 'cabinet',
-                'after': ['place_drink'],
-                'final': True}}
+STAGES = {
+    'open_door': {'kind': 'open', 'object': 'door', 'fixed': 'cabinet', 'weight': 30, 'after': []},
+    'place_drink': {'kind': 'place',
+         'object': 'drink',
+         'target': 'cabinet',
+         'mode': 'cabinet',
+         'weight': 50,
+         'after': ['open_door'],
+         'final': True},
+    'close_door': {'kind': 'close',
+         'object': 'door',
+         'fixed': 'cabinet',
+         'weight': 20,
+         'after': ['place_drink'],
+         'final': True},
+}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
-SCORED_STAGES = ('open_door', 'place_drink', 'close_door')
+SCORED_STAGES = tuple(STAGES)
 
 
 def success(env, env_id=None):
@@ -65,7 +66,7 @@ class ComboTask26(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {"default": '将可乐放到桌面上的柜子里，并关闭柜门。'}
+    instruction = {"default": "Put the can of cola in the small cabinet on the dining table and close the cabinet door."}
     episode_length_s: int = 600
     attributes = ["combo_skill", "pick_place", "mobile_base", "dual_arm", "articulation"]
     subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

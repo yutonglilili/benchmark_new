@@ -65,6 +65,7 @@ class TrialSummary:
     num_finishes: int = 0
     num_code_blocks: int = 0
     attempts: int = 1
+    progress: dict | None = None
 
 
 def run_server_proc(api_cfg) -> multiprocessing.Process:
@@ -624,6 +625,7 @@ def _print_and_save_summary(
                 "num_finishes": int(summary.num_finishes),
                 "attempts": int(summary.attempts),
                 "code_path": summary.code_path,
+                **({"progress": summary.progress} if getattr(summary, "progress", None) is not None else {}),
             }
             for summary in summaries
         ]

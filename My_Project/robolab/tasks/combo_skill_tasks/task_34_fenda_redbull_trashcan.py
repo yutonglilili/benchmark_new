@@ -1,4 +1,4 @@
-"""将卧室和客厅桌面上的饮料瓶扔进餐厅餐桌旁的垃圾桶里。"""
+"""Put both the Fanta from the living room coffee table and the Red Bull from the bedroom desk in the trash can next to the dining table."""
 
 from dataclasses import dataclass
 
@@ -11,45 +11,27 @@ MOVABLE = {'fanta': '/root/living_room/model_drink016/E_fanta_ca_1',
  'redbull': '/root/second_room/model_drink065/E_Component151_1'}
 TARGETS = {'trashcan': '/root/kitchen/model_pressthetrashcan1/E_body_8'}
 JOINTS = {}
-STAGES = {'navigate_to_fanta': {'kind': 'navigate',
-                       'object': 'fanta',
-                       'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                       'after': [],
-                       'anchor': 'initial'},
- 'navigate_to_redbull': {'kind': 'navigate',
-                         'object': 'redbull',
-                         'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                         'after': [],
-                         'anchor': 'initial'},
- 'grasp_fanta': {'kind': 'grasp',
-                 'object': 'fanta',
-                 'after': ['navigate_to_fanta']},
- 'grasp_redbull': {'kind': 'grasp',
-                   'object': 'redbull',
-                   'after': ['navigate_to_redbull']},
- 'navigate_to_trashcan_with_fanta': {'kind': 'navigate',
-                                     'object': 'trashcan',
-                                     'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                                     'after': ['grasp_fanta']},
- 'navigate_to_trashcan_with_redbull': {'kind': 'navigate',
-                                       'object': 'trashcan',
-                                       'max_distance': common.NAVIGATION_MAX_DISTANCE,
-                                       'after': ['grasp_redbull']},
- 'place_fanta': {'kind': 'place',
-                 'object': 'fanta',
-                 'target': 'trashcan',
-                 'mode': 'inside',
-                 'after': ['grasp_fanta', 'navigate_to_trashcan_with_fanta'],
-                 'final': True},
- 'place_redbull': {'kind': 'place',
-                   'object': 'redbull',
-                   'target': 'trashcan',
-                   'mode': 'inside',
-                   'after': ['grasp_redbull',
-                             'navigate_to_trashcan_with_redbull'],
-                   'final': True}}
+STAGES = {
+    'navigate_to_fanta': {'kind': 'navigate', 'object': 'fanta', 'weight': 5, 'anchor': 'initial'},
+    'navigate_to_redbull': {'kind': 'navigate', 'object': 'redbull', 'weight': 5, 'anchor': 'initial'},
+    'navigate_to_trashcan': {'kind': 'navigate', 'object': 'trashcan', 'weight': 10},
+    'place_fanta': {'kind': 'place',
+         'object': 'fanta',
+         'target': 'trashcan',
+         'mode': 'trashcan',
+         'weight': 40,
+         'after': ['navigate_to_fanta', 'navigate_to_trashcan'],
+         'final': True},
+    'place_redbull': {'kind': 'place',
+         'object': 'redbull',
+         'target': 'trashcan',
+         'mode': 'trashcan',
+         'weight': 40,
+         'after': ['navigate_to_redbull', 'navigate_to_trashcan'],
+         'final': True},
+}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
-SCORED_STAGES = ('navigate_to_fanta', 'navigate_to_redbull', 'place_fanta', 'place_redbull')
+SCORED_STAGES = tuple(STAGES)
 
 
 def success(env, env_id=None):
@@ -84,7 +66,7 @@ class ComboTask34(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {'default': '将卧室和客厅桌面上的饮料瓶扔进餐厅餐桌旁的垃圾桶里。'}
+    instruction = {"default": "Put both the Fanta from the living room coffee table and the Red Bull from the bedroom desk in the trash can next to the dining table."}
     episode_length_s: int = 600
     attributes = ["navigation", "combo_skill", "pick_place", "mobile_base", "dual_arm"]
     subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

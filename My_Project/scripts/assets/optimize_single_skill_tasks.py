@@ -521,6 +521,30 @@ def _author_initial_joint_states(
     return authored_states
 
 
+def _convex_proxy(stage, path, rest_offset, Sdf):
+    """Keep the low-poly collision proxy's contact surface aligned with the visible mesh."""
+    prim = stage.GetPrimAtPath(path)
+    prim.GetAttribute("physics:approximation").Set("convexHull")
+    prim.AddAppliedSchema("PhysxCollisionAPI")
+    prim.CreateAttribute("physxCollision:restOffset", Sdf.ValueTypeNames.Float).Set(rest_offset)
+    prim.CreateAttribute("physxCollision:contactOffset", Sdf.ValueTypeNames.Float).Set(rest_offset + .002)
+
+
+def _support_plate(stage, path, Gf, UsdGeom, UsdPhysics):
+    """Back the 2 mm plate bottom with a solid collider below its inner surface."""
+    plate = stage.GetPrimAtPath(path)
+    if not plate:
+        raise ValueError(f"Missing plate {path}")
+    disk = UsdGeom.Cylinder.Define(stage, path + "/bottom_support")
+    disk.CreateAxisAttr("Z")
+    disk.CreateRadiusAttr(0.060)
+    disk.CreateHeightAttr(0.012)
+    disk.AddTranslateOp().Set(Gf.Vec3d(0., 0., -0.004))
+    disk.CreatePurposeAttr(UsdGeom.Tokens.guide)
+    disk.CreateVisibilityAttr(UsdGeom.Tokens.invisible)
+    UsdPhysics.CollisionAPI.Apply(disk.GetPrim()).CreateCollisionEnabledAttr(True)
+
+
 def _flatten_free_dynamic_bodies(stage, dynamic_roots, movable_bodies, Gf, Sdf, UsdGeom, UsdPhysics, stats):
     """Bake world poses onto free bodies so PhysX never writes through a transformed parent."""
     cache = UsdGeom.XformCache()
@@ -812,6 +836,17 @@ def _build_one(manifest, task, source_dir, output_dir, modules):
         UsdPhysics,
         UsdShade,
     )
+    for proxy, offset in expanded.get("convex_proxy_rest_offsets_m", {}).items():
+        _convex_proxy(stage, proxy, offset, Sdf)
+    if expanded.get("plate_support"):
+        _support_plate(stage, expanded["plate_support"], Gf, UsdGeom, UsdPhysics)
+    # Calibrated resting poses of free bodies, in metres and wxyz after flattening.
+    for body, pose in expanded.get("resting_poses", {}).items():
+        prim = stage.GetPrimAtPath(body)
+        if not UsdGeom.Xformable(prim).GetResetXformStack():
+            raise ValueError(f"Expected a flattened free body: {body}")
+        prim.GetAttribute("xformOp:translate").Set(Gf.Vec3d(*pose[:3]))
+        prim.GetAttribute("xformOp:orient").Set(Gf.Quatf(*pose[3:]).GetNormalized())
     after = _count_stage(stage, UsdGeom, UsdPhysics)
 
     stage.GetRootLayer().Export(str(output_path))

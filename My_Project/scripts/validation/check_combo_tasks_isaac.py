@@ -94,7 +94,7 @@ This is a predicate integration test, not a robot policy or physics rollout.
             return self.states[key]
 
     world = World()
-    from robolab.tasks.benchmark_geometry import FINGERS, PAD_OFFSETS
+    from robolab.tasks.benchmark_geometry import FINGERS, PAD_OFFSETS, clear_of_grippers
     env.scene = SimpleNamespace(env_origins=torch.zeros(2, 3, dtype=torch.float64))
     robot = SimpleNamespace(
         body_names=[link for pair in FINGERS for link in pair],
@@ -116,23 +116,20 @@ This is a predicate integration test, not a robot policy or physics rollout.
         if module["TASK_KEY"].startswith("Task_32_"):
             assert ev.joint_open(world, "target_drawer", refs["target_drawer"]).all()
             assert not ev.joint_closed(world, "target_drawer", refs["target_drawer"]).any()
+        assert sum(x["weight"] for x in stages.values()) == 100
+        assert all(x["kind"] in {"open", "close", "navigate", "place"} for x in stages.values())
+        initial = world.states["combo::" + module["TASK_KEY"]]
+        assert not initial["done"].any(), "initial pose awarded milestone credit"
         for name, spec in stages.items():
             obj = spec["object"]
             pos, q = world.poses[obj]
             if spec["kind"] == "navigate":
                 arrive(name)
-                for dep in spec.get("after", ()):
-                    if stages[dep]["kind"] == "grasp":
-                        payload = stages[dep]["object"]
-                        # Move the payload near the destination without touching it.
-                        world.poses[payload][0][:, :2] = world.poses["robot"][0][:, :2]
-                        world.poses[payload][0][:, 2] = 2.0
-            elif spec["kind"] == "grasp":
-                center = world.get_bbox(obj)[1]
-                robot.data.body_pos_w[:, :2] = center[:, None] - center.new_tensor(PAD_OFFSETS)
             elif spec["kind"] in ("open", "close"):
                 # Withdraw both hands before testing the stable joint endpoint.
                 robot.data.body_pos_w[:] = 100
+                if spec.get("outside") and obj == "source_drawer":
+                    world.poses[spec["outside"]][0][:, 0] += 1
                 ref = refs[obj]
                 base_pos, base_q = world.poses[spec["fixed"]]
                 previous_pos = pos.clone()
@@ -152,32 +149,51 @@ This is a predicate integration test, not a robot policy or physics rollout.
                             if placed.get("target") == obj:
                                 world.poses[placed["object"]][0][:] += pos - previous_pos
             else:
-                target = spec["target"]
+                target = "shelf" if spec["mode"] == "shelf" else spec["target"]
                 target_corners, target_center = world.get_bbox(target)
                 target_q = world.get_pose(target)[1]
                 q[:] = target_q
                 pos[:] += target_center - world.get_bbox(obj)[1]
                 corners = world.get_bbox(obj)[0]
-                if spec["mode"] in ("inside", "bin"):
+                if spec["mode"] in ev.CAVITIES:
+                    x0, x1, y0, y1, z0, z1, _ = ev.CAVITIES[spec["mode"]]
+                    offset = pos.new_tensor([(x0+x1)/2, (y0+y1)/2, 0.])
+                    aim = world.get_pose(target)[0] + ev.rotate(target_q, offset)
+                    pos[:, :2] += (aim - target_center)[:, :2]
+                    bottom = target_corners[:, :, 2].amin(1) + z0
+                elif spec["mode"] in ("trashcan", "bin"):
                     bottom = target_corners[:, :, 2].amin(1) + .005
                 else:
                     bottom = target_corners[:, :, 2].amax(1) + .002
                 pos[:, 2] += bottom - corners[:, :, 2].amin(1)
+                assert ev.placed(world, spec).all(), name
+                if spec["mode"] in ev.CAVITIES or spec["mode"] in ("trashcan", "shelf"):
+                    saved = pos.clone()
+                    pos[:, 0] += .6
+                    assert not ev.placed(world, spec).any()
+                    pos[:] = saved
+                    if spec["mode"] == "shelf":
+                        pos[:, 2] -= .142
+                        assert not ev.placed(world, spec).any(), "wrong compartment"
+                        pos[:] = saved
                 # Deliberately keep the object between the pads during placement.
                 center = world.get_bbox(obj)[1]
                 robot.data.body_pos_w[:, :2] = center[:, None] - center.new_tensor(PAD_OFFSETS)
-                assert ev.pickup(world, obj).all()
+                assert not clear_of_grippers(world, obj).any()
                 for _ in range(9):
                     env.episode_length_buf += 1
                     assert not success(env).any(), "placement while clamped"
             if spec["kind"] == "place":
                 world.poses["robot"][0][:] = 100
                 robot.data.body_pos_w[:] = 100
-            for _ in range(9 if spec.get("final") else 1):
-                env.episode_length_buf += 1
-                success(env)
+            env.episode_length_buf += 1
+            success(env)
             condition = task.subtasks[0].conditions[name][0][0]
             assert condition(env=env, env_id=0), f"{module['TASK_KEY']}: positive stage failed: {name}"
+        assert initial["done"].all() and not success(env).any(), "milestones must precede stable success"
+        for _ in range(8):
+            env.episode_length_buf += 1
+            success(env)
         assert success(env).tolist() == [True, True]
         assert success(env, env_id=0) is True
         # Removing any final object must immediately invalidate that environment.

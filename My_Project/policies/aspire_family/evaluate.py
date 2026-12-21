@@ -356,7 +356,8 @@ def _write_benchmark_results(
         run_output_dir,
         instance_map=instance_map,
     )
-    if 'combo_skill_tasks' in args.task_file.parts and trials:
+    if {'combo_skill_tasks', 'frozen_tasks'}.intersection(args.task_file.parts) and trials:
+        from robolab.tasks.combo_skill_tasks.progress_recording import progress_fractions
         progress_path = run_output_dir / 'subtask_progress.json'
         if not progress_path.is_file():
             raise RuntimeError(f'Combination-task progress was not recorded: {progress_path}')
@@ -366,37 +367,48 @@ def _write_benchmark_results(
             raise RuntimeError('Combination-task progress must map to exactly one trial and environment')
         trial = trials[0]
         environment = environments[0]
-        scored = environment['scored_stages']
-        rows = environment['stages']
-        completed = sum(bool(rows[name]['completed']) for name in scored)
-        terminal_completed = sum(
-            bool(rows[name]['completed']) and
-            (not progress['stage_definitions'][name].get('final') or bool(rows[name]['current']))
-            for name in scored
-        )
-        if (not scored
-                or progress['task'].casefold() != task_name.casefold()
-                or str(progress['seed']) != str(trial['instance_id'])
-                or environment['env_id'] != 0
-                or environment['task_success'] is not trial['task_completed']
-                or len(scored) != len(set(scored))
-                or environment['completed'] != completed
-                or environment['terminal_completed'] != terminal_completed
-                or environment['total'] != len(scored)
-                or environment['fraction'] != round(completed / len(scored), 2)
-                or environment['score'] != round(terminal_completed / len(scored), 2)
-                or (trial['task_completed'] and terminal_completed != len(scored))):
-            raise RuntimeError('Combination-task progress differs from the native trial result')
-        trial['progress'] = {
-            'score': environment['score'],
-            'historical_fraction': environment['fraction'],
-            'completed': environment['completed'],
-            'terminal_completed': environment['terminal_completed'],
-            'total': environment['total'],
-            'stages': {name: {'completed': row['completed'], 'current': row['current']}
-                       for name, row in environment['stages'].items()},
-            'scored_stages': environment['scored_stages'],
-        }
+        if 'combo_skill_tasks' in args.task_file.parts:
+            from robolab.tasks.combo_skill_tasks.progress_recording import read_combo_result
+            trial['progress'] = read_combo_result(progress, args.task_file, task_name, trial)
+        else:
+            scored = environment['scored_stages']
+            rows = environment['stages']
+            completed = sum(bool(rows[name]['completed']) for name in scored)
+            terminal_completed = sum(
+                bool(rows[name]['completed']) and
+                (not progress['stage_definitions'][name].get('final') or bool(rows[name]['current']))
+                for name in scored
+            )
+            definitions = progress['stage_definitions']
+            if 'frozen_tasks' in args.task_file.parts:
+                from robolab.tasks.frozen_tasks.plans import stages
+                expected = stages(int(args.task_file.stem.split('_')[1]))
+                if definitions != expected or scored != list(expected):
+                    raise RuntimeError('Frozen progress stage definitions differ from the benchmark')
+            fraction, score = progress_fractions(definitions, scored, rows)
+            if (not scored
+                    or progress['task'].casefold() != task_name.casefold()
+                    or str(progress['seed']) != str(trial['instance_id'])
+                    or environment['env_id'] != 0
+                    or environment['task_success'] is not trial['task_completed']
+                    or len(scored) != len(set(scored))
+                    or environment['completed'] != completed
+                    or environment['terminal_completed'] != terminal_completed
+                    or environment['total'] != len(scored)
+                    or environment['fraction'] != fraction
+                    or environment['score'] != score
+                    or (trial['task_completed'] and terminal_completed != len(scored))):
+                raise RuntimeError('Combination-task progress differs from the native trial result')
+            trial['progress'] = {
+                'score': environment['score'],
+                'historical_fraction': environment['fraction'],
+                'completed': environment['completed'],
+                'terminal_completed': environment['terminal_completed'],
+                'total': environment['total'],
+                'stages': {name: {'completed': row['completed'], 'current': row['current']}
+                           for name, row in environment['stages'].items()},
+                'scored_stages': environment['scored_stages'],
+            }
     replay_code = getattr(args, "replay_code", None)
     if replay_code is not None:
         runtime_code = run_output_dir / "oracle_code.py"

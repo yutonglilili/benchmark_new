@@ -1,4 +1,5 @@
 """CPU regression checks for the shared benchmark geometry and score rules."""
+import ast
 import json
 import math
 import sys
@@ -232,7 +233,7 @@ class GeometryTests(unittest.TestCase):
         self.assertTrue(result and all(done.values()))
         self.assertFalse(check(4, False, True, True)[1])
 
-    def test_direct_delivery_scores_full_progress(self):
+    def test_legacy_direct_delivery_scores_full_progress(self):
         with TemporaryDirectory() as directory:
             recorder = progress_recording.ProgressRecorder(Path(directory), 'direct',
                 {'nav': {'kind': 'navigate'}, 'grasp': {'kind': 'grasp'},
@@ -247,7 +248,79 @@ class GeometryTests(unittest.TestCase):
             self.assertEqual(recorder.envs[0]['score'], 1.)
             self.assertEqual(recorder.envs[0]['fraction'], 1.)
 
-    def test_milestone_and_score(self):
+    def test_combo_score_is_independent_of_stable_success(self):
+        plan = {"nav": dict(kind="navigate", weight=10),
+                "put": dict(kind="place", final=True, weight=70, after=["nav"]),
+                "close": dict(kind="close", final=True, weight=20, after=["put"])}
+        with TemporaryDirectory() as tmp:
+            recorder = progress_recording.ProgressRecorder(Path(tmp), "combo", plan, cumulative=True)
+            def step(t, put, close, stable=False):
+                current = dict(nav=False, put=put, close=close)
+                evaluation.progress(self.w, "combo", {k: torch.tensor([v]) for k,v in current.items()},
+                                    {k:v.get("after", []) for k,v in plan.items()}, ["put","close"],
+                                    torch.tensor([t]), gated=["close"], success=torch.tensor([stable]),
+                                    observer_factory=lambda: recorder)
+                row = recorder.envs[0]
+                self.assertNotIn("fraction", row)
+                self.assertNotIn("terminal_completed", row)
+                return progress_recording.combo_result(plan, row, stable)["score"]
+            self.assertEqual(step(1, False, True), 0.)
+            self.assertEqual(step(2, True, False), .8)
+            self.assertEqual(step(3, True, True), 1.)
+            self.assertFalse(recorder.envs[0]["task_success"])
+            self.assertEqual(step(4, False, False), 1.)
+            self.assertEqual(step(5, True, True, True), 1.)
+            self.w.states["combo"]["__reset__"]([0])
+            self.assertEqual(step(0, False, True), 0.)
+
+    def test_inner_walls_and_rotated_microwave(self):
+        self.w.box("target", [[0.,0.,0.]]*2, (.56,.42,.33), yaw=math.pi/2)
+        spec = dict(object="item", target="target", mode="microwave")
+        # Point in the cavity versus a point on the same side as the control panel.
+        self.w.box("item", [[.16,0.,-.065], [.16,.19,-.065]], (.08,.04,.08))
+        self.assertEqual(evaluation.placed(self.w, spec).tolist(), [True, False])
+        self.w.box("item", [[.16,0.,-.105], [.16,0.,.09]], (.08,.04,.08))
+        self.assertFalse(evaluation.placed(self.w, spec).any())
+        spec["mode"] = "trashcan"
+        self.w.box("target", [[0.,0.,0.]]*2, (.344,.344,.548))
+        self.w.box("item", [[0.,0.,-.17],[.11,.11,-.17]], (.06,.06,.1))
+        self.assertEqual(evaluation.placed(self.w, spec).tolist(), [True, False])
+
+    def test_two_items_stacked_inside_cabinet(self):
+        self.w.box("target", [[0.,0.,.15]]*2, (.38,.38,.30))
+        self.w.box("lower", [[0.,0.,.065]]*2, (.08,.08,.10))
+        self.w.box("upper", [[0.,0.,.165],[0.,0.,.25]], (.08,.08,.10))
+        for item, expected in (("lower", [True, True]), ("upper", [True, False])):
+            spec = dict(object=item, target="target", mode="large_cabinet")
+            self.assertEqual(evaluation.placed(self.w, spec).tolist(), expected)
+
+    def test_combo_result_roundtrip(self):
+        files = sorted((ROOT / "robolab/tasks/combo_skill_tasks").glob("task_*.py"))
+        self.assertEqual(len(files), 10)
+        for path in files:
+            tree = ast.parse(path.read_text())
+            plan = next(ast.literal_eval(n.value) for n in tree.body
+                        if isinstance(n, ast.Assign) and n.targets[0].id == "STAGES")
+            self.assertTrue(all(s["kind"] in ("navigate", "open", "place", "close")
+                                for s in plan.values()))
+            deps = {k: s.get("after", []) for k,s in plan.items()}
+            finals = [k for k,s in plan.items() if s.get("final")]
+            gated = [k for k,s in plan.items() if s["kind"] == "close" and not s.get("outside")]
+            with self.subTest(path=path), TemporaryDirectory() as tmp:
+                rec = progress_recording.ProgressRecorder(Path(tmp), path.stem, plan, cumulative=True)
+                for step in range(3):
+                    # No navigation or opening event. Only the final geometry is seen.
+                    flags = {k: torch.tensor([k in gated or (step > 0 and k in finals)]) for k in plan}
+                    evaluation.progress(self.w, path.stem, flags, deps, finals, torch.tensor([step]),
+                                        observer_factory=lambda: rec, gated=gated,
+                                        success=torch.tensor([step == 2]))
+                    snapshot = json.loads((Path(tmp) / "subtask_progress.json").read_text())
+                    trial = dict(instance_id=snapshot["seed"], task_completed=step == 2)
+                    result = progress_recording.read_combo_result(snapshot, path, path.stem, trial)
+                    self.assertEqual(result["score"], float(step > 0))
+                    self.assertEqual(result, progress_recording.active_combo_result(step == 2))
+
+    def test_legacy_milestone_and_score(self):
         with TemporaryDirectory() as directory:
             recorder = progress_recording.ProgressRecorder(Path(directory), 'test',
                 {'grasp': {'kind': 'grasp'}, 'place': {'kind': 'place', 'final': True}},

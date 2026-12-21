@@ -1,4 +1,4 @@
-"""从桌面上的抽屉里取出苹果并放到粉色盘子里，并关闭抽屉。"""
+"""Take the apple out of the drawer on the dining table, put it on the pink plate, and close the drawer."""
 
 from dataclasses import dataclass
 
@@ -14,23 +14,26 @@ TARGETS = {'plate': '/root/kitchen/model_plate/E_body_92',
 JOINTS = {'drawer': ('drawer_base',
             '/root/kitchen/model_drawer/E_drawer_59/PrismaticJoint_drawer_down',
             'upper')}
-STAGES = {'open_drawer': {'kind': 'open',
-                 'object': 'drawer',
-                 'fixed': 'drawer_base'},
- 'grasp_apple': {'kind': 'grasp', 'object': 'apple', 'after': ['open_drawer']},
- 'place_apple': {'kind': 'place',
-                 'object': 'apple',
-                 'target': 'plate',
-                 'mode': 'plate',
-                 'after': ['grasp_apple'],
-                 'final': True},
- 'close_drawer': {'kind': 'close',
-                  'object': 'drawer',
-                  'fixed': 'drawer_base',
-                  'after': ['grasp_apple'],
-                  'final': True}}
+STAGES = {
+    'open_drawer': {'kind': 'open', 'object': 'drawer', 'fixed': 'drawer_base', 'weight': 20, 'after': []},
+    'place_apple': {'kind': 'place',
+         'object': 'apple',
+         'target': 'plate',
+         'mode': 'plate',
+         'weight': 65,
+         'after': ['open_drawer'],
+         'final': True,
+         'source': 'drawer'},
+    'close_drawer': {'kind': 'close',
+         'object': 'drawer',
+         'fixed': 'drawer_base',
+         'weight': 15,
+         'after': ['open_drawer'],
+         'final': True,
+         'outside': 'apple'},
+}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
-SCORED_STAGES = ('open_drawer', 'place_apple', 'close_drawer')
+SCORED_STAGES = tuple(STAGES)
 
 
 def success(env, env_id=None):
@@ -66,7 +69,7 @@ class ComboTask25(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {"default": '从桌面上的抽屉里取出苹果并放到粉色盘子里，并关闭抽屉。'}
+    instruction = {"default": "Take the apple out of the drawer on the dining table, put it on the pink plate, and close the drawer."}
     episode_length_s: int = 600
     attributes = ["combo_skill", "pick_place", "mobile_base", "dual_arm", "articulation"]
     subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

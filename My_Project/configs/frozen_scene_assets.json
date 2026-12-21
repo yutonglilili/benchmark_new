@@ -1,0 +1,649 @@
+{
+  "35": {
+    "key": "Task_35_stapler_knife_basket",
+    "movable": {
+      "stapler": "/root/living_room/model_stapler_5",
+      "knife": "/root/living_room/model_utility_knife_3"
+    },
+    "targets": {
+      "box": "/root/living_room/model_pinkstoragebox",
+      "table": "/root/living_room/model_tea_table_004"
+    },
+    "joints": {},
+    "roots": {}
+  },
+  "36": {
+    "key": "Task_36_potato_airfryer",
+    "movable": {
+      "potato": "/root/kitchen/model_potato_052_69323/E_Scan_018_2",
+      "basket": "/root/kitchen/model_airfryer002/E_basket_3"
+    },
+    "targets": {
+      "fryer": "/root/kitchen/model_airfryer002/E_body_7"
+    },
+    "joints": {
+      "basket": [
+        "fryer",
+        "/root/kitchen/model_airfryer002/E_basket_3/PrismaticJoint_airfryer002_down",
+        "upper"
+      ]
+    },
+    "roots": {
+      "potato": "/root/kitchen/model_potato_052_69323"
+    }
+  },
+  "37": {
+    "key": "Task_37_cup_table",
+    "movable": {
+      "cup": "/root/kitchen/model_Kitchen_Cup_B09G2WNN61_White_69323/E_Kitchen_Cup_B09G2WNN61_White001_2"
+    },
+    "targets": {
+      "rack": "/root/kitchen/model_woodenstand1",
+      "table": "/root/kitchen/model_board"
+    },
+    "joints": {},
+    "roots": {
+      "cup": "/root/kitchen/model_Kitchen_Cup_B09G2WNN61_White_69323"
+    }
+  },
+  "38": {
+    "key": "Task_38_open_fridge_door",
+    "movable": {
+      "door": "/root/kitchen/model_fridge_1/E_door_1"
+    },
+    "targets": {
+      "fridge": "/root/kitchen/model_fridge_1/E_body_12"
+    },
+    "joints": {
+      "door": [
+        "fridge",
+        "/root/kitchen/model_fridge_1/E_door_1/RevoluteJoint_fridge_1_up",
+        "lower"
+      ]
+    },
+    "roots": {}
+  },
+  "39": {
+    "key": "Task_39_drawer_changer",
+    "movable": {
+      "charger": "/root/living_room/model_charger/E_body_562",
+      "drawer": "/root/living_room/cabinet_7/E_drawer_5"
+    },
+    "targets": {
+      "cabinet": "/root/living_room/cabinet_7/E_body_2"
+    },
+    "joints": {
+      "drawer": [
+        "cabinet",
+        "/root/living_room/cabinet_7/E_drawer_5/PrismaticJoint_cabinet_7_down",
+        "upper"
+      ]
+    },
+    "roots": {
+      "charger": "/root/living_room/model_charger"
+    }
+  },
+  "40": {
+    "key": "Task_40_apple_beverages_fridge",
+    "movable": {
+      "oats": "/root/kitchen/model_instantbeverages010/E_part_1",
+      "apple": "/root/kitchen/model_apple_051_69323/E_apple_006_2",
+      "upper": "/root/kitchen/model_fridge_1/E_door_1",
+      "lower": "/root/kitchen/model_fridge_1/E_door2_9"
+    },
+    "targets": {
+      "fridge": "/root/kitchen/model_fridge_1/E_body_12"
+    },
+    "joints": {
+      "upper": [
+        "fridge",
+        "/root/kitchen/model_fridge_1/E_door_1/RevoluteJoint_fridge_1_up",
+        "lower"
+      ],
+      "lower": [
+        "fridge",
+        "/root/kitchen/model_fridge_1/E_door2_9/RevoluteJoint_fridge_1_down",
+        "lower"
+      ]
+    },
+    "roots": {
+      "oats": "/root/kitchen/model_instantbeverages010",
+      "apple": "/root/kitchen/model_apple_051_69323"
+    }
+  },
+  "41": {
+    "key": "Task_41_remote_control_plate",
+    "movable": {
+      "remote": "/root/living_room/model_remote_control_001_69323/E_Sharp_fusion_1_2"
+    },
+    "targets": {
+      "flowers": "/root/living_room/model_flower",
+      "table": "/root/living_room/model_tea_table_003",
+      "console": "/root/living_room/model_tvcabinet"
+    },
+    "joints": {},
+    "roots": {
+      "remote": "/root/living_room/model_remote_control_001_69323"
+    }
+  },
+  "42": {
+    "key": "Task_42_cube_drawer_table",
+    "movable": {
+      "cube": "/root/second_bedroom/model_Toy_Puzzle_559F907A_RubiksCube_1_69323/E_Toy_Puzzle_559F907A_RubiksCube_002_2",
+      "drawer": "/root/second_bedroom/model_bedsidetable/Upperdrawer_3"
+    },
+    "targets": {
+      "cabinet": "/root/second_bedroom/model_bedsidetable/E_body_20",
+      "shelf": "/root/second_bedroom/model_B07GP6DMDF_69324"
+    },
+    "joints": {
+      "drawer": [
+        "cabinet",
+        "/root/second_bedroom/model_bedsidetable/Upperdrawer_3/PrismaticJoint_bedsidetable_up",
+        "lower"
+      ]
+    },
+    "roots": {
+      "cube": "/root/second_bedroom/model_Toy_Puzzle_559F907A_RubiksCube_1_69323"
+    }
+  },
+  "43": {
+    "key": "Task_43_bread_microwave",
+    "movable": {
+      "bread": "/root/kitchen/model_pastry6/E_body_41/P_4cf413f5d0928d72",
+      "door": "/root/kitchen/model_microwave004/E_door_1"
+    },
+    "targets": {
+      "microwave": "/root/kitchen/model_microwave004/E_body_22"
+    },
+    "joints": {
+      "door": [
+        "microwave",
+        "/root/kitchen/model_microwave004/E_door_1/RevoluteJoint_microwave004_left",
+        "upper"
+      ]
+    },
+    "roots": {
+      "bread": "/root/kitchen/model_pastry6"
+    }
+  },
+  "44": {
+    "key": "Task_44_2can_cabinet",
+    "movable": {
+      "sardines": "/root/kitchen/model_Can_Toy_B0C1KFXZ6C_Sardines_69323/E_Can_Toy_B0C1KFXZ6C_Sardines001_2",
+      "catfood": "/root/kitchen/model_Can_Toy_B09312SFGB_CatFood_69323/E_Can_Toy_B09312SFGB_CatFoodM002_2"
+    },
+    "targets": {
+      "shelf": "/root/kitchen/model_HAVSTA_Cabinet_with_plinth_white_81x47x89cm_1_/E_HAVSTA_Cabinet_with_plinth_white_81x47x89cm_28/E_shelf_10",
+      "table": "/root/kitchen/model_board"
+    },
+    "joints": {},
+    "roots": {
+      "sardines": "/root/kitchen/model_Can_Toy_B0C1KFXZ6C_Sardines_69323",
+      "catfood": "/root/kitchen/model_Can_Toy_B09312SFGB_CatFood_69323"
+    }
+  },
+  "45": {
+    "key": "Task_45_cube_box_drawer",
+    "movable": {
+      "wipes": "/root/second_bedroom/model_Clorox_69323/E_Clorox001_2",
+      "cube": "/root/second_bedroom/model_Toy_Puzzle_559F907A_RubiksCube_1_69323/E_Toy_Puzzle_559F907A_RubiksCube_002_2",
+      "upper": "/root/second_bedroom/model_bedsidetable/Upperdrawer_3",
+      "lower": "/root/second_bedroom/model_bedsidetable/underdrawer_5"
+    },
+    "targets": {
+      "cabinet": "/root/second_bedroom/model_bedsidetable/E_body_20",
+      "shelf": "/root/second_bedroom/model_B07GP6DMDF_69324",
+      "desk": "/root/second_bedroom/model_RIDSPO_Desk_oak_140X70cm"
+    },
+    "joints": {
+      "upper": [
+        "cabinet",
+        "/root/second_bedroom/model_bedsidetable/Upperdrawer_3/PrismaticJoint_bedsidetable_up",
+        "lower"
+      ],
+      "lower": [
+        "cabinet",
+        "/root/second_bedroom/model_bedsidetable/underdrawer_5/PrismaticJoint_bedsidetable_down",
+        "lower"
+      ]
+    },
+    "roots": {
+      "wipes": "/root/second_bedroom/model_Clorox_69323",
+      "cube": "/root/second_bedroom/model_Toy_Puzzle_559F907A_RubiksCube_1_69323"
+    }
+  },
+  "46": {
+    "key": "Task_46_apple_plate",
+    "movable": {
+      "apple": "/root/kitchen/model_apple_051_69323/E_apple_006_2",
+      "basket": "/root/kitchen/model_airfryer001/E_basket_4"
+    },
+    "targets": {
+      "fryer": "/root/kitchen/model_airfryer001/E_body_1",
+      "plate": "/root/kitchen/model_Dish_B0CRTMNKC9_LimeGreen_69323"
+    },
+    "joints": {
+      "basket": [
+        "fryer",
+        "/root/kitchen/model_airfryer001/E_basket_4/PrismaticJoint_airfryer001_down",
+        "upper"
+      ]
+    },
+    "roots": {
+      "apple": "/root/kitchen/model_apple_051_69323"
+    }
+  },
+  "47": {
+    "key": "Task_47_corn_kitchenware",
+    "movable": {
+      "corn": "/root/kitchen/model_corn_010_69323/E_yumi_2",
+      "lid": "/root/kitchen/model_kitchenware006/E_cover_2",
+      "pot": "/root/kitchen/model_kitchenware006/E_pot1_1"
+    },
+    "targets": {
+      "stove": "/root/kitchen/model_largecabinet/E_body_146/E_parts04_30",
+      "plate": "/root/kitchen/model_plate"
+    },
+    "joints": {},
+    "roots": {
+      "corn": "/root/kitchen/model_corn_010_69323"
+    }
+  },
+  "48": {
+    "key": "Task_48_2toy_basket",
+    "movable": {
+      "dinosaur": "/root/living_room/model_toy1/E_Component7_1",
+      "sheep": "/root/living_room/model_toy7/E_part_1"
+    },
+    "targets": {
+      "basket": "/root/living_room/model_pinkstoragebox",
+      "table": "/root/living_room/model_tea_table_005",
+      "shelf": "/root/living_room/model_bookcase"
+    },
+    "joints": {},
+    "roots": {
+      "dinosaur": "/root/living_room/model_toy1",
+      "sheep": "/root/living_room/model_toy7"
+    }
+  },
+  "49": {
+    "key": "Task_49_milk_cup",
+    "movable": {
+      "cup": "/root/kitchen/model_Cup_B08PTSRWF8_Green_69323/E_original001_2",
+      "milk": "/root/kitchen/model_drink094/E_milk2_1",
+      "upper": "/root/kitchen/model_fridge_2/E_door1_1",
+      "lower": "/root/kitchen/model_fridge_2/E_door2_4"
+    },
+    "targets": {
+      "fridge": "/root/kitchen/model_fridge_2/E_body_11",
+      "machine": "/root/kitchen/model_coffee_machine_6"
+    },
+    "joints": {
+      "upper": [
+        "fridge",
+        "/root/kitchen/model_fridge_2/E_door1_1/RevoluteJoint_fridge_2_up",
+        "lower"
+      ],
+      "lower": [
+        "fridge",
+        "/root/kitchen/model_fridge_2/E_door2_4/RevoluteJoint_fridge_2_down",
+        "lower"
+      ]
+    },
+    "roots": {
+      "cup": "/root/kitchen/model_Cup_B08PTSRWF8_Green_69323",
+      "milk": "/root/kitchen/model_drink094"
+    }
+  },
+  "50": {
+    "key": "Task_50_apple_pear_bowl",
+    "movable": {
+      "pear": "/root/kitchen/model_chopping_board/E_Component113_06",
+      "apple": "/root/kitchen/model_chopping_board/E_Component18_05"
+    },
+    "targets": {
+      "bowl": "/root/living_room/model_bowl",
+      "table": "/root/living_room/model_tea_table_005"
+    },
+    "joints": {},
+    "roots": {}
+  },
+  "51": {
+    "key": "Task_51_juice_table",
+    "movable": {
+      "juice": "/root/kitchen/model_drink096/E_part_1"
+    },
+    "targets": {
+      "mouse": "/root/second_room/model_computer001/E_mouse_20",
+      "shelf": "/root/kitchen/model_B07H8JRYFP_69323",
+      "desk": "/root/second_room/model_table_5"
+    },
+    "joints": {},
+    "roots": {
+      "juice": "/root/kitchen/model_drink096"
+    }
+  },
+  "52": {
+    "key": "Task_52_drawer_shoe_box",
+    "movable": {
+      "candle": "/root/second_room/model_Candle_Holder_B0CHVHLGV8_Large_69323/E_Candle_Holder_B0CHVHLGV8_Large001_2",
+      "drawer": "/root/second_room/model_pull_shoe_cabinet_1/E_drawer_2"
+    },
+    "targets": {
+      "cabinet": "/root/second_room/model_pull_shoe_cabinet_1/E_body_1",
+      "table": "/root/kitchen/model_board"
+    },
+    "joints": {
+      "drawer": [
+        "cabinet",
+        "/root/second_room/model_pull_shoe_cabinet_1/E_drawer_2/PrismaticJoint_Pull_shoe_cabinet_1_up",
+        "upper"
+      ]
+    },
+    "roots": {
+      "candle": "/root/second_room/model_Candle_Holder_B0CHVHLGV8_Large_69323"
+    }
+  },
+  "53": {
+    "key": "Task_53_washer_machine_plate",
+    "movable": {
+      "plate": "/root/kitchen/model_plate/E_body_92",
+      "door": "/root/kitchen/model_dishwasher_1/E_door_4",
+      "rack": "/root/kitchen/model_dishwasher_1/E_shelf_1_8"
+    },
+    "targets": {
+      "dishwasher": "/root/kitchen/model_dishwasher_1/E_body_1",
+      "table": "/root/kitchen/model_board"
+    },
+    "joints": {
+      "door": [
+        "dishwasher",
+        "/root/kitchen/model_dishwasher_1/E_door_4/RevoluteJoint_dishwasher_1_middle",
+        "lower"
+      ],
+      "rack": [
+        "dishwasher",
+        "/root/kitchen/model_dishwasher_1/E_shelf_1_8/PrismaticJoint_dishwasher_1_down",
+        "upper"
+      ]
+    },
+    "roots": {
+      "plate": "/root/kitchen/model_plate"
+    }
+  },
+  "54": {
+    "key": "Task_54_cup_boal_wash_machine",
+    "movable": {
+      "bowl": "/root/living_room/model_bowl/E_Arc001_10",
+      "cup": "/root/second_bedroom/model_Cup_B0CNJP2KZF_PurpleOrange_69323/E_Cup_B0CNJP2KZF_PurpleOrangeM002_2",
+      "upper": "/root/kitchen/model_l_dishwasher_3/E_drawer_1_4",
+      "lower": "/root/kitchen/model_l_dishwasher_3/E_drawer_1"
+    },
+    "targets": {
+      "dishwasher": "/root/kitchen/model_l_dishwasher_3/E_body_7",
+      "table": "/root/living_room/model_tea_table_003",
+      "fridge": "/root/kitchen/model_fridge_1"
+    },
+    "joints": {
+      "upper": [
+        "dishwasher",
+        "/root/kitchen/model_l_dishwasher_3/E_drawer_1_4/PrismaticJoint_l_dishwasher_3_up",
+        "upper"
+      ],
+      "lower": [
+        "dishwasher",
+        "/root/kitchen/model_l_dishwasher_3/E_drawer_1/PrismaticJoint_l_dishwasher_3_down",
+        "upper"
+      ]
+    },
+    "roots": {
+      "bowl": "/root/living_room/model_bowl",
+      "cup": "/root/second_bedroom/model_Cup_B0CNJP2KZF_PurpleOrange_69323"
+    }
+  },
+  "55": {
+    "key": "Task_55_clock_chair_cube",
+    "movable": {
+      "cube": "/root/second_room/model_Toy_Puzzle_559F907A_RubiksCube_1_69323/E_Toy_Puzzle_559F907A_RubiksCube_002_2",
+      "clock": "/root/second_room/model_clock_008/E_body_1",
+      "chair": "/root/second_room/model_chair"
+    },
+    "targets": {
+      "desk": "/root/second_room/model_table_5",
+      "nightstand": "/root/second_room/model_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm_01",
+      "table": "/root/living_room/model_tea_table_005"
+    },
+    "joints": {},
+    "roots": {
+      "cube": "/root/second_room/model_Toy_Puzzle_559F907A_RubiksCube_1_69323",
+      "clock": "/root/second_room/model_clock_008"
+    }
+  },
+  "56": {
+    "key": "Task_56_trush_computer_container",
+    "movable": {
+      "can": "/root/second_room/model_drink062/E_Component57_1",
+      "remote": "/root/second_room/model_remote_control_033_69323/E_Scan_2",
+      "screen": "/root/second_room/model_computer_21/E_display_10"
+    },
+    "targets": {
+      "laptop": "/root/second_room/model_computer_21/E_body_1",
+      "trash": "/root/kitchen/model_B07YPV6SNV_69323",
+      "box": "/root/living_room/model_pinkstoragebox_01",
+      "table": "/root/living_room/model_tea_table_005"
+    },
+    "joints": {
+      "screen": [
+        "laptop",
+        "/root/second_room/model_computer_21/E_display_10/RevoluteJoint_computer_21_up",
+        "upper"
+      ]
+    },
+    "roots": {
+      "can": "/root/second_room/model_drink062",
+      "remote": "/root/second_room/model_remote_control_033_69323"
+    }
+  },
+  "57": {
+    "key": "Task_57_apple_fridge_coke",
+    "movable": {
+      "apple": "/root/living_room/model_apple_051_69323/E_apple_006_2",
+      "soda": "/root/kitchen/model_drink062/E_Component57_1",
+      "upper": "/root/kitchen/model_fridge_1/E_door_1",
+      "lower": "/root/kitchen/model_fridge_1/E_door2_9"
+    },
+    "targets": {
+      "fridge": "/root/kitchen/model_fridge_1/E_body_12",
+      "desk": "/root/second_bedroom/model_RIDSPO_Desk_oak_140X70cm"
+    },
+    "joints": {
+      "upper": [
+        "fridge",
+        "/root/kitchen/model_fridge_1/E_door_1/RevoluteJoint_fridge_1_up",
+        "lower"
+      ],
+      "lower": [
+        "fridge",
+        "/root/kitchen/model_fridge_1/E_door2_9/RevoluteJoint_fridge_1_down",
+        "lower"
+      ]
+    },
+    "roots": {
+      "apple": "/root/living_room/model_apple_051_69323",
+      "soda": "/root/kitchen/model_drink062"
+    }
+  },
+  "58": {
+    "key": "Task_58_3cup_3plate",
+    "movable": {
+      "cup1": "/root/kitchen/model_Cup_B0CMPB8FNY_Natural_69323/E_Cup_B0CMPB8FNY_Natural001_2",
+      "cup2": "/root/kitchen/model_Cup_B0CMPB8FNY_Natural_69324/E_Cup_B0CMPB8FNY_Natural001_2",
+      "cup3": "/root/kitchen/model_Cup_B0CMPB8FNY_Natural_69325/E_Cup_B0CMPB8FNY_Natural001_2"
+    },
+    "targets": {
+      "plate1": "/root/living_room/model_plate_01",
+      "plate2": "/root/living_room/model_plate_02",
+      "plate3": "/root/living_room/model_plate_03",
+      "table": "/root/living_room/model_tea_table_003",
+      "machine": "/root/kitchen/model_coffee_machine_6"
+    },
+    "joints": {},
+    "roots": {
+      "cup1": "/root/kitchen/model_Cup_B0CMPB8FNY_Natural_69323",
+      "cup2": "/root/kitchen/model_Cup_B0CMPB8FNY_Natural_69324",
+      "cup3": "/root/kitchen/model_Cup_B0CMPB8FNY_Natural_69325"
+    }
+  },
+  "59": {
+    "key": "Task_59_ball_basket_can",
+    "movable": {
+      "ball": "/root/second_bedroom/model_ball_025_69323/E_Scan_2",
+      "can1": "/root/living_room/model_drink066/E_Component140_1",
+      "can2": "/root/living_room/model_drink071/E_Component149_1",
+      "drawer": "/root/second_bedroom/model_bedsidetable/Upperdrawer_3"
+    },
+    "targets": {
+      "basket": "/root/living_room/model_pinkstoragebox",
+      "trash": "/root/kitchen/model_B07YPV6SNV_69324",
+      "console": "/root/living_room/model_tvcabinet",
+      "cabinet": "/root/second_bedroom/model_bedsidetable/E_body_20"
+    },
+    "joints": {
+      "drawer": [
+        "cabinet",
+        "/root/second_bedroom/model_bedsidetable/Upperdrawer_3/PrismaticJoint_bedsidetable_up",
+        "lower"
+      ]
+    },
+    "roots": {
+      "ball": "/root/second_bedroom/model_ball_025_69323",
+      "can1": "/root/living_room/model_drink066",
+      "can2": "/root/living_room/model_drink071"
+    }
+  },
+  "60": {
+    "key": "Task_60_cup_microwave_desk",
+    "movable": {
+      "cup": "/root/living_room/model_Cup_B0CMPB8FNY_Natural_69323/E_Cup_B0CMPB8FNY_Natural001_2",
+      "door": "/root/kitchen/model_microwave002/E_door_2",
+      "knob": "/root/kitchen/model_microwave002/E_knob2_22"
+    },
+    "targets": {
+      "microwave": "/root/kitchen/model_microwave002/E_body_9",
+      "desk": "/root/second_room/model_table_5",
+      "table": "/root/kitchen/model_board"
+    },
+    "joints": {
+      "door": [
+        "microwave",
+        "/root/kitchen/model_microwave002/E_door_2/RevoluteJoint_microwave002_left",
+        "upper"
+      ],
+      "knob": [
+        "microwave",
+        "/root/kitchen/model_microwave002/E_knob2_22/RevoluteJoint_microwave002_middle",
+        "lower"
+      ]
+    },
+    "roots": {
+      "cup": "/root/living_room/model_Cup_B0CMPB8FNY_Natural_69323"
+    }
+  },
+  "61": {
+    "key": "Task_61_detergent_brush_toy",
+    "movable": {
+      "detergent": "/root/second_room/model_detergent011/E_Component41_2",
+      "dinosaur": "/root/living_room/model_toy1/E_Component7_1",
+      "brush": "/root/kitchen/broom/body",
+      "right": "/root/second_room/model_GREAKER_cabinet_with_drawers_white_84X101cm/E_door1_13",
+      "left": "/root/second_room/model_GREAKER_cabinet_with_drawers_white_84X101cm/E_door2_15"
+    },
+    "targets": {
+      "cabinet": "/root/second_room/model_GREAKER_cabinet_with_drawers_white_84X101cm/E_GREAKER_cabinet_with_drawers_white_84X101cm_7",
+      "sink": "/root/kitchen/model_largecabinet/E_body_146/E_parts014_163"
+    },
+    "joints": {
+      "right": [
+        "cabinet",
+        "/root/second_room/model_GREAKER_cabinet_with_drawers_white_84X101cm/E_door1_13/RevoluteJoint_right",
+        "lower"
+      ],
+      "left": [
+        "cabinet",
+        "/root/second_room/model_GREAKER_cabinet_with_drawers_white_84X101cm/E_door2_15/RevoluteJoint_left",
+        "upper"
+      ]
+    },
+    "roots": {
+      "detergent": "/root/second_room/model_detergent011",
+      "dinosaur": "/root/living_room/model_toy1",
+      "brush": "/root/kitchen/broom"
+    }
+  },
+  "62": {
+    "key": "Task_62_apple_airfryer_plate",
+    "movable": {
+      "plate": "/root/living_room/model_plate_03/E_body_92",
+      "apple": "/root/kitchen/model_apple_051_69323/E_apple_006_2",
+      "basket": "/root/kitchen/model_airfryer001/E_basket_4"
+    },
+    "targets": {
+      "fryer": "/root/kitchen/model_airfryer001/E_body_1",
+      "table": "/root/living_room/model_tea_table_003"
+    },
+    "joints": {
+      "basket": [
+        "fryer",
+        "/root/kitchen/model_airfryer001/E_basket_4/PrismaticJoint_airfryer001_down",
+        "upper"
+      ]
+    },
+    "roots": {
+      "plate": "/root/living_room/model_plate_03",
+      "apple": "/root/kitchen/model_apple_051_69323"
+    }
+  },
+  "63": {
+    "key": "Task_63_bowl_drawer_banana",
+    "movable": {
+      "bowl": "/root/kitchen/model_bowl/E_Arc001_10",
+      "banana": "/root/kitchen/model_banana_035_69323/E_banana_2",
+      "drawer": "/root/kitchen/model_HAUGA_chest_of_3_drawers__beige_70x46x84cm/E_drawer2_44"
+    },
+    "targets": {
+      "cabinet": "/root/kitchen/model_HAUGA_chest_of_3_drawers__beige_70x46x84cm/E_HAUGA_chest_of_3_drawers_beige_70x46x84cm_6",
+      "table": "/root/living_room/model_tea_table_003"
+    },
+    "joints": {
+      "drawer": [
+        "cabinet",
+        "/root/kitchen/model_HAUGA_chest_of_3_drawers__beige_70x46x84cm/E_drawer2_44/PrismaticJoint_middle",
+        "upper"
+      ]
+    },
+    "roots": {
+      "bowl": "/root/kitchen/model_bowl",
+      "banana": "/root/kitchen/model_banana_035_69323"
+    }
+  },
+  "64": {
+    "key": "Task_64_cup_remote_control",
+    "movable": {
+      "remote": "/root/second_room/model_remote_control_035_69323/E_Scan_2",
+      "cup": "/root/living_room/model_Cup_B0CMPB8FNY_Natural_69323/E_Cup_B0CMPB8FNY_Natural001_2"
+    },
+    "targets": {
+      "rack": "/root/kitchen/model_woodenstand3",
+      "box": "/root/living_room/model_pinkstoragebox_01",
+      "table": "/root/living_room/model_tea_table_005",
+      "desk": "/root/second_room/model_table_5",
+      "sink": "/root/kitchen/model_largecabinet/E_body_146/E_parts014_163"
+    },
+    "joints": {},
+    "roots": {
+      "remote": "/root/second_room/model_remote_control_035_69323",
+      "cup": "/root/living_room/model_Cup_B0CMPB8FNY_Natural_69323"
+    }
+  }
+}

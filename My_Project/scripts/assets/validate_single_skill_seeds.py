@@ -421,10 +421,16 @@ def _validate_seed_record(stage, record, task, group, config, modules) -> list[s
                 errors.append(f"close-task initial state enters the configured closed-success range: {path}")
 
     navigation = record.get("navigation_start")
-    if group == "navigation":
+    if group == "navigation" or config["randomization"]["navigation_start"].get("all_tasks"):
         if not navigation:
             errors.append("navigation task has no randomized start")
         else:
+            marker = config["randomization"]["navigation_start"]["prim_path"]
+            actual = _world_pose(stage, marker, Gf, Usd, UsdGeom)
+            if (not actual or navigation["prim_path"] != marker
+                    or math.dist(actual["position"], navigation["position_world_m"]) > 2e-5
+                    or _quat_error_deg(actual["quaternion_wxyz"], navigation["quaternion_wxyz"]) > 0.05):
+                errors.append("composed robot start differs from manifest")
             limit = float(config["randomization"]["navigation_start"]["xy_jitter_m"])
             if any(abs(float(navigation["position_delta_m"][axis])) > limit + 1e-6 for axis in (0, 1)):
                 errors.append("navigation start XY jitter exceeds configured range")
@@ -599,6 +605,9 @@ def _play_job(context, timeline, app, task, record, config, modules, settle_fram
             errors.append(f"dynamic body has invalid pose: {path}")
         elif total["vertical_m"] < -maximum_drop:
             errors.append(f"dynamic body fell more than {maximum_drop} m: {path} -> {total}")
+        if (total["translation_m"] > config["validation"].get("maximum_dynamic_shift_m", math.inf)
+                or total["rotation_deg"] > config["validation"].get("maximum_dynamic_rotation_deg", math.inf)):
+            errors.append(f"dynamic body changed initial pose: {path} -> {total}")
         if post_settle["translation_m"] > 0.04:
             errors.append(f"dynamic body remains unstable after settling: {path} -> {post_settle}")
     for path in movable:

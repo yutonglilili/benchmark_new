@@ -1,0 +1,25 @@
+{
+  "protocol_version": "frozen_v1",
+  "resamples": {"57/39": 1},
+  "scene_root": "assets/optimized_frozen_tasks",
+  "task_catalog": "configs/frozen_scene_assets.json",
+  "evaluation": [25, 48],
+  "jitter_m_deg": [0.05, 10],
+  "confined_m_deg": [0.012, 4],
+  "confined": {
+    "36":["potato"], "42":["cube"], "45":["cube","wipes"], "46":["apple"],
+    "48":["sheep"], "49":["milk"], "50":["pear","apple"], "51":["juice"],
+    "52":["candle"], "53":["plate"], "54":["cup"], "55":["clock","cube"],
+    "56":["can","remote"], "57":["soda"], "58":["cup1","cup2","cup3"],
+    "59":["ball","can1"], "61":["detergent","brush"], "62":["apple"],
+    "63":["bowl"], "64":["remote","cup"]
+  },
+  "joint_contents": {
+    "42":{"drawer":"cube"}, "46":{"basket":"apple"}, "52":{"drawer":"candle"},
+    "53":{"rack":"plate"}, "59":{"drawer":"ball"}, "62":{"basket":"apple"},
+    "63":{"drawer":"bowl"}
+  },
+  "navigation_start": {"prim_path":"/root/lift2_mount_bbox", "xy_jitter_m":0.1, "yaw_jitter_deg":30},
+  "lighting": {"intensity_scale":[0.8,1.2], "color_temperature_k":[4500,7000]},
+  "validation": {"gpu_collision_stack_size_bytes":268435456, "gravity_direction":[0,0,-1], "gravity_magnitude_m_s2":9.81, "settle_frames":30, "physics_play_frames":90}
+}
