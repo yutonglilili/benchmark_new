@@ -1,4 +1,4 @@
-"""Take the milk from the open lower compartment of the refrigerator, close both doors, and set the milk next to the coffee machine. Then put the green cup beside the machine on the drip tray."""
+"""Put the milk from the fridge next to the coffee machine, close the fridge, and put the green cup on the drip tray."""
 
 from dataclasses import dataclass
 
@@ -26,7 +26,7 @@ BINDING = common.bind(TASK_KEY, MOVABLE, TARGETS, JOINTS)
 @dataclass
 class FrozenTask49(Task):
     instruction = {
-        "default": "Take the milk from the open lower compartment of the refrigerator, close both doors, and set the milk next to the coffee machine. Then put the green cup beside the machine on the drip tray."
+        "default": "Put the milk from the fridge next to the coffee machine, close the fridge, and put the green cup on the drip tray."
     }
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = list(MOVABLE)

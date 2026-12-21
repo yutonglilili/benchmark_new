@@ -293,12 +293,16 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
     sources = backend_sources(model, config['deployment'], sources)
     sources += ['robolab/benchmark/storage.py', 'robolab/constants.py']
     config['source_sha256'] = {name: hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in sorted(set(sources))}
+    if skill_library is None and architecture in ('aspire', 'aspire-transfer'):
+        skill_library = config.get('initial_skills')
     if skill_library is not None:
         source = Path(skill_library).resolve(strict=True)
         if not source.is_dir(): raise ValueError('skill_library must be a directory')
         config['initial_skills'] = str(source)
         config['initial_skill_hashes'] = {str(p.relative_to(source)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted(source.rglob('*')) if p.is_file()}
+        if not config['initial_skill_hashes']:
+            raise ValueError('Initial skill library is empty')
     config['config_sha256']=hashlib.sha256(json.dumps(config,sort_keys=True).encode()).hexdigest()
     return config
 

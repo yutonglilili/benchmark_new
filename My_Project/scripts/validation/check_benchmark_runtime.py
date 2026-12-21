@@ -23,6 +23,60 @@ from robolab.core.runtime.isaac_lift2 import IsaacLift2Runtime
 
 
 class RuntimeChecks(unittest.TestCase):
+    def test_aspire_success_before_progress(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from robolab.benchmark.aspire import select_evo
+        from robolab.benchmark.aspire_execution import TrialExecutor
+        from robolab.benchmark.aspire_reports import compare_methods
+        from robolab.benchmark.evaluation_selection import policy_rank, select_validation_winner
+        with TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:
+            root = Path(tmp)
+            codes = {f'candidate_{k}': root / k for k in 'ABC'}
+            for path in codes.values():
+                path.write_text('# ' + path.name)
+            def run(code, seed, *args):
+                passed = seed <= (6 if code.name == 'A' else 9)
+                progress = 1. if passed else {'A': .85, 'B': .1, 'C': .2}[code.name]
+                return dict(status='complete', execution_success=True, instance_id=seed,
+                            task_completed=passed, progress={'score': progress})
+            fake = SimpleNamespace(pool=pool, _run=run, task=dict(task_file='combo_skill_tasks/task.py'))
+            seeds = list(range(1, 13))
+            result = TrialExecutor.evaluate(fake, codes, seeds, root / 'eval', 'aspire_evosearch_development')
+            c, b, a = result['candidates']
+            self.assertEqual([r['candidate'] for r in (c, b, a)], ['candidate_C', 'candidate_B', 'candidate_A'])
+            self.assertGreater(a['mean_progress_score'], c['mean_progress_score'])
+            self.assertGreater(policy_rank(b), policy_rank(a))
+            self.assertGreater(policy_rank(c), policy_rank(b))
+            for timeout in (False, True):
+                selected, info = select_evo([result], codes['candidate_A'], use_best_completed=timeout)
+                self.assertEqual(selected, codes['candidate_C'])
+                self.assertEqual(info['cross_generation_best_rate'], .75)
+            for left, right, expected in [(a,b,'evo'), (c,a,'fix'), (c,b,'fix'), (b,c,'evo'), (b,b,'evo')]:
+                validation = {'candidates': [dict(left,candidate='fix'), dict(right,candidate='evo')]}
+                report = compare_methods(left, right, validation, expected_validation_seeds=seeds)
+                self.assertEqual(report['winner'], expected)
+                self.assertEqual(report['selection_score_fields'], ['task_success_rate', 'mean_progress_score'])
+            with self.assertRaises(RuntimeError):
+                select_validation_winner({'candidates': [dict(b,candidate='fix'),
+                    dict(a,candidate='evo',mean_progress_score=None)]}, 'fix', 'evo')
+
+    def test_independent_fix_blocks_early_evo_on_resume(self):
+        from robolab.benchmark.aspire import AspireCampaign
+        from robolab.benchmark.unified import resolve
+        config = resolve(ROOT / 'configs/benchmark/aspire24_single_skill_deepseek_v4_1_flash_20261110.yaml',
+                         'aspire', tasks=['task_01', 'task_02'])
+        config['aspire']['independent_fix'] = True
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            campaign = AspireCampaign(config, root, executor_type=Mock())
+            campaign.phases = ('evo',)
+            campaign.evo = Mock()
+            (root / 'state.json').write_text(json.dumps({'tasks': {
+                'task_01': {'fix': 'complete'}, 'task_02': {'fix': 'failed'}}}))
+            self.assertEqual(campaign.run(task_ids=['task_01']), 1)
+            campaign.evo.assert_not_called()
+            campaign.executor_type.assert_not_called()
+
     def test_startup_timeout_only_retries_before_policy(self):
         from concurrent.futures import ThreadPoolExecutor
         from threading import Event

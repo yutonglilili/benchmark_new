@@ -86,6 +86,10 @@ def check_outcomes(task, env, callback, points, poses, states, world):
     number = int(task.__name__[-2:])
     plan = stages(number)
     env.step_dt = 0.25
+    if number == 60:
+        from robolab.tasks.single_skill_tasks.joint_opening import joint_geometry
+
+        initial_angle = joint_geometry(world, "knob", task.joint_opening_references["knob"]).opening[0].item()
 
     def move(obj, xy, z):
         pts = points[obj][0]
@@ -124,15 +128,18 @@ def check_outcomes(task, env, callback, points, poses, states, world):
         return bool(states[key]["done"][0, list(plan).index(name)])
 
     for name, spec in plan.items():
-        if spec["kind"] in ("close", "extract", "detach"):
+        if spec["kind"] in ("close", "extract", "detach") or spec.get("mode") == "cover":
             assert not achieved(name), (number, name, "initial credit")
     for name, spec in plan.items():
         kind, obj = spec["kind"], spec["object"]
         if not spec.get("final") and kind not in ("place", "turn", "extract", "open", "close", "uncover"):
             continue
         if kind in ("place", "match"):
-            dst = spec.get("target", "plate" + obj[-1])
+            # Rotate the assignment, so none of the cups is on its namesake plate.
+            dst = spec["target"] if kind == "place" else "plate" + str(int(obj[-1]) % 3 + 1)
             mode = spec.get("mode", "plate")
+            if number == 45 and obj == "wipes":
+                dst = "lower"  # Split drawers with upper open.
             bounds = points[dst][0]
             xy = bounds.mean(0)[:2]
             z = bounds[:, 2].min() + 0.009
@@ -145,11 +152,25 @@ def check_outcomes(task, env, callback, points, poses, states, world):
                 xy[0] = bounds[:, 0].max() + 0.09
                 if number in (41, 51):
                     z = points["table" if number == 41 else "desk"][0, :, 2].max()
+                    xy[0] = bounds[:, 0].max() + 0.251
+                    move(obj, xy, z)
+                    assert not advance(), "25.1 cm is too far"
+                    xy[0] = bounds[:, 0].max() + 0.25
+                    move(obj, xy, z + 0.05)
+                    assert not advance(), "unsupported"
                 elif number == 49:
                     xy[0] = bounds[:, 0].min() - 0.10
                     z = 0.838
                 else:
                     z = 0.834
+            if mode == "cover":
+                pot = world.get_support_points("pot")[0]
+                center = (pot.amax(0) + pot.amin(0)) / 2
+                xy = center[:2]
+                z = center[2] + 0.045
+                for dx, dz in ((0.05, 0), (0, 0.05)):
+                    move(obj, [xy[0] + dx, xy[1]], z + dz)
+                    assert not advance() and not achieved(name), "misplaced lid"
             if mode == "burner":
                 z = 0.879
             if mode == "bookshelf":
@@ -157,20 +178,25 @@ def check_outcomes(task, env, callback, points, poses, states, world):
             if mode == "drip_tray":
                 xy, z = [8.784, -0.961], 0.885
             if number in (47, 62) and dst in ("table", "stove"):
-                passenger = "corn" if number == 47 else "apple"
+                passengers = ("corn", "lid") if number == 47 else ("apple",)
                 delta = points[obj][0].clone()
                 move(obj, xy, z)
                 shift = points[obj][0, 0] - delta[0]
-                points[passenger][0] += shift
-                poses[passenger][0][0] += shift
+                for passenger in passengers:
+                    points[passenger][0] += shift
+                    poses[passenger][0][0] += shift
             else:
                 move(obj, xy, z)
         elif kind == "turn":
             assert not advance()
-            angle(obj, 45)
-            assert not advance()
-            angle(obj, 92)
+            for degrees in (84, 96):
+                angle(obj, initial_angle + degrees)
+                assert not advance()
+                assert not achieved("quarter_turn")
+            angle(obj, initial_angle + 90)
         elif kind in ("open", "close"):
+            if kind == "close" and spec.get("outside") and "extract_" + spec["outside"] not in plan:
+                move(spec["outside"], [0, 0], 1.5)
             if name == "close_loaded":
                 angle("knob", 92)
                 assert not advance()
@@ -182,11 +208,23 @@ def check_outcomes(task, env, callback, points, poses, states, world):
         elif kind in ("extract", "detach", "uncover"):
             move(obj, [0, 0], 1.5)
         elif kind == "push":
-            move(obj, [7.3, 3.95], 0.04)
+            q = poses[obj][1][0]
+            initial = q.clone()
+            for x, y, z in ((7.3, 4.17, 0.03), (7.85, 3.95, 0.03), (7.3, 3.95, 0.14)):
+                move(obj, [x, y], z)
+                advance()
+                assert not achieved(name), "shallow, inside pedestal, or lifted"
+            for rotation in ([0.0, 0.0, 0.0, 1.0], [0.7071, 0.7071, 0.0, 0.0]):
+                q.copy_(q.new_tensor(rotation))
+                move(obj, [7.3, 3.95], 0.03)
+                advance()
+                assert not achieved(name), "backwards or tipped"
+            q.copy_(initial)
+            move(obj, [7.08, 3.95], 0.03)
         elif kind == "hang":
-            # Invert the seeded rigid link relative to its authored upright pose.
-            move(obj, [7.073, 2.566], 1.06)
+            move(obj, [7.073, 2.566], 1.4)
             assert not advance()
+            assert not achieved("hang_cup"), "above the rack is not on the rack"
             flip = torch.tensor([0.0, 1.0, 0.0, 0.0])
             poses["cup"][1][0] = multiply(flip, poses["cup"][1][0])
             pts = points["cup"][0]
@@ -198,6 +236,22 @@ def check_outcomes(task, env, callback, points, poses, states, world):
         assert achieved(name), (number, name, states[key]["done"][0])
     assert success, (number, states[key]["done"][0])
     assert states[key]["done"][0].all()
+    if number == 45:
+        for dst in ("lower", "upper"):
+            for obj in ("wipes", "cube"):
+                move(obj, points[dst][0].mean(0)[:2], points[dst][0, :, 2].min() + 0.009)
+            assert advance(), "same drawer is also valid"
+    if number == 47:
+        move("lid", [0, 0], 1.5)
+        assert not advance(), "lid must stay on the pot"
+    if number == 55:
+        move("chair", [7.38, 4.00], 0.03)
+        assert advance(), "moderate lateral offset"
+        move("chair", [7.24, 4.19], 0.03)
+        assert not advance(), "pulling the chair out revokes success"
+    if number == 60:
+        angle("knob", initial_angle)
+        assert advance(), "the first checkpoint must survive a changed knob position"
     # Losing a live goal must revoke success even after full historical credit.
     closures = [s for s in plan.values() if s["kind"] == "close" and s.get("final")]
     for closure in closures:

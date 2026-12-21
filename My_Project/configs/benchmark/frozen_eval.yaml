@@ -14,7 +14,7 @@ runtime:
   record_video: true
   record_agent_evidence: true
   cuda_mps: true
-  navigation_cache_seed_dir: /data-training/lyt/outputs/navigation_frozen_v2_20261221
+  navigation_cache_seed_dir: /data-training/lyt/outputs/navigation_frozen_v3_20261221
   execution_seconds:
     single_skill: 300
     composed_skill: 600

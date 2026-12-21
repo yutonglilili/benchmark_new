@@ -1,4 +1,4 @@
-"""Put the bread from the small wooden box on the kitchen counter inside the microwave and close the microwave door."""
+"""Put the bread from the wooden box in the microwave and close the microwave."""
 
 from dataclasses import dataclass
 
@@ -23,9 +23,7 @@ BINDING = common.bind(TASK_KEY, MOVABLE, TARGETS, JOINTS)
 
 @dataclass
 class FrozenTask43(Task):
-    instruction = {
-        "default": "Put the bread from the small wooden box on the kitchen counter inside the microwave and close the microwave door."
-    }
+    instruction = {"default": "Put the bread from the wooden box in the microwave and close the microwave."}
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = list(MOVABLE)
     joint_opening_references = BINDING.joints

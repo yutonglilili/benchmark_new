@@ -7,9 +7,10 @@ configures the vendored Lift2 suite, and then calls ASPIRE's native
 
 The method in `robolab/benchmark/aspire.py` owns stages and research prompts.
 `aspire_execution.py` owns native trial resources and completed seed recovery.
-Tasks publish development findings; a single continuous Coordinator session
-updates shared skills immediately per completed Fix task and records the original
-promotion verification. There is no wave barrier. Fix/Evo findings remain Agent
+The composed-task preset starts three tasks with four workers each. Independent
+Fix reads the same frozen single-skill library for every task and skips promotion.
+Evo starts only after the full Fix queue completes. The Coordinator promotes
+development findings during Evo. Fix/Evo findings remain Agent
 research summaries; comparison reports are deterministic measured results.
 
 ```text
@@ -92,7 +93,8 @@ implements Fix/Evo scheduling and dispatches the current phase prompts from
 `.claude/lift2`. The original multi-stage runbooks are reference sources,
 not a second runtime controller.
 
-ASPIRE ranks frozen policies by validation mean progress, then whole-task success.
+ASPIRE ranks Fix parents, Evo candidates and frozen validation submissions by
+whole-task success rate first and mean progress second.
 [Ours](../ours/accounting.md) ranks by validation success alone.
 Both favor the final policy on an exact tie under their respective rules. Only
 the winner runs held-out. Missing validation is incomplete, never selected by held-out.

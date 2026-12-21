@@ -1,4 +1,4 @@
-"""Move the alarm clock from the bedroom desk to the bedside table and push the chair under the desk. Then move the puzzle cube from the bedside table to the living room coffee table."""
+"""Put the alarm clock on the bedside table, push the chair under the desk, and put the puzzle cube on the living room coffee table."""
 
 from dataclasses import dataclass
 
@@ -23,7 +23,7 @@ BINDING = common.bind(TASK_KEY, MOVABLE, TARGETS, JOINTS)
 @dataclass
 class FrozenTask55(Task):
     instruction = {
-        "default": "Move the alarm clock from the bedroom desk to the bedside table and push the chair under the desk. Then move the puzzle cube from the bedside table to the living room coffee table."
+        "default": "Put the alarm clock on the bedside table, push the chair under the desk, and put the puzzle cube on the living room coffee table."
     }
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = list(MOVABLE)

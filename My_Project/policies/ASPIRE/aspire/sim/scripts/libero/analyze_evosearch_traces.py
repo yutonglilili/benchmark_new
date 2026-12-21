@@ -155,9 +155,9 @@ def analyze_lift2(summary_path: Path, candidate: str | None, summary_only: bool)
             continue
         rate = row.get('success_rate')
         progress = row.get('mean_progress_score')
-        print(f"{row['candidate']}: progress={progress if progress is not None else 'unavailable'} "
-              f"task_success_rate={rate if rate is not None else 'unavailable'} "
+        print(f"{row['candidate']}: task_success_rate={rate if rate is not None else 'unavailable'} "
               f"({row.get('success_count', 0)}/{row.get('trial_count', 0)}) "
+              f"progress={progress if progress is not None else 'unavailable'} "
               f"missing={row.get('missing_seeds', [])}")
         if summary_only:
             continue

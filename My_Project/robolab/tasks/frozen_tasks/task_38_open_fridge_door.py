@@ -1,4 +1,4 @@
-"""Go to the refrigerator in the kitchen and open its upper door."""
+"""Open the upper refrigerator door."""
 
 from dataclasses import dataclass
 
@@ -14,7 +14,7 @@ BINDING = common.bind(TASK_KEY, MOVABLE, TARGETS, JOINTS)
 
 @dataclass
 class FrozenTask38(Task):
-    instruction = {"default": "Go to the refrigerator in the kitchen and open its upper door."}
+    instruction = {"default": "Open the upper refrigerator door."}
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = list(MOVABLE)
     joint_opening_references = BINDING.joints

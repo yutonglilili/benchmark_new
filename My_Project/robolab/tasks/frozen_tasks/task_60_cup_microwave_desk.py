@@ -1,4 +1,4 @@
-"""Put the cup from the dining table inside the microwave and close the door. Turn the knob a quarter turn, then reopen the door and take the cup out. Close the microwave door and put the cup on the bedroom desk."""
+"""Put the cup from the dining table in the microwave, close the microwave, and turn the knob a quarter turn. Take out the cup, close the microwave, and put the cup on the bedroom desk."""
 
 from dataclasses import dataclass
 
@@ -34,7 +34,7 @@ BINDING = common.bind(TASK_KEY, MOVABLE, TARGETS, JOINTS)
 @dataclass
 class FrozenTask60(Task):
     instruction = {
-        "default": "Put the cup from the dining table inside the microwave and close the door. Turn the knob a quarter turn, then reopen the door and take the cup out. Close the microwave door and put the cup on the bedroom desk."
+        "default": "Put the cup from the dining table in the microwave, close the microwave, and turn the knob a quarter turn. Take out the cup, close the microwave, and put the cup on the bedroom desk."
     }
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = list(MOVABLE)

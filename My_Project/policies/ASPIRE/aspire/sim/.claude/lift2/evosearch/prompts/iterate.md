@@ -11,7 +11,8 @@ Read the bound completed-generation summary and candidate code. Diagnose across 
 candidates with the supplied analyzer, then inspect the relevant full traces and
 success/failure keyframes for each failure mechanism. Use gripper width/contact, segmentation output, IK/motion errors,
 object retention, goal geometry and blocked approach directions to explain mechanisms.
-Use numeric mean_progress_score to recognize partial improvement, but do not infer
+Rank candidates by whole-task success rate. Use mean_progress_score only for ties.
+Do not infer
 the identity of a completed hidden stage from that number alone.
 Run `python inputs/analyze_evosearch_traces.py --iter-dir <evaluated_directory> --summary <summary_path>`
 using the bound evaluated_directory and previous_results (or results for final_diagnosis).

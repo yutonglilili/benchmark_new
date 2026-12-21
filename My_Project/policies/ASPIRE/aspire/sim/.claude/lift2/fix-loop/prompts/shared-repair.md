@@ -2,8 +2,8 @@
 
 The supplied parent is the historical best version with that exact version's complete development
 results. Read its code, outputs/task_analysis.md and the supplied result/evidence paths.
-For a composed task, compare the numeric progress_score of each development seed
-as well as whole-task completion. The score gives no hidden stage identity; use
+For a composed task, compare whole-task success rate first. Use mean progress
+only to break ties. The per-seed progress_score gives no hidden stage identity. Use
 public observations and traces to diagnose the physical change.
 Address runtime errors and strategy failures in the same revision, even if every
 seed failed to execute. There is no separate retry for a broken program.

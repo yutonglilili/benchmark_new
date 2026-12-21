@@ -1,4 +1,4 @@
-"""Move the remote control from the TV stand to the living room coffee table and set it next to the flower basket."""
+"""Put the remote from the TV stand next to the flower basket on the coffee table."""
 
 from dataclasses import dataclass
 
@@ -19,7 +19,7 @@ BINDING = common.bind(TASK_KEY, MOVABLE, TARGETS, JOINTS)
 @dataclass
 class FrozenTask41(Task):
     instruction = {
-        "default": "Move the remote control from the TV stand to the living room coffee table and set it next to the flower basket."
+        "default": "Put the remote from the TV stand next to the flower basket on the coffee table."
     }
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = list(MOVABLE)

@@ -1,4 +1,4 @@
-"""Put both the stapler and the utility knife in the storage box on the living room coffee table."""
+"""Put the stapler and the utility knife in the storage box."""
 
 from dataclasses import dataclass
 
@@ -14,9 +14,7 @@ BINDING = common.bind(TASK_KEY, MOVABLE, TARGETS, JOINTS)
 
 @dataclass
 class FrozenTask35(Task):
-    instruction = {
-        "default": "Put both the stapler and the utility knife in the storage box on the living room coffee table."
-    }
+    instruction = {"default": "Put the stapler and the utility knife in the storage box."}
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = list(MOVABLE)
     joint_opening_references = BINDING.joints

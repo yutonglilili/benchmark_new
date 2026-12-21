@@ -1,4 +1,4 @@
-"""Move the juice from the kitchen shelf to the bedroom desk and set it next to the computer mouse."""
+"""Put the juice from the kitchen shelf next to the mouse on the bedroom desk."""
 
 from dataclasses import dataclass
 
@@ -18,9 +18,7 @@ BINDING = common.bind(TASK_KEY, MOVABLE, TARGETS, JOINTS)
 
 @dataclass
 class FrozenTask51(Task):
-    instruction = {
-        "default": "Move the juice from the kitchen shelf to the bedroom desk and set it next to the computer mouse."
-    }
+    instruction = {"default": "Put the juice from the kitchen shelf next to the mouse on the bedroom desk."}
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = list(MOVABLE)
     joint_opening_references = BINDING.joints

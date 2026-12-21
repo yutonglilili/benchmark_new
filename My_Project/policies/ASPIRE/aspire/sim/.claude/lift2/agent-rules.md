@@ -3,7 +3,9 @@
 Follow the current stage instructions for this turn; earlier stages remain in the session as history.
 Use inputs/task.md as the actual task language, not the task filename.
 For a composed task, development results may include a numeric progress_score per
-seed and mean_progress_score per candidate. These measure partial completion; they
+seed and mean_progress_score per candidate. Rank by whole-task success rate first.
+Use mean progress only to break a success-rate tie. Even 100% progress does not
+prove stable task completion. Progress scores measure partial completion and
 do not identify which hidden condition was met. Infer the physical cause from the
 public trace and observations, and do not claim an unobserved stage was completed.
 Robot programs call the selected functions in inputs/api-reference.md as injected

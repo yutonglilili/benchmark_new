@@ -19,7 +19,7 @@ from robolab.benchmark.cuda_mps import (quarantined_mps_gpus, recover_quarantine
     MpsResourceUnavailable, MpsClientTerminationError)
 from robolab.benchmark.aspire_workspace import prepare_task_agent_workspace, publish_development_evidence, bind_skill_version
 from robolab.benchmark.aspire_reports import usage_report
-from robolab.benchmark.evaluation_selection import evaluate_frozen_policies
+from robolab.benchmark.evaluation_selection import evaluate_frozen_policies, policy_rank
 from robolab.benchmark.unified import worker_gpu_ids, source_manifest_sha256
 from policies.ASPIRE.aspire.sim.scripts.lift2 import record_skill_promotion as promotion
 
@@ -39,10 +39,6 @@ def supply_program(source: Path, destination: Path, workspace: Path) -> None:
         destination.with_name(destination.name + '.context.json').unlink(missing_ok=True)
 
 
-def fix_parent_score(row: dict) -> tuple:
-    return row['mean_progress_score'], row['success_count'], row['reward_sum'], row['execution_success_count']
-
-
 def evo_generation_count(task_root: Path) -> int:
     state = task_root / 'evo/search-state.json'
     if not state.exists():
@@ -59,19 +55,18 @@ def select_evo(generations: list[dict], fix_code: Path, *, successful_candidate:
     eligible = [r for r in final if r['mean_progress_score'] is not None]
     if not eligible:
         raise RuntimeError('Final generation has no evaluated candidate results')
-    rank = lambda r: (r['mean_progress_score'], r['success_rate'])
-    chosen = sorted(eligible, key=lambda r: (-r['mean_progress_score'], -r['success_rate']))[0]
+    chosen = max(eligible, key=policy_rank)
     history = [r for generation in generations for r in generation['candidates'] if r['mean_progress_score'] is not None]
-    best = max(history, key=rank)
-    baseline = max((r for r in history if r['candidate'] == 'candidate_A'), key=rank, default=None)
-    use_evo = baseline is not None and rank(best) > rank(baseline)
+    best = max(history, key=policy_rank)
+    baseline = max((r for r in history if r['candidate'] == 'candidate_A'), key=policy_rank, default=None)
+    use_evo = baseline is not None and policy_rank(best) > policy_rank(baseline)
     if use_best_completed:
         completed = [row for row in history if row.get('complete') is True and not row.get('missing_seeds')]
         if not completed:
             raise RuntimeError('No completely evaluated Evo candidate before model timeout')
-        chosen, use_evo = max(completed, key=rank), True
+        chosen, use_evo = max(completed, key=policy_rank), True
         best = chosen
-        baseline = max((row for row in completed if row['candidate'] == 'candidate_A'), key=rank, default=None)
+        baseline = max((row for row in completed if row['candidate'] == 'candidate_A'), key=policy_rank, default=None)
     if successful_candidate is not None:
         # A later candidate_A can itself be evolved. The historical A gate
         # must not throw away a measured all-development-success solution.
@@ -83,7 +78,7 @@ def select_evo(generations: list[dict], fix_code: Path, *, successful_candidate:
         'selection_stage': 'development_before_heldout',
         'selection_rule': ('Freeze a candidate completing every development seed.' if successful_candidate is not None else
             'Use the best completely evaluated candidate before model-stage timeout, then compare with Fix on validation.' if use_best_completed else
-            'Use best final-generation candidate only if cross-generation best (mean progress, task success) strictly exceeds the best historical candidate_A; otherwise use Fix.'),
+            'Use the final-generation leader if the best historical score exceeds the best candidate_A score. Compare task success rate first, then mean progress. Otherwise use Fix.'),
         'selected_code_sha256': digest(selected), 'fix_code_sha256': digest(fix_code),
         'selected_code_is_fix': selected.read_bytes() == fix_code.read_bytes(),
         'final_candidate': chosen['candidate'], 'final_candidate_rate': chosen['success_rate'],
@@ -483,7 +478,7 @@ class AspireCampaign:
             revision_results.append(evidence['results'])
             row = current['candidates'][0]
             if row['missing_seeds']: raise RuntimeError('Shared Fix replay has missing results')
-            if fix_parent_score(row) >= fix_parent_score(best): best = row
+            if policy_rank(row) >= policy_rank(best): best = row
         final = freeze(last, development / 'fix_code.py')
         write_json(development / 'fix-development.json', current)
         if self.config['aspire'].get('independent_fix', False):
@@ -537,9 +532,8 @@ class AspireCampaign:
                 name = f'iter_{generation:02d}'
                 templates = ['evosearch/prompts/initial.md', 'evosearch/prompts/generate.md'] if generation == 0 else [
                     'evosearch/prompts/iterate.md', 'evosearch/prompts/generate.md']
-                ranked = sorted([row for data in generations for row in data['candidates']],
-                    key=lambda row: (-(row['mean_progress_score'] if row['mean_progress_score'] is not None else -1.),
-                                     -(row['success_rate'] if row['success_rate'] is not None else -1.)))[:3]
+                ranked = sorted((row for data in generations for row in data['candidates']),
+                                key=policy_rank, reverse=True)[:3]
                 parents = []
                 for index, row in enumerate(ranked):
                     destination = workspace / 'inputs' / f'{name}_parent_{index}.py'
@@ -681,6 +675,13 @@ class AspireCampaign:
         # every attempt, and cancellation still stops the campaign promptly.
         infrastructure_attempts: dict[tuple[str, str], int] = {}
         for phase in self.phases:
+            # Include tasks outside a resume subset in the independent Fix barrier.
+            if phase == 'evo' and self.config['aspire'].get('independent_fix', False):
+                unfinished = [t['task_id'] for t in tasks
+                              if state['tasks'].get(t['task_id'], {}).get('fix') != 'complete']
+                if unfinished:
+                    print(f"ASPIRE Evo blocked by incomplete Fix tasks: {unfinished}", flush=True)
+                    break
             pending = queue.Queue()
             for task in tasks:
                 if task['task_id'] not in scheduled: continue
@@ -778,8 +779,6 @@ class AspireCampaign:
                         pending.task_done()
             with concurrent.futures.ThreadPoolExecutor(max_workers=len(slots)) as pool:
                 list(pool.map(worker, slots))
-            # Drain the Fix phase first. Failed Fix tasks stay failed and are
-            # excluded from Evo; they cannot block other frozen Fix submissions.
             if self.cancelled.is_set():
                 break
         reports = {task['task_id']: json.loads((self.root / 'tasks' / task['task_id'] / 'report.json').read_text())

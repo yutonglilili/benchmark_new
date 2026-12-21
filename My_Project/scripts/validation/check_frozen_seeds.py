@@ -90,6 +90,10 @@ def validate(job):
                 assert (
                     body and body.GetRigidBodyEnabledAttr().Get() and not body.GetKinematicEnabledAttr().Get()
                 )
+                if n == "55" and k == "chair":
+                    # Even disabled nested body APIs trigger PhysX hierarchy errors.
+                    for child in Usd.PrimRange(prim):
+                        assert child == prim or not child.HasAPI(UsdPhysics.RigidBodyAPI), child.GetPath()
                 matrix = np.array(xc.GetLocalToWorldTransform(prim))
                 assert np.isfinite(matrix).all() and abs(np.linalg.det(matrix)) > 1e-12
                 matrices.append(matrix.round(6).tobytes())

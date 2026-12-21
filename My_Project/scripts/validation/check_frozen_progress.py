@@ -1,5 +1,6 @@
 """CPU checks for weighted progress, temporal gates and live terminal conditions."""
 
+from itertools import permutations
 import json
 from pathlib import Path
 import sys
@@ -28,24 +29,41 @@ class Scenario:
             self.state[key] = factory()
         return self.state[key]
 
-    def step(self, *names, observer=None):
+    def step(self, *names, observer=None, guards=None):
         self.env.episode_length_buf += 1
         for n in self.current:
             self.current[n][0] = n in names
-        return track(self, self.key, self.plan, self.current, observer)
+        return track(self, self.key, self.plan, self.current, observer, guards)
 
 
 class TestFrozenProgress(unittest.TestCase):
+    def test_placement_progress_without_grasp(self):
+        for number, expected in {
+            35: {"stapler_bin_box": 45, "knife_bin_box": 55},
+            39: {"open_drawer": 25, "charger_bin_drawer": 60, "close_drawer": 15},
+            40: {
+                "reach_oats": 10,
+                "reach_fridge": 10,
+                "oats_inside_fridge": 35,
+                "apple_inside_fridge": 25,
+                "close_fridge": 20,
+            },
+        }.items():
+            with self.subTest(task=number):
+                self.assertEqual({k: v["weight"] for k, v in stages(number).items()}, expected)
+        s = Scenario(35)
+        self.assertFalse(s.step("knife_bin_box")[1].any())
+        self.assertTrue(s.step("knife_bin_box", "stapler_bin_box")[1][0])
+
     def test_weighted_persistence(self):
         with TemporaryDirectory() as tmp:
             s = Scenario(35)
             factory = lambda: ProgressRecorder(Path(tmp), s.key, s.plan)
-            s.step("grasp_knife", observer=factory)
-            s.step("knife_bin_box")
+            s.step("knife_bin_box", observer=factory)
             s.step()
             data = json.loads((Path(tmp) / "subtask_progress.json").read_text())
             row = data["environments"][0]
-            self.assertEqual((row["fraction"], row["score"]), (0.55, 0.20))
+            self.assertEqual((row["fraction"], row["score"]), (0.55, 0.0))
             self.assertFalse(row["task_success"])
             self.assertEqual(data["environments"][1]["score"], 0.0)
 
@@ -60,21 +78,24 @@ class TestFrozenProgress(unittest.TestCase):
         self.assertFalse(success.any())
         self.assertTrue(s.step("clear_rack", "cup_surface_table")[1][0])
 
-    def test_source_must_be_empty_at_closure(self):
-        for i in (42, 46, 49, 52, 53, 59, 61, 62, 63):
+    def test_removed_milestones(self):
+        grasps = {(i, n) for i in PLANS for n, v in stages(i).items() if v["kind"] == "grasp"}
+        self.assertEqual(grasps, {(54, "grasp_cup")})
+        extractions = {(i, n) for i in PLANS for n, v in stages(i).items() if v["kind"] == "extract"}
+        self.assertEqual(extractions, {(46, "extract_apple")})
+        self.assertEqual(list(stages(47)), ["uncover", "corn_bin_pot", "lid_cover_pot", "pot_burner_stove"])
+        self.assertFalse(any("rack" in str(spec) for spec in stages(53).values()))
+
+    def test_no_initial_source_close_credit(self):
+        for i in (42, 46, 49, 52, 53, 57, 59, 61, 62, 63):
             s = Scenario(i)
             close = next(n for n, v in s.plan.items() if v.get("outside"))
-            extract = "extract_" + s.plan[close]["outside"]
             with self.subTest(task=i):
-                s.step(close)
-                s.step(close, extract)
-                self.assertFalse(s.step(close, extract)[0][close][0])
-                s.step(extract)
-                self.assertTrue(s.step(extract, close)[0][close][0])
-                self.assertFalse(s.step(close)[1].any())
+                done, _ = s.step(close, guards={close: torch.tensor([False, False])})
+                self.assertFalse(done[close].any())
 
     def test_destination_cannot_receive_initial_close_credit(self):
-        for i in (36, 39, 40, 43, 45, 54):
+        for i in (36, 39, 40, 43, 54):
             s = Scenario(i)
             name = list(s.plan)[-1]
             goals = s.plan[name]["requires"]
@@ -85,34 +106,39 @@ class TestFrozenProgress(unittest.TestCase):
                 self.assertTrue(s.step(name, *goals)[1][0])
                 self.assertFalse(s.step(*goals)[1].any())
 
-    def test_dishwasher_rack_before_door(self):
-        s = Scenario(53)
-        s.step("extract_plate")
-        s.step("extract_plate", "close_door")
-        self.assertFalse(s.step("extract_plate", "close_door", "close_rack")[0]["close_door"][0])
-        s.step("extract_plate", "close_rack")
-        self.assertTrue(s.step("extract_plate", "close_rack", "close_door")[0]["close_door"][0])
+    def test_independent_outcomes_in_every_order(self):
+        for number in (45, 47, 49, 52, 53, 55, 57, 59, 61, 62, 63, 64):
+            finals = [k for k, v in stages(number).items() if v.get("final")]
+            for order in permutations(finals):
+                with self.subTest(task=number, order=order):
+                    s = Scenario(number)
+                    for count in range(1, len(order) + 1):
+                        done, success = s.step(*order[:count])
+                        self.assertEqual(success.tolist(), [count == len(order), False])
+                    self.assertTrue(all(v[0] for v in done.values()))
+                    self.assertFalse(s.step(*order[:-1])[1].any())
 
-    def test_cola_cannot_be_removed_before_apple(self):
-        s = Scenario(57)
-        s.step("extract_soda")
-        self.assertFalse(s.step("apple_inside_fridge", "extract_soda")[0]["extract_soda"][0])
-        s.step("apple_inside_fridge")
-        self.assertTrue(s.step("apple_inside_fridge", "extract_soda")[0]["extract_soda"][0])
-
-    def test_microwave_needs_two_distinct_closures(self):
+    def test_microwave_two_checkpoints_only(self):
+        loaded = ("cup_inside_microwave", "close_loaded", "quarter_turn")
+        delivered = ("close_door", "cup_surface_desk")
+        for missing in loaded:
+            s = Scenario(60)
+            s.step(*(n for n in loaded if n != missing))
+            self.assertFalse(s.step(*delivered)[1].any())
         s = Scenario(60)
-        s.step("close_loaded", "close_door", "extract_cup")
-        s.step("open_door")
-        s.step("cup_inside_microwave")
-        done, _ = s.step("cup_inside_microwave", "close_loaded", "close_door")
-        self.assertTrue(done["close_loaded"][0])
-        self.assertFalse(done["close_door"][0])
-        s.step("quarter_turn")
-        s.step("reopen_door")
-        s.step("extract_cup")
-        self.assertFalse(s.step("extract_cup", "cup_surface_desk")[1].any())
-        self.assertTrue(s.step("extract_cup", "cup_surface_desk", "close_door")[1][0])
+        self.assertFalse(s.step(*delivered)[1].any())
+        self.assertFalse(s.step(*loaded)[1].any())
+        self.assertFalse(s.step("cup_surface_desk")[1].any())
+        self.assertFalse(s.step("close_door")[1].any())
+        self.assertTrue(s.step(*delivered)[1][0])
+        self.assertFalse(s.step("cup_surface_desk")[1].any())
+        s.state["frozen::" + s.key]["__reset__"]([0])
+        self.assertFalse(s.step(*delivered)[1].any())
+
+    def test_all_cup_permutations(self):
+        for perm in permutations(range(3)):
+            matrix = torch.eye(3, dtype=torch.bool)[list(perm)][None]
+            self.assertEqual(matching_count(matrix).item(), 3)
 
     def test_one_to_one(self):
         matrix = torch.stack(
@@ -125,7 +151,7 @@ class TestFrozenProgress(unittest.TestCase):
         self.assertEqual(matching_count(matrix).tolist(), [3, 1, 2])
 
     def test_preexisting_and_out_of_order_goals(self):
-        for i in (40, 47, 49, 55, 57, 59, 60, 61, 62, 63, 64):
+        for i in (36, 37, 39, 40, 43, 46, 54):
             with self.subTest(task=i):
                 s = Scenario(i)
                 names = list(s.plan)
@@ -134,22 +160,14 @@ class TestFrozenProgress(unittest.TestCase):
                 self.assertFalse(result.any())
                 self.assertTrue(any(not done[n][0] for n, v in s.plan.items() if v.get("requires")))
 
-    def test_loaded_carrier_at_destination(self):
-        s = Scenario(62)
-        s.step("extract_apple")
-        s.step("extract_apple", "close_basket")
-        s.step("extract_apple", "close_basket", "apple_plate_plate")
-        keep = ["extract_apple", "close_basket"]
-        s.step(*keep, "plate_surface_table")
-        self.assertFalse(s.step(*keep, "apple_plate_plate", "plate_surface_table")[1].any())
-        s.step(*keep, "apple_plate_plate")
-        self.assertTrue(s.step(*keep, "apple_plate_plate", "plate_surface_table")[1][0])
-
     def test_every_plan_and_partial_reset(self):
         self.assertEqual(set(PLANS), set(range(35, 65)))
         for number in PLANS:
             with self.subTest(task=number):
                 s = Scenario(number)
+                weights = [spec["weight"] for spec in s.plan.values()]
+                self.assertTrue(all(w > 0 and w % 5 == 0 for w in weights))
+                self.assertEqual(sum(weights), 100)
                 self.assertFalse(s.step()[1].any())
                 live = []
                 outside = []
@@ -158,7 +176,11 @@ class TestFrozenProgress(unittest.TestCase):
                         live.append(n)
                     if spec["kind"] == "extract":
                         outside.append(n)
-                    held = ["cup_inside_microwave"] if n == "close_loaded" else []
+                    held = (
+                        ["cup_inside_microwave", "close_loaded"]
+                        if n in ("close_loaded", "quarter_turn")
+                        else []
+                    )
                     done, result = s.step(*live, *outside, *held, n)
                 self.assertEqual(result.tolist(), [True, False])
                 self.assertTrue(all(d[0] for d in done.values()))

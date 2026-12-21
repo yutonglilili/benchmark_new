@@ -1,4 +1,4 @@
-"""Remove the lid from the pot and put the corn from the plate into the pot. Then move the pot with the corn in it onto the stovetop."""
+"""Remove the lid, put the corn from the plate in the pot, replace the lid, and put the pot on the stovetop."""
 
 from dataclasses import dataclass
 
@@ -22,7 +22,7 @@ BINDING = common.bind(TASK_KEY, MOVABLE, TARGETS, JOINTS)
 @dataclass
 class FrozenTask47(Task):
     instruction = {
-        "default": "Remove the lid from the pot and put the corn from the plate into the pot. Then move the pot with the corn in it onto the stovetop."
+        "default": "Remove the lid, put the corn from the plate in the pot, replace the lid, and put the pot on the stovetop."
     }
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = list(MOVABLE)

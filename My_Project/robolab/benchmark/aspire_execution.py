@@ -5,6 +5,7 @@ import concurrent.futures
 import errno
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import queue
@@ -18,6 +19,7 @@ import tempfile
 import threading
 import time
 from typing import Any, NamedTuple
+from robolab.benchmark.evaluation_selection import policy_rank
 from robolab.benchmark.cuda_mps import gpu_environment, MAP_KEY, terminate_mps_client, MpsClientTerminationError, ensure_mps_available, register_mps_client, stop_quarantined_mps
 from robolab.benchmark.readonly_evidence import reference_bindings, snapshot_path_resolver, validate_program_context
 from robolab.benchmark.unified import source_manifest_sha256
@@ -746,7 +748,7 @@ def summarize(trials: list[dict], seeds: list[int], *, combo_task: bool = False)
             "missing_seeds": [s for s in seeds if s not in done],
             "complete": len(done) == len(seeds), "success_count": successes,
             "success_rate": successes / len(completed) if completed else None,
-            "mean_progress_score": sum(progress_scores) / len(progress_scores)
+            "mean_progress_score": math.fsum(progress_scores) / len(progress_scores)
                 if progress_scores else None,
             "reward_sum": sum(t.get("reward", 0.) for t in completed),
             "execution_success_count": sum(bool(t.get("execution_success")) for t in completed)}
@@ -1007,12 +1009,10 @@ class TrialExecutor:
             rows.append(row)
             if search and not previous.exists() and development_succeeded(row, seeds):
                 break
-        ranked = sorted(rows, key=lambda r: (
-            -(r['mean_progress_score'] if r['mean_progress_score'] is not None else -1.),
-            -(r['success_rate'] if r['success_rate'] is not None else -1.)))
+        ranked = sorted(rows, key=policy_rank, reverse=True)
         summary = {"candidates": ranked, "candidate_count": len(rows), "requested_instance_ids": seeds,
                    "best_candidate": ranked[0]["candidate"],
-                   "ranking_rule": "mean_progress_score_desc_then_task_success_rate_desc_stable"}
+                   "ranking_rule": "task_success_rate_desc_then_mean_progress_score_desc_stable"}
         if search:
             summary['skipped_candidates'] = sorted(set(codes) - {r['candidate'] for r in rows})
         write_json(output / "iter_summary.json", summary)

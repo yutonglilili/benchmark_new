@@ -1,4 +1,4 @@
-"""Put the puzzle cube from the bedroom bookshelf and the canister of disinfecting wipes from the desk in either or both drawers of the bedside table. Close both drawers."""
+"""Put the puzzle cube from the bookshelf and the wipes from the desk in the bedside table."""
 
 from dataclasses import dataclass
 
@@ -35,7 +35,7 @@ BINDING = common.bind(TASK_KEY, MOVABLE, TARGETS, JOINTS)
 @dataclass
 class FrozenTask45(Task):
     instruction = {
-        "default": "Put the puzzle cube from the bedroom bookshelf and the canister of disinfecting wipes from the desk in either or both drawers of the bedside table. Close both drawers."
+        "default": "Put the puzzle cube from the bookshelf and the wipes from the desk in the bedside table."
     }
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = list(MOVABLE)

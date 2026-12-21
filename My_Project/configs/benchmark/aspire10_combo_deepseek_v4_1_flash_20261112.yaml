@@ -1,16 +1,12 @@
 schema_version: 1
 tasks: configs/benchmark/combo_tasks.yaml
-initial_skills: /data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/skill-library/published
+initial_skills: /data-training/lyt/outputs/aspire_fix_independent_20261220_1214/aspire/skill-library/frozen
 runtime:
   gpu_groups:
-  - [4]
-  - [1]
-  - [6, 7]
-  - [2, 3]
+  - [6]
+  - [7]
+  - [2]
   reserved_gpu_ids: [0, 5]
-  # Limit per-task evaluator fanout to avoid host-wide thread explosion.
-  # The currently running attempt keeps its loaded 6-worker configuration;
-  # this value applies to subsequent --resume scheduling.
   workers_per_task: 4
   evaluation_mode: fast
   record_video: true
@@ -33,6 +29,7 @@ deployment:
   dsh: configs/harness/node_modules/.bin/dsh
   node_bin: /home/lyt/.nvm/versions/node/v22.23.2/bin
 aspire:
+  independent_fix: true
   fix_rounds: 2
   candidates: 8
   generations: 5

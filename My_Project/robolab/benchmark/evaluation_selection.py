@@ -2,13 +2,20 @@
 import math
 
 
-def select_validation_winner(validation, initial, final, *, expected_seeds=None, selection_mode="progress_then_success"):
-    """Rank progress then whole-task success; exact ties favor the final policy.
+def policy_rank(row):
+    """ASPIRE uses the same descending key for development and validation."""
+    rate = row.get('success_rate')
+    progress = row.get('mean_progress_score')
+    return (rate if rate is not None else -1, progress if progress is not None else -1)
+
+
+def select_validation_winner(validation, initial, final, *, expected_seeds=None, selection_mode="success_then_progress"):
+    """Rank whole-task success then progress. Exact ties favor the final policy.
 
     This function accepts validation only. Held-out outcomes and method-specific
     training rewards cannot influence the selected policy.
     """
-    if selection_mode not in ("progress_then_success", "success_only"):
+    if selection_mode not in ("success_then_progress", "success_only"):
         raise ValueError("unknown validation selection mode")
     rows = {}
     for row in (validation or {}).get('candidates', []):
@@ -20,7 +27,7 @@ def select_validation_winner(validation, initial, final, *, expected_seeds=None,
     for name in {initial, final}:
         row = rows.get(name, {})
         values = ((row.get('success_rate'),) if selection_mode == 'success_only'
-                  else (row.get('mean_progress_score'), row.get('success_rate')))
+                  else policy_rank(row))
         usable = (row.get('complete') is True and not row.get('missing_seeds')
                   and all(type(v) in (int, float) and math.isfinite(v) and 0 <= v <= 1
                           for v in values))
@@ -35,16 +42,16 @@ def select_validation_winner(validation, initial, final, *, expected_seeds=None,
         scores[name] = values
     winner = final if scores[final] >= scores[initial] else initial
     return {'selection_method': ('ours-validation-success-only-tie-evolution-v1' if selection_mode == 'success_only'
-                                 else 'validation_mean_progress_then_task_success_rate'),
+                                 else 'validation_task_success_rate_then_mean_progress'),
             'selection_scores': scores,
             'selection_score_fields': (['task_success_rate'] if selection_mode == 'success_only'
-                                       else ['mean_progress_score', 'task_success_rate']),
+                                       else ['task_success_rate', 'mean_progress_score']),
             'winner': winner, 'validation_winner': winner}
 
 
 def evaluate_frozen_policies(evaluate, policies, *, initial, final, validation_seeds,
                              evaluation_seeds, validation_path, heldout_path,
-                             validation_phase, heldout_phase, selection_mode="progress_then_success"):
+                             validation_phase, heldout_phase, selection_mode="success_then_progress"):
     """One final evaluation protocol shared by ASPIRE and Ours.
 
     Methods hand over frozen policies. Validation selects between the initial

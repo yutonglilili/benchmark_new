@@ -1,4 +1,4 @@
-"""Take the apple out of the air fryer basket, push the basket back in, and put the apple on the plate next to the air fryer. Then carry the plate with the apple on it to the living room coffee table."""
+"""Put the apple from the air fryer on the plate, close the air fryer, and move the plate to the living room coffee table."""
 
 from dataclasses import dataclass
 
@@ -24,7 +24,7 @@ BINDING = common.bind(TASK_KEY, MOVABLE, TARGETS, JOINTS)
 @dataclass
 class FrozenTask62(Task):
     instruction = {
-        "default": "Take the apple out of the air fryer basket, push the basket back in, and put the apple on the plate next to the air fryer. Then carry the plate with the apple on it to the living room coffee table."
+        "default": "Put the apple from the air fryer on the plate, close the air fryer, and move the plate to the living room coffee table."
     }
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = list(MOVABLE)

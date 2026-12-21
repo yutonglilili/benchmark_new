@@ -1,4 +1,4 @@
-"""Put the apple from the cutting board and the box of instant oatmeal from beside the stove in the refrigerator. Close both refrigerator doors."""
+"""Put the apple and the oatmeal box from the kitchen counter in the fridge and close the fridge."""
 
 from dataclasses import dataclass
 
@@ -23,7 +23,7 @@ BINDING = common.bind(TASK_KEY, MOVABLE, TARGETS, JOINTS)
 @dataclass
 class FrozenTask40(Task):
     instruction = {
-        "default": "Put the apple from the cutting board and the box of instant oatmeal from beside the stove in the refrigerator. Close both refrigerator doors."
+        "default": "Put the apple and the oatmeal box from the kitchen counter in the fridge and close the fridge."
     }
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = list(MOVABLE)

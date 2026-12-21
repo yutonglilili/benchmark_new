@@ -1,10 +1,10 @@
 {
   "method": "USD mesh and controlled poses, two environments, no policy",
   "shared_sha256": {
-    "robolab/tasks/frozen_tasks/plans.py": "427a5ca0597c41bed0909b0529e5c92e1feda30b882153e87925888bd17d520c",
-    "robolab/tasks/frozen_tasks/evaluation.py": "2e74eb5db03f28102a4c8ff45662aa7cfc517ba6b1f85be067f8f4e87d511b80",
+    "robolab/tasks/frozen_tasks/plans.py": "fd63138d53227b2f72f9af73c614473f1e9b39675bef756c8d0b2ac3ee14d98d",
+    "robolab/tasks/frozen_tasks/evaluation.py": "f8711d70bba5116e4be539234da4012e6d61da1e3170cbb105df964f2682f32e",
     "robolab/tasks/frozen_tasks/__init__.py": "86d13c12b8cd2ca96256dc270a0bfde2f67e8c6e509697c0dcda5557194c02c8",
-    "robolab/tasks/frozen_tasks/common.py": "de2172f73f0947983baa1fb4f84fd1e74a9650ed494853cc7fbf05a9f696227f"
+    "robolab/tasks/frozen_tasks/common.py": "83dc845f2c591cd3fc2ddcc85d528260695fbbe61a65951ed1e878cc6a37e741"
   },
   "results": [
     {
@@ -21,7 +21,7 @@
     },
     {
       "task_id": "frozen_36",
-      "task_sha256": "286362cb9144544afd8a82bf6af238b0095c01530bed32258ff7da1ffc742ed7",
+      "task_sha256": "f9ec34ada0b2897ecf38b9bc5fe98ce3b0962d20e551d43297ba285cc6f5d81d",
       "manifest_sha256": "6cc7552f23c8bca4c68c4e9f8c47a0d2c725da3dff6280f5d0b4cd0d288223d1",
       "cpu_passed": [
         25,
@@ -33,7 +33,7 @@
     },
     {
       "task_id": "frozen_37",
-      "task_sha256": "4874b4aaf13669883ac283b70f5f8f57877d13746b1fa51d4fda65d83e6d6489",
+      "task_sha256": "adfb3d88da11180621d8b3138b9be361ccb33c5266f33f004336468f0d7f218a",
       "manifest_sha256": "1c7cdd98a9cbc2ff1d5700b10db36114cae4fc3a1566dc6cb43f48c075cd96a2",
       "cpu_passed": [
         25,
@@ -45,7 +45,7 @@
     },
     {
       "task_id": "frozen_38",
-      "task_sha256": "47ff7952e619304b6997f81750eb6aedf03519fe4a518b0e699da423f4d56f47",
+      "task_sha256": "dd6bc56f5b33e9a9e8dbe5da48c4eced862627f0d29beeba6af5bbdef686403e",
       "manifest_sha256": "ea3680a4e3d13e47768472ac1606e7ed424e735732bf916b7130b0ff8abac1e4",
       "cpu_passed": [
         25,
@@ -57,7 +57,7 @@
     },
     {
       "task_id": "frozen_39",
-      "task_sha256": "707517e8da33bae4d07646e92acc36e31b2d31a20b3de302f4360f6e11c35f41",
+      "task_sha256": "e4452be2a20259118a48d0c217790b5871bcb42d10096ae7f10a53f551843e9a",
       "manifest_sha256": "8b0d44467a6e9990bb8be5f6b8ad6afede487f72356fb7e43f3bb5f4d0af47ad",
       "cpu_passed": [
         25,
@@ -69,7 +69,7 @@
     },
     {
       "task_id": "frozen_40",
-      "task_sha256": "73de1343e220c545d5c00581f3673ef51ae3006cb7cce91c70fddf0ff3b8e9c2",
+      "task_sha256": "090543315e78031a7d041635bd3b0fbfb4e91e38a6e0a0eae1e52d8def6598f8",
       "manifest_sha256": "be317f19c4292d6325eb2e3361c1d904c1bdf4a2c8af8787b65e43dc1392c612",
       "cpu_passed": [
         25,
@@ -81,7 +81,7 @@
     },
     {
       "task_id": "frozen_41",
-      "task_sha256": "b3d6d746c71383dc449d70ff0ea094730d577dedb8c5ab26a9e4a8e992933a55",
+      "task_sha256": "1b8d42cfe66969c7b7e39baa6f378e1ff69cbfed290f7a5d8fe72924a66328cc",
       "manifest_sha256": "8e361d8dd240640ac908b75e501c177e4ab6163aa1a37e545d85e9296fc3a4ba",
       "cpu_passed": [
         25,
@@ -93,7 +93,7 @@
     },
     {
       "task_id": "frozen_42",
-      "task_sha256": "fb40241938c131c84a4baf5e5f81cfec5ce02c516a6f6c8207df4f094c2e4f7a",
+      "task_sha256": "4b9a7427aea3b99710da6fa2f9ba3839776391e5935bf9fd57b4efddfb4726f6",
       "manifest_sha256": "1db6e26fec9cc93a5f82a86fce07365ae3fd74b33248cd304ac16da94f50e633",
       "cpu_passed": [
         25,
@@ -105,7 +105,7 @@
     },
     {
       "task_id": "frozen_43",
-      "task_sha256": "af12ccaaacefa48e76bd388b5bbfabbb3416aaa29b9bc3bcf066debf9e75c420",
+      "task_sha256": "abd8bd973bc23bc778c18f6817bb604a417e315b15d5ce2b2d8bed4b376644da",
       "manifest_sha256": "4f89ce0d2c970d2210d6e7cf5880b3930604f005431a605a51fe8d3db2b854f9",
       "cpu_passed": [
         25,
@@ -129,7 +129,7 @@
     },
     {
       "task_id": "frozen_45",
-      "task_sha256": "87dce5559f317307d7149d6cf43b01b467fc21591da8871d2278c8763625ea3f",
+      "task_sha256": "1fa518410bb9556411b371955f1c5f642b2e19ce748964a28765d0708f3db14f",
       "manifest_sha256": "389ea29c7296a3deee2301c8fac294432ebbc480eb91bea9b7a7b529201c6b73",
       "cpu_passed": [
         25,
@@ -141,7 +141,7 @@
     },
     {
       "task_id": "frozen_46",
-      "task_sha256": "ff3f5f0b7676fc0eb027672e1273cb2674628f5a78cbe4f931ad67e735c6c3fa",
+      "task_sha256": "19ded30b51848d5ed606f14e16d4a5f985554c4b8747c66aeae154dcd49f3090",
       "manifest_sha256": "a4e760dd48f2ef3d245c9c9f8cde3b41c63b91bf611a23a31bf82258a4afe53a",
       "cpu_passed": [
         25,
@@ -153,10 +153,32 @@
     },
     {
       "task_id": "frozen_47",
-      "task_sha256": "cb4c349b82a15db3e806e1cdf2fc892d8a0794450f23fa0389e15868f25d636c",
+      "task_sha256": "b47398bd27170ee4a729b029c6217630388807c42b341dbd4cfae57d9a8c18f2",
       "manifest_sha256": "8c4598a8732ebe8bff1a3453afb688e2b24fca2330761212a66aafeb02cffe56",
       "cpu_passed": [
         25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
         48
       ],
       "cuda_passed": [
@@ -165,7 +187,7 @@
     },
     {
       "task_id": "frozen_48",
-      "task_sha256": "8d28d45f58970e3d6e9894bb02cf12e7d13fc69a3423d55ec766dc447c8ac83f",
+      "task_sha256": "1ba9a38c775a99c2054983ed1365bcc30c2fed6dbf45324b8eeb8990c4d37bb3",
       "manifest_sha256": "094fba65943d0dcee9008dc620f945f02e36231be15fb9ad226f0a4112a1bb5c",
       "cpu_passed": [
         25,
@@ -177,7 +199,7 @@
     },
     {
       "task_id": "frozen_49",
-      "task_sha256": "ef746265ddeb7d122ddf48a9f8b11c722e1523c36f17e1afc3e6b8ff30a8ed52",
+      "task_sha256": "bac3b03b2512f5ab9d635baa01e4a574a39c29ce44fe4fec505335d1b73f5444",
       "manifest_sha256": "60450f6ffd56e121687c3e0ba85298264801556d9ed3690dbe80fe030a5dfd89",
       "cpu_passed": [
         25,
@@ -189,7 +211,7 @@
     },
     {
       "task_id": "frozen_50",
-      "task_sha256": "0bea31cbce471f31444b0430ad72e33e49d8569b04e6ec3cd265d044fb5a5dcd",
+      "task_sha256": "3506963523abcf13dc5394d1bac29944c4a6f5daaa215df2b6468c603f915588",
       "manifest_sha256": "01d0015eb488ee6d0d2eb8c63ca8fcf9b3302356f608be3167c3b883c5dd1bc4",
       "cpu_passed": [
         25,
@@ -201,7 +223,7 @@
     },
     {
       "task_id": "frozen_51",
-      "task_sha256": "2be03c380a1ff23a71724bb80c6e9ca340328438e1fd661f5fa488459b02768c",
+      "task_sha256": "d08c475539dde78e6b659bc7368eb1ece747d06ffa89f37a3cb6aded1eaacad8",
       "manifest_sha256": "46d61d189ba0d81ab6c1675b64603191902ba25a4ed7fbcf9ea753159f5d0c87",
       "cpu_passed": [
         25,
@@ -213,7 +235,7 @@
     },
     {
       "task_id": "frozen_52",
-      "task_sha256": "04981fe5be9359453d326459df7ee8b10b064998e4b0ad46f7d95cc7e0221f02",
+      "task_sha256": "26121f1bd6eb04d0adc227aef3cb5d4ce6984a1dd30eeb942e442c5481a7c006",
       "manifest_sha256": "5feeba40ce15382684dba3a59abf65f9fcacaa1e9f809ae3c3251cefc8652a73",
       "cpu_passed": [
         25,
@@ -225,7 +247,7 @@
     },
     {
       "task_id": "frozen_53",
-      "task_sha256": "543445aa2ae4f26efb7eb0edec517385a2af4aac24203de9b7bf27e932aa0dbc",
+      "task_sha256": "b6cf809e49ad850409a2695ff469b30b352a8ba873e68dac8772464b305ebe3e",
       "manifest_sha256": "61b9e8b6cb20d257d0782e3b1c564caf38a3dfb69785e87d3f5cf668e5368ec4",
       "cpu_passed": [
         25,
@@ -237,7 +259,7 @@
     },
     {
       "task_id": "frozen_54",
-      "task_sha256": "b18d45948461e9cec1de4cf345a3a513162b0b38ab59859018705cf276f788af",
+      "task_sha256": "ce996ebcb3dd978a50dd1650485f83590e86b7a10c9d8772ba674029d0f16f59",
       "manifest_sha256": "33f337ce01163e8f22842cf656f51460627c32f15370815d8f58124f78608a8a",
       "cpu_passed": [
         25,
@@ -249,19 +271,42 @@
     },
     {
       "task_id": "frozen_55",
-      "task_sha256": "0edcc69777d46ec0c98880086d6941e956066f4d3243e35fad426a599fcd1c27",
-      "manifest_sha256": "02e8fb48872ba9c466eb6ed11cff5fc8cd35c672ed157c602e740b4b28d71c4b",
+      "task_sha256": "4b16a34fd2da3af96d5284d13b905c2f124ee6fbe12169413b6787ec629364df",
+      "manifest_sha256": "1f796794e84fac852a5025832d6f35d3fc4ee3c05462e1f96a721e456f7edc52",
       "cpu_passed": [
         25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
         48
       ],
       "cuda_passed": [
-        25
+        25,
+        48
       ]
     },
     {
       "task_id": "frozen_56",
-      "task_sha256": "2e0540ff4c272ba8b5c9ec77f8052f93371b319f35f83ea2b7b8b3ab57a4a171",
+      "task_sha256": "d62d9d8d85698eda8f1e63698f71b701be3179d852b8e719e601b5bb01ee298b",
       "manifest_sha256": "f5babe09300ee601184da966ada12561bf385072cdd9914c7228db457a41bead",
       "cpu_passed": [
         25,
@@ -273,7 +318,7 @@
     },
     {
       "task_id": "frozen_57",
-      "task_sha256": "912812c261a2c2b848a22ff9765b217bef362e0f4bdeca3046c56e93a78f1a98",
+      "task_sha256": "0f652d56d0e6f009552fac66a8b43ca8f84b1ae70f4b8171e253a496f33be83d",
       "manifest_sha256": "f5826913f2415c658f944adb93c1c01bbdc3f1c339e4e0cd31ae9e633e8c84a6",
       "cpu_passed": [
         25,
@@ -285,7 +330,7 @@
     },
     {
       "task_id": "frozen_58",
-      "task_sha256": "573ef2818257a667b451fa2972235e6a0e1f7c632055cfe46530c245bab57b42",
+      "task_sha256": "8eccc822aa7d6184fd028c3af5ed1aba5ac03d54e1ba2d1088f6fff0e2557404",
       "manifest_sha256": "a992d74f4ef3ffc377f15b83f9a1e45151bfb1cf56b502c3203e4da895e979a7",
       "cpu_passed": [
         25,
@@ -297,7 +342,7 @@
     },
     {
       "task_id": "frozen_59",
-      "task_sha256": "d92d2220fd8bc9a5132740e3872b55c648caf83a5df0c8acd69d3ab43e04b58a",
+      "task_sha256": "6540c775977203ec9ed4496cfd33c5b9a206a371ade1a185a4bfbcc0c8fc68db",
       "manifest_sha256": "146aec347a73ea9baf1b781192a67160eb5731e083b78d7dbe6722481af9d60d",
       "cpu_passed": [
         25,
@@ -309,7 +354,7 @@
     },
     {
       "task_id": "frozen_60",
-      "task_sha256": "1f3cdbc7552520bd7bdef3bd3456fcf3f63b0d54c94851f8666c73dd9f54e38a",
+      "task_sha256": "aca4c310661c32609a483b7d8b25ad007100006d11c80408a936a48e117e2a2d",
       "manifest_sha256": "a67a2e7689196bb8f135aea957c610b2325efc2a3f6baa4cc950c67a186aa577",
       "cpu_passed": [
         25,
@@ -321,7 +366,7 @@
     },
     {
       "task_id": "frozen_61",
-      "task_sha256": "e0648e3a06166d0453a9de8c8ad886fc307b87c4e68e90b1bf35e7c1fb3426a6",
+      "task_sha256": "c78cdc453e9c0b2320e1b0914157ff5dd50e5cec467fde76def3d6940c7fad23",
       "manifest_sha256": "07f118107cae1e37a6ea2a52426bf40481971a363c193dbda227570219875197",
       "cpu_passed": [
         25,
@@ -333,7 +378,7 @@
     },
     {
       "task_id": "frozen_62",
-      "task_sha256": "de7c175ac1449d560c94ebceb1b556e0d989e0b971eb5a5e1028cadbb067d25c",
+      "task_sha256": "c709374cfa8be6599da36c98052402b5c6e3eebc1255f6359b80249e7ae49dd9",
       "manifest_sha256": "98d0c59afd34fbfa114e33ced199c52b88902f2d314f6c6ef47840ab67ef032d",
       "cpu_passed": [
         25,
@@ -345,7 +390,7 @@
     },
     {
       "task_id": "frozen_63",
-      "task_sha256": "ce615a777007ae1470a21400469a2c685d0da8bb36c894158ccfc782d934b408",
+      "task_sha256": "f8c20054b9a4fd13d5331cfa780a398cbd81246afcf2c0ae2448f0c022e95c5d",
       "manifest_sha256": "78e28762c4029f743aedc5b87c699289a58c9a57c66fce809d8b18918b48c5cd",
       "cpu_passed": [
         25,
@@ -357,7 +402,7 @@
     },
     {
       "task_id": "frozen_64",
-      "task_sha256": "cf687b54291d2fc7973b8d31f2d3c6c2ff90fab41457dd6e8dfd4d41ba982790",
+      "task_sha256": "4e893caf51645cc59e8f5498216cde99acf8a2855cc4916fcb76da280147f525",
       "manifest_sha256": "345a362d93c2f37353bbae8844f5d32bfb6fc8fcc73b03d304bdb931421ccb8f",
       "cpu_passed": [
         25,

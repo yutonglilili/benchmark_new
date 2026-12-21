@@ -1,4 +1,4 @@
-"""Take the white candle holder out of the dark green drawer cabinet in the bedroom, close the drawer, and put the candle holder on the dining table."""
+"""Move the white candle holder from the dark green bedroom cabinet to the dining table and close the drawer."""
 
 from dataclasses import dataclass
 
@@ -27,7 +27,7 @@ BINDING = common.bind(TASK_KEY, MOVABLE, TARGETS, JOINTS)
 @dataclass
 class FrozenTask52(Task):
     instruction = {
-        "default": "Take the white candle holder out of the dark green drawer cabinet in the bedroom, close the drawer, and put the candle holder on the dining table."
+        "default": "Move the white candle holder from the dark green bedroom cabinet to the dining table and close the drawer."
     }
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = list(MOVABLE)

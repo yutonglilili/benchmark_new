@@ -12,8 +12,8 @@ selected_from and code hashes instead of reconstructing that decision from memor
 Only first-generation A must copy Fix; later A is not automatically the Fix baseline.
 
 The independent Benchmark then compares the frozen Fix and Evo submissions on
-validation. evaluation_selection records that winner, ranking mean progress then
-whole-task success rate, with ties favoring Evo. final_code is this Benchmark
+validation. evaluation_selection records that winner, ranking whole-task success rate then
+mean progress, with ties favoring Evo. final_code is this Benchmark
 winner; frozen_evo_code remains the development submission and may differ from it.
 The stage2 summary contains held-out results ONLY for the validation winner.
 The other submission's held-out outcome is unmeasured, not zero or an implied

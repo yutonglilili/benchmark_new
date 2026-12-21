@@ -1,4 +1,4 @@
-"""Take the laundry detergent out of the turquoise cabinet in the bedroom, close both doors, and set the detergent beside the kitchen sink. Then put the nearby brush in the sink, followed by the toy dinosaur from the living room coffee table."""
+"""Move the detergent from the turquoise bedroom cabinet to the counter beside the kitchen sink and close the cabinet. Put the brush and the toy dinosaur from the living room in the sink."""
 
 from dataclasses import dataclass
 
@@ -35,7 +35,7 @@ BINDING = common.bind(TASK_KEY, MOVABLE, TARGETS, JOINTS)
 @dataclass
 class FrozenTask61(Task):
     instruction = {
-        "default": "Take the laundry detergent out of the turquoise cabinet in the bedroom, close both doors, and set the detergent beside the kitchen sink. Then put the nearby brush in the sink, followed by the toy dinosaur from the living room coffee table."
+        "default": "Move the detergent from the turquoise bedroom cabinet to the counter beside the kitchen sink and close the cabinet. Put the brush and the toy dinosaur from the living room in the sink."
     }
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = list(MOVABLE)
