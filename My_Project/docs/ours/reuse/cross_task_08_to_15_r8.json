@@ -1,0 +1,275 @@
+{
+  "version": "f3b48ffac85d49f7dd527c536b8ea9eeb9686fe070f8802e6c5a5c31b190097d",
+  "dependencies": [
+    "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc"
+  ],
+  "cases": [
+    {
+      "case": "91a4511b56cf6d109d78989932d7faa5a4f586b8b893ea004eee92032194005f",
+      "task": "task_15",
+      "score": 1.0,
+      "events": [
+        {
+          "event": "enter",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc"
+        },
+        {
+          "event": "return",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc",
+          "non_null": [
+            "demand_height_above_base_m",
+            "demand_radius_m",
+            "measured_radius_m",
+            "orientation_gap_deg",
+            "orientation_within_tolerance",
+            "planar_shortfall_m",
+            "recommended_base_forward_m",
+            "recommended_base_lateral_m",
+            "residual_after_correction_m",
+            "shortfall_distance_m",
+            "shortfall_forward_m",
+            "shortfall_lateral_m",
+            "shortfall_up_m",
+            "status",
+            "unavailable_reason"
+          ]
+        }
+      ],
+      "ok": true,
+      "same_output": true
+    },
+    {
+      "case": "d10b32b1280549e174f6122574c21ba8e7845d270b702eaaea6355f5800d1478",
+      "task": "task_15",
+      "score": 1.0,
+      "events": [
+        {
+          "event": "enter",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc"
+        },
+        {
+          "event": "return",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc",
+          "non_null": [
+            "status",
+            "unavailable_reason"
+          ]
+        }
+      ],
+      "ok": true,
+      "same_output": true
+    },
+    {
+      "case": "25addd943e474431e3e968544b0453ab8f6e37db289f0055512d45fb488d2c09",
+      "task": "task_15",
+      "score": 1.0,
+      "events": [
+        {
+          "event": "enter",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc"
+        },
+        {
+          "event": "return",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc",
+          "non_null": [
+            "demand_height_above_base_m",
+            "demand_radius_m",
+            "measured_radius_m",
+            "orientation_gap_deg",
+            "orientation_within_tolerance",
+            "planar_shortfall_m",
+            "recommended_base_forward_m",
+            "recommended_base_lateral_m",
+            "residual_after_correction_m",
+            "shortfall_distance_m",
+            "shortfall_forward_m",
+            "shortfall_lateral_m",
+            "shortfall_up_m",
+            "status",
+            "unavailable_reason"
+          ]
+        }
+      ],
+      "ok": true,
+      "same_output": true
+    },
+    {
+      "case": "007aa5d3615fcb5c3e0fa8d4fb5d3977c380999d4fcec9eb2693614d8cc0d90e",
+      "task": "task_15",
+      "score": 1.0,
+      "events": [
+        {
+          "event": "enter",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc"
+        },
+        {
+          "event": "return",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc",
+          "non_null": [
+            "status",
+            "unavailable_reason"
+          ]
+        }
+      ],
+      "ok": true,
+      "same_output": true
+    },
+    {
+      "case": "a60deaa43d76c4eef7a5a802b1141cde6325362b9cf84bf8736387656ad5b1b0",
+      "task": "task_15",
+      "score": 1.0,
+      "events": [
+        {
+          "event": "enter",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc"
+        },
+        {
+          "event": "return",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc",
+          "non_null": [
+            "demand_height_above_base_m",
+            "demand_radius_m",
+            "measured_radius_m",
+            "orientation_gap_deg",
+            "orientation_within_tolerance",
+            "planar_shortfall_m",
+            "recommended_base_forward_m",
+            "recommended_base_lateral_m",
+            "residual_after_correction_m",
+            "shortfall_distance_m",
+            "shortfall_forward_m",
+            "shortfall_lateral_m",
+            "shortfall_up_m",
+            "status",
+            "unavailable_reason"
+          ]
+        }
+      ],
+      "ok": true,
+      "same_output": true
+    },
+    {
+      "case": "a87d2cf89aa014e20bdc048be9980c8f6629e046479bc0df4c951472db43ae89",
+      "task": "task_15",
+      "score": 1.0,
+      "events": [
+        {
+          "event": "enter",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc"
+        },
+        {
+          "event": "return",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc",
+          "non_null": [
+            "demand_height_above_base_m",
+            "demand_radius_m",
+            "measured_radius_m",
+            "orientation_gap_deg",
+            "orientation_within_tolerance",
+            "planar_shortfall_m",
+            "recommended_base_forward_m",
+            "recommended_base_lateral_m",
+            "residual_after_correction_m",
+            "shortfall_distance_m",
+            "shortfall_forward_m",
+            "shortfall_lateral_m",
+            "shortfall_up_m",
+            "status",
+            "unavailable_reason"
+          ]
+        }
+      ],
+      "ok": true,
+      "same_output": true
+    },
+    {
+      "case": "c2361d0e80c9a087ff52187c4ad7f65a7dfd8f051270b94ae50ec0c1569d12cf",
+      "task": "task_15",
+      "score": 1.0,
+      "events": [
+        {
+          "event": "enter",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc"
+        },
+        {
+          "event": "return",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc",
+          "non_null": [
+            "demand_height_above_base_m",
+            "demand_radius_m",
+            "measured_radius_m",
+            "orientation_gap_deg",
+            "orientation_within_tolerance",
+            "planar_shortfall_m",
+            "recommended_base_forward_m",
+            "recommended_base_lateral_m",
+            "residual_after_correction_m",
+            "shortfall_distance_m",
+            "shortfall_forward_m",
+            "shortfall_lateral_m",
+            "shortfall_up_m",
+            "status",
+            "unavailable_reason"
+          ]
+        }
+      ],
+      "ok": true,
+      "same_output": true
+    },
+    {
+      "case": "eca21f4c72bbb81ed342a67a286b3a3ee297300d01577af8dda48d9a9d8c9bd4",
+      "task": "task_15",
+      "score": 1.0,
+      "events": [
+        {
+          "event": "enter",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc"
+        },
+        {
+          "event": "return",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc",
+          "non_null": [
+            "status",
+            "unavailable_reason"
+          ]
+        }
+      ],
+      "ok": true,
+      "same_output": true
+    },
+    {
+      "case": "092ccd47d88698a6bc1039ff20086bae0491ef91f21fa7dc928b27a5b42a89a1",
+      "task": "task_15",
+      "score": 1.0,
+      "events": [
+        {
+          "event": "enter",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc"
+        },
+        {
+          "event": "return",
+          "version": "161faa36d866d854bedce65c976624105d9dc12ff3a30f6485e542c99999a1bc",
+          "non_null": [
+            "demand_height_above_base_m",
+            "demand_radius_m",
+            "measured_radius_m",
+            "orientation_gap_deg",
+            "orientation_within_tolerance",
+            "planar_shortfall_m",
+            "recommended_base_forward_m",
+            "recommended_base_lateral_m",
+            "residual_after_correction_m",
+            "shortfall_distance_m",
+            "shortfall_forward_m",
+            "shortfall_lateral_m",
+            "shortfall_up_m",
+            "status",
+            "unavailable_reason"
+          ]
+        }
+      ],
+      "ok": true,
+      "same_output": true
+    }
+  ]
+}

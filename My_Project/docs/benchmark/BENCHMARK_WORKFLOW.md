@@ -105,11 +105,11 @@ WorldState 将同一 USD 快照中各 Boundable 的局部边界逐个转到刚�
 |阶段|Agent 当前收到的指导与文件|程序执行的工作|
 |---|---|---|
 |初始探索|Fix initial prompt、任务指令、公开 API 和实现、共享技能、头部及腕部观测|控制器在首个开发 seed 采集观测。Agent 提交分析和一份初始代码，控制器直接在全部开发 seed 上并行评测。默认 4 个 worker 领取 12 个 seed，全部返回后再修订。初评不占修订轮数。运行报错和策略失败共用后续两轮修订，没有单 seed 试跑或独立修错重试。|
-|共享修订|Fix shared-repair prompt；历史最佳父代码及其完整开发 cohort 结果、最新证据与已有 analysis|初版后最多修订两轮，每版均回放全部开发 seed。默认最多测试 3 版，共 36 次策略执行，另有 1 次场景观测。Fix 不开放额外 replay/REPL，读取既有证据和离线计算不占轮次。父代依次比较 mean_progress_score、成功数、reward 总和、执行成功数，同分取较新版本。完整开发 cohort 全成功可提前结束 Fix。|
+|共享修订|Fix shared-repair prompt；历史最佳父代码及其完整开发 cohort 结果、最新证据与已有 analysis|初版后最多修订两轮，每版均回放全部开发 seed。默认最多测试 3 版，共 36 次策略执行，另有 1 次场景观测。Fix 不开放额外 replay/REPL，读取既有证据和离线计算不占轮次。父代依次比较 mean_progress_score、成功数、reward 总和、执行成功数，同分取较新版本。每版跑完全部 12 个开发 seed，成功至少 8 个即冻结该版并结束 Fix。|
 |Fix 定稿|Fix findings prompt；末次修订及开发证据|冻结末次修订，不综合、不额外验证；findings 只总结研究。|
 |Fix 冻结与晋升|Coordinator promotion prompt；findings，缺失则 Actor 返回摘要；必要时读 final code 与当前技能|冻结 Fix 及完整开发结果并提交开发知识；此时不跑 held-out。共享 Fix 可以单独一次性跑完，再分别启动独立的 ASPIRE／Ours 演化实验。|
 |Evo 首代|Evo initial + generate prompt；真实场景图、实际语言、Fix 代码、Fix 在本次配置的开发 cohort 上与代码哈希匹配的汇总基线（不提供 held-out 汇总）、共享技能、companion 技术指导|同一调用连续分析并生成八候选；A 原样复制 Fix。程序发现实际 code.py：无候选报错，少于八份仍按实际文件评估，不因缺身份 JSON 反复调模型；记录目标八份、实际数量及部分交付标记。|
-|Evo 后续代|Evo iterate + generate prompt；本代结果、公开 trace/summary/关键帧、历史 top-3 代码、当前 analysis|同会话诊断并生成下一代；最多五代；任一候选在完整配置开发集全成功时结束演化，plateau 本身不触发提前结束。每次额外诊断只使用一个开发 seed，重置场景和 Python 解释器。允许一次性只读观测，或回放已评测的冻结候选。新动作策略只能在正式候选评测时运行。|
+|Evo 后续代|Evo iterate + generate prompt；本代结果、公开 trace/summary/关键帧、历史 top-3 代码、当前 analysis|同会话诊断并生成下一代；最多五代；按候选名称顺序逐份执行，同一候选的 seed 并行。任一候选完整开发集全成功（单技能 12/12）立即冻结，跳过本代余下候选及后续代，保留独立验证和最终评测，plateau 本身不触发提前结束。每次额外诊断只使用一个开发 seed，重置场景和 Python 解释器。允许一次性只读观测，或回放已评测的冻结候选。新动作策略只能在正式候选评测时运行。|
 |Evo 定稿|冻结选择；最后实际完成的一代结果诊断与开发总结；之后为 findings prompt 与 Stage 2 汇总|开发集全成功则冻结实际成功的候选；否则保留最后一代榜首与历史 candidate_A 的原筛选规则，不胜则使用 Fix。后续代 A 不强制固定，也不强制改变。末代诊断同时写 development-findings，Coordinator 仅用开发总结与最终代码完成 Evo 晋升。随后交共享 Benchmark 最终评测；包含 held-out 的 findings 只用于实验报告，不用于晋升。|
 |比较报告|无研究调用|ASPIRE／Ours 由共享 evaluation_selection.py 的显式模式编排：ASPIRE 按 mean_progress_score、whole-task success rate 选版；Ours 仅按成功率比较 Fix 与演化历史最优，同率取演化最优；仅赢家执行 held-out。缺失结果不补零，不测另一版以作额外对照，不用 held-out 反向选版。|
 

@@ -19,7 +19,7 @@ def _stage_revision(provider):
            "runtime_public.py","published_references.py","reference_core.py","views.py","summaries.py",
            "validation.py","trusted_checks.py","packet_reader.py","case_data.py","checksums.py","storage.py","authoring.py",
            "facts.py","effects.py","reference_bindings.py","task_assets.py","monitor.py","rebuffer.py","record_content.py","evaluation_repair.py",
-           "scripted_stage.py","scripted_workflow.py","program_diagnostics.py","stage_evidence.py")
+           "scripted_stage.py","scripted_workflow.py","reuse.py","program_diagnostics.py","stage_evidence.py")
     sources={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
     prompts = Path(__file__).with_name("prompts")
     sources.update({str(p.relative_to(prompts)):hashlib.sha256(p.read_bytes()).hexdigest() for p in prompts.rglob("*.md")})

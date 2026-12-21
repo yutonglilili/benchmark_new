@@ -455,7 +455,7 @@ def task_packet(stage, role, packet, documents, material):
             if "side_effect" in entry:
                 definition["side_effect"] = entry["side_effect"]
             definitions[alias] = definition
-            purpose = entry.get("summary") or entry.get("card", {}).get("name") or (contract or {}).get("description") or (contract or {}).get("returns")
+            purpose = entry.get("summary") or entry.get("card", {}).get("name") or (contract or {}).get("objective") or (contract or {}).get("description") or (contract or {}).get("returns")
             if definition["locked"] and entry.get("summary"):
                 definition["summary"] = entry["summary"]
             elif role in ("A1", "A2") and isinstance(purpose, str):

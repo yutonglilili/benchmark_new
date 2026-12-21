@@ -1,0 +1,208 @@
+{
+  "version": "c6c89c3dff58a4bcb0d72bb0c0ba806447a6908d3e434933ab1bb69fd464cd79",
+  "dependencies": [
+    "23c70adea26573a2a40e28490f52851fe4bc9fada96ddf0c862a52f89a83588a"
+  ],
+  "cases": [
+    {
+      "case": "2b2fbefc4199ea55203929e9f25532e5785666297fdd327cabc160b86ccd5b65",
+      "task": "task_24",
+      "score": 1.0,
+      "events": [
+        {
+          "event": "enter",
+          "version": "23c70adea26573a2a40e28490f52851fe4bc9fada96ddf0c862a52f89a83588a"
+        },
+        {
+          "event": "return",
+          "version": "23c70adea26573a2a40e28490f52851fe4bc9fada96ddf0c862a52f89a83588a",
+          "non_null": [
+            "current_orientation_gap_deg",
+            "current_position_gap_m",
+            "decision_reason",
+            "start_state",
+            "unavailable_reason",
+            "verdict"
+          ]
+        }
+      ],
+      "ok": true,
+      "same_output": true
+    },
+    {
+      "case": "30046c2ab1f4270d64199f7492c38ee4a76cf4b704a8696f006a756b29440fdf",
+      "task": "task_24",
+      "score": 1.0,
+      "events": [
+        {
+          "event": "enter",
+          "version": "23c70adea26573a2a40e28490f52851fe4bc9fada96ddf0c862a52f89a83588a"
+        },
+        {
+          "event": "return",
+          "version": "23c70adea26573a2a40e28490f52851fe4bc9fada96ddf0c862a52f89a83588a",
+          "non_null": [
+            "current_orientation_gap_deg",
+            "current_position_gap_m",
+            "decision_reason",
+            "start_state",
+            "unavailable_reason",
+            "verdict"
+          ]
+        }
+      ],
+      "ok": true,
+      "same_output": true
+    },
+    {
+      "case": "bc27072665451bf787189b8b6038bb0af36e996ecf3b368e16d39ababc28a6e4",
+      "task": "task_24",
+      "score": 1.0,
+      "events": [
+        {
+          "event": "enter",
+          "version": "23c70adea26573a2a40e28490f52851fe4bc9fada96ddf0c862a52f89a83588a"
+        },
+        {
+          "event": "return",
+          "version": "23c70adea26573a2a40e28490f52851fe4bc9fada96ddf0c862a52f89a83588a",
+          "non_null": [
+            "current_orientation_gap_deg",
+            "current_position_gap_m",
+            "decision_reason",
+            "start_state",
+            "unavailable_reason",
+            "verdict"
+          ]
+        }
+      ],
+      "ok": true,
+      "same_output": true
+    },
+    {
+      "case": "0136a1bd4fca605e832c960332e00a5ea8976b653fcfe2d2f6f8861eeb18c3f8",
+      "task": "task_24",
+      "score": 1.0,
+      "events": [
+        {
+          "event": "enter",
+          "version": "23c70adea26573a2a40e28490f52851fe4bc9fada96ddf0c862a52f89a83588a"
+        },
+        {
+          "event": "return",
+          "version": "23c70adea26573a2a40e28490f52851fe4bc9fada96ddf0c862a52f89a83588a",
+          "non_null": [
+            "current_orientation_gap_deg",
+            "current_position_gap_m",
+            "decision_reason",
+            "start_state",
+            "unavailable_reason",
+            "verdict"
+          ]
+        }
+      ],
+      "ok": true,
+      "same_output": true
+    },
+    {
+      "case": "8ef7c8b247b04fcef4801294b5a8abc85f6e7ccdb13c99ad79d33e1342eed9e8",
+      "task": "task_24",
+      "score": 1.0,
+      "events": [
+        {
+          "event": "enter",
+          "version": "23c70adea26573a2a40e28490f52851fe4bc9fada96ddf0c862a52f89a83588a"
+        },
+        {
+          "event": "return",
+          "version": "23c70adea26573a2a40e28490f52851fe4bc9fada96ddf0c862a52f89a83588a",
+          "non_null": [
+            "current_orientation_gap_deg",
+            "current_position_gap_m",
+            "decision_reason",
+            "start_state",
+            "unavailable_reason",
+            "verdict"
+          ]
+        }
+      ],
+      "ok": true,
+      "same_output": true
+    },
+    {
+      "case": "aad03b46cf29e058cf230f09664c922cba4a4ed0d207039a6be04a183c656655",
+      "task": "task_24",
+      "score": 1.0,
+      "events": [
+        {
+          "event": "enter",
+          "version": "23c70adea26573a2a40e28490f52851fe4bc9fada96ddf0c862a52f89a83588a"
+        },
+        {
+          "event": "return",
+          "version": "23c70adea26573a2a40e28490f52851fe4bc9fada96ddf0c862a52f89a83588a",
+          "non_null": [
+            "current_orientation_gap_deg",
+            "current_position_gap_m",
+            "decision_reason",
+            "start_state",
+            "unavailable_reason",
+            "verdict"
+          ]
+        }
+      ],
+      "ok": true,
+      "same_output": true
+    },
+    {
+      "case": "3eeaa5407b1f5728007164f334a7d2010fa4f3b115ec6c320de9bd2dae4c5756",
+      "task": "task_24",
+      "score": 1.0,
+      "events": [
+        {
+          "event": "enter",
+          "version": "23c70adea26573a2a40e28490f52851fe4bc9fada96ddf0c862a52f89a83588a"
+        },
+        {
+          "event": "return",
+          "version": "23c70adea26573a2a40e28490f52851fe4bc9fada96ddf0c862a52f89a83588a",
+          "non_null": [
+            "current_orientation_gap_deg",
+            "current_position_gap_m",
+            "decision_reason",
+            "start_state",
+            "unavailable_reason",
+            "verdict"
+          ]
+        }
+      ],
+      "ok": true,
+      "same_output": true
+    },
+    {
+      "case": "a1e1915c41d63663f4934f071ead4b605c848306253a6611fd1b2c730eba7b83",
+      "task": "task_24",
+      "score": 1.0,
+      "events": [
+        {
+          "event": "enter",
+          "version": "23c70adea26573a2a40e28490f52851fe4bc9fada96ddf0c862a52f89a83588a"
+        },
+        {
+          "event": "return",
+          "version": "23c70adea26573a2a40e28490f52851fe4bc9fada96ddf0c862a52f89a83588a",
+          "non_null": [
+            "current_orientation_gap_deg",
+            "current_position_gap_m",
+            "decision_reason",
+            "start_state",
+            "unavailable_reason",
+            "verdict"
+          ]
+        }
+      ],
+      "ok": true,
+      "same_output": true
+    }
+  ]
+}

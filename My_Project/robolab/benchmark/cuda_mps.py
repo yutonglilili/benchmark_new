@@ -191,8 +191,13 @@ for p in Path('/proc').iterdir():
  try:
   if p.stat().st_uid!=os.getuid(): continue
   if (p/'comm').read_text().strip() not in {*names,*(name[:15] for name in names)}: continue
-  if (p/'exe').readlink().name!='nvidia-cuda-mps-control': continue
+  exe=(p/'exe').readlink().name
+  if exe not in names: continue
   env=dict(x.split(b'=',1) for x in (p/'environ').read_bytes().split(b'\0') if b'=' in x)
+  if r.get('check_pipe'):
+   if os.fsdecode(env.get(b'CUDA_MPS_PIPE_DIRECTORY',b''))==r['pipe']: result.append(int(p.name))
+   continue
+  if exe!='nvidia-cuda-mps-control': continue
   visible=os.fsdecode(env.get(b'CUDA_VISIBLE_DEVICES',b''))
   if visible and not {r['uuid'],str(r['gpu'])}.intersection(visible.split(',')): continue
   result.append(int(p.name))
@@ -228,14 +233,39 @@ def _service_environment(record):
                 CUDA_MPS_LOG_DIRECTORY=record['log'])
 
 
+def _confirmed_stop(record, jobs, job_id, binding, state):
+    receipt = state.get('result', {})
+    if (state['state'] != 'terminal' or receipt.get('request_identity') != binding
+            or receipt.get('stop_scope') != 'subreaper_owned_descendants_v2'):
+        return False
+    if receipt.get('process_tree_stopped') is True:
+        return True
+    # A driver stall can outlast the supervisor's kill deadline. Keep its
+    # immutable failure receipt and independently verify late exit on retry.
+    owners = receipt.get('process_owners')
+    if (receipt.get('process_tree_stopped') is not False or not owners
+            or receipt.get('inspection_errors') != [] or receipt.get('job_id') != job_id):
+        return False
+    directory = jobs.directory(job_id)
+    reaped = directory / 'supervisor_reaped.json'
+    if not reaped.exists():
+        return False
+    supervisor = json.loads(reaped.read_text())
+    worker = json.loads((directory / 'worker.json').read_text())['owner']
+    if (supervisor.get('job_id') != job_id or supervisor.get('owner') not in owners
+            or worker not in owners or any(_process_identity(o['pid']) == o for o in owners)
+            or _external_controllers(dict(record, check_pipe=True))):
+        return False
+    _json(directory / 'late-exit.json', dict(job_id=job_id, request_identity=binding,
+                                             checked_at=time.time(), owners=owners))
+    return True
+
+
 def mps_service_stopped(record):
     if not (Path(record['log'])/'service-job.json').exists():
         return False
     jobs,job_id,binding = _service_job(record)
-    state = jobs.query(job_id); receipt = state.get('result',{})
-    return (state['state']=='terminal' and receipt.get('request_identity')==binding
-            and receipt.get('process_tree_stopped') is True
-            and receipt.get('stop_scope')=='subreaper_owned_descendants_v2')
+    return _confirmed_stop(record, jobs, job_id, binding, jobs.query(job_id))
 
 
 def register_mps_client(pid, record):
@@ -266,9 +296,7 @@ def _stop_service(record, *, broken):
     jobs.cancel(job_id)
     state = jobs.wait(job_id, observe_seconds=_SERVICE_STOP_SECONDS)
     receipt = state.get('result', {})
-    if (state['state'] != 'terminal' or receipt.get('process_tree_stopped') is not True
-            or receipt.get('request_identity') != binding
-            or receipt.get('stop_scope') != 'subreaper_owned_descendants_v2'):
+    if not _confirmed_stop(record, jobs, job_id, binding, state):
         raise MpsClientTerminationError('Original MPS service cohort stop unconfirmed: '+str(state))
     # The CUDA service is now proven stopped. Only its original client handles
     # and its own bounded control commands may be signalled; no global env scan.

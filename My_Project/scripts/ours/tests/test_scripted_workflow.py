@@ -187,6 +187,14 @@ class ScriptedWorkflowTests(unittest.TestCase):
             for i, code in enumerate(codes, 1):
                 self.assertEqual((self.workspace/f'outputs/submission/candidate_{i:02}/tool.py').read_text(), code)
 
+            shared = 'import math'
+            result = execute(self.workspace, self.cap, 'stage_deliver',
+                             dict(phase='complete', payload=dict(shared_code=self.source_parts(shared), candidates=rows)))
+            self.assertTrue(result['ready_for_acceptance'])
+            for i, code in enumerate(codes, 1):
+                path = self.workspace/f'outputs/submission/candidate_{i:02}/tool.py'
+                self.assertEqual(path.read_text(), shared + '\n' + code)
+
     def test_failed_check_returns_failure_and_keeps_design(self):
         with self.lifecycle(), patch('policies.ours.tool_pool.preparation.prepare', side_effect=self.prepared):
             execute(self.workspace, self.cap, 'stage_deliver', self.design())

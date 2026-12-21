@@ -36,7 +36,7 @@ def payload_schema(role):
     if role == 'A4':
         edit = dict(type='object', properties=dict(old=text, new=dict(type='string')),
                     required=['old','new'], additionalProperties=False)
-        reuse = dict(type='object', properties=dict(source=text,
+        reuse = dict(type='object', properties=dict(source=text, wrap_initial=dict(type='boolean'),
             replacements=dict(type='array', items=edit)), required=['source','replacements'], additionalProperties=False,
             description='Exact issued source file ID, e.g. program:policy.py, plus ordered unique literal replacements. Empty replacements copies unchanged bytes. Each old string must occur exactly once at its step; no fuzzy edits.')
         content = dict(oneOf=[text, parts, reuse],
@@ -59,7 +59,8 @@ def payload_schema(role):
     if role == 'A3':
         item = dict(type='object', properties=dict(code=source, card=obj),
                     required=['code', 'card'], additionalProperties=False)
-        complete = dict(type='object', properties=dict(candidates=dict(type='array', items=item, minItems=3, maxItems=3)),
+        complete = dict(type='object', properties=dict(shared_code=source,
+                    candidates=dict(type='array', items=item, minItems=3, maxItems=3)),
                     required=['candidates'], additionalProperties=False)
         return dict(oneOf=[complete, chunk])
     if role == 'A1':
@@ -164,7 +165,7 @@ def business_reference(role, step=None):
     if role == 'A3':
         return dict(payload=dict(candidates=[dict(code='def run(inputs): ...', card={'method': 'approach, dependencies and limitations'})] * 3),
                     candidate_count=candidate_delivery_reference()['candidate_count'],
-                    instruction='Exactly three objects with code and card. Host assigns folders and submit.json. No local candidate execution or self-test.')
+                    instruction='Optional shared_code is prepended to each of three candidates. Each code defines run(inputs). No local candidate execution or self-test.')
     if role == 'A4':
         return dict(payload=dict(programs=[dict(code='def run_task(public, tools): ...', aliases=[], helpers={})]),
             instruction='Submit 1–5 complete distinct programs in intended tie-break order. Host assigns program_01 etc. helpers maps Python filenames (core.py) to source; Host writes helpers/core.py. Import from helpers.core. shared_helpers is copied into every program. Prefer {source:exact_issued_file_ID,replacements:[{old:unique_literal,new:replacement}]} to reuse existing code; an empty array copies the exact file. Each old must match once, in order. For wholly new large source send phase=source chunks aiming below 5000 characters, then use {parts:[returned source_ref,...]} instead of code/helper text. Host concatenates exact parts without adding newlines. Declare exact aliases, including conditional uses. Host builds and evaluates; no local execution or self-test.')
@@ -341,12 +342,55 @@ def initial_brief(workspace, capability, *, as_prompt=False):
     related = [row['alias'] for row in catalog if row.get('alias') in packet['tool_definitions'] and
                (re.search(r'(?<![A-Za-z0-9_])' + re.escape(row['alias']) + r'(?![A-Za-z0-9_])', text)
                 or row.get('version') and row['version'] in text)]
-    entries = [_catalog_entry(row, packet['tool_definitions']) for row in catalog]
+    from .reuse import shortlist
+    previous = shortlist(packet, facts, catalog)
+    if previous:
+        facts['reuse_options'] = previous
+    if role == 'A4':
+        source = (facts.get('program_source') or {}).get('files', {}).get('program:code.py')
+        if source and 'global ' not in source['source'] and 'globals(' not in source['source']:
+            facts['initial_edit'] = dict(source='program:code.py', wrap_initial=True, replacements=[])
+    # Keep the complete registry addressable via stage_read, including unranked tools.
+    entries = [_catalog_entry(row, packet['tool_definitions']) for row in catalog
+               if row.get('locked') or not row['alias'].startswith('pool_tool_') or not previous]
+    if role in ('A3', 'A5'):
+        # A3 runs offline. A5 cannot change public APIs. Keep full docs on demand.
+        facts['locked_api_names'] = [r['alias'] for r in entries if r.get('locked')]
+        entries = [r for r in entries if not r.get('locked')]
+    if previous and role in ('A1', 'A2', 'A4'):
+        entry = (facts.get('program') or {}).get('entry') or {}
+        inherited = entry.get('inherited_aliases', {})
+        if inherited:
+            # Hide duplicate hashes only when the exact alias is still resolvable.
+            entry['inherited_aliases'] = {a: v for a, v in inherited.items()
+                if packet['tool_definitions'].get(a, {}).get('version') != v or not a.startswith('pool_tool_')}
+    if role == 'A3':
+        # A2 target repeats the frozen contract. Transmit shared fields once.
+        target = facts.get('objective', {}).get('target')
+        if isinstance(target, dict) and isinstance(facts.get('contract'), dict):
+            facts['objective']['target'] = {k: v for k, v in target.items()
+                                            if k not in facts['contract'] or facts['contract'][k] != v}
+        related = [a for a in related if not packet['tool_definitions'][a].get('locked')]
+        if previous:
+            alias = previous[0]['alias']
+            parent = packet['tool_definitions'][alias]
+            contract = parent.get('contract') or {}
+            if contract.get('input_schema') and contract.get('output_schema'):
+                # A3 implements a frozen decision. One complete I/O contract replaces
+                # the discovery list, avoiding a second survey of partial matches.
+                facts.pop('reuse_options')
+                facts['composition_option'] = dict(alias=alias, module='tool_' + alias,
+                    contract={k: v for k, v in contract.items() if k in
+                              ('objective', 'input_description', 'input_schema', 'output_description',
+                               'output_schema', 'output_handling')})
+                related = [a for a in related if a != alias]
     related_contracts = reader.read_tools(related) if related else {}
     brief = dict(role=role, facts=facts,
                       relevant_tool_contracts=related_contracts,
                       tool_catalog=entries,
-                      available_sections=business_sections(packet['available_sections']), sources=list(packet['sources']),
+                      available_sections=business_sections(packet['available_sections']), sources=[a for a in packet['sources']
+                              if (not previous or not a.startswith('pool_tool_'))
+                              and (role != 'A3' or not a.startswith('history:'))],
                       read_guide=dict(examples=examples,
                           trace_ids=[t['record_id'] for t in traces],
                           case_shape='cases selects case_ref from the case catalog; case_fields=["inputs"] returns the complete business input. Input property names and expected_output are not top-level case fields.',
@@ -356,6 +400,10 @@ def initial_brief(workspace, capability, *, as_prompt=False):
                           large_reads='For traces use specific fragment IDs or record_fields. view affects cases/materials/assets only. Context catalog: fields=[operations,examples]; material entry_ids are hashes, not trace IDs.',
                           delivery='The complete business delivery reference is below. Old file-oriented guides are not part of this workflow.'),
                       delivery=business_reference(role, 'design' if role == 'A2' else None))
+    if role == 'A3':
+        brief['read_guide'] = dict(cases=brief['read_guide']['case_shape'],
+            tools='composition_option already includes its I/O. Other contracts via sections=["tools"] then tools=[alias].')
+        brief['sources'] = [a for a in brief['sources'] if not a.startswith(('runtime:tool_', 'runtime:prepare_'))]
     if not as_prompt or not entries:
         return dumps(brief)
     from .views import render_tool_catalog
@@ -461,12 +509,28 @@ def resolve_source(value, source_root):
     return ''.join(chunks)
 
 
+def wrap_initial(source, names):
+    """Convert a single, self-contained initial script to the A4 entrypoint."""
+    import ast
+    import textwrap
+    tree = ast.parse(source)
+    if any(isinstance(n, ast.Global) or isinstance(n, ast.Name) and n.id == 'globals'
+           or isinstance(n, ast.FunctionDef) and n.name == 'run_task' for n in ast.walk(tree)):
+        raise ValueError('wrap_initial requires a script without globals or run_task')
+    used = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
+    bindings = ''.join(f'    {name} = public.{name}\n' for name in sorted(used & (set(names) | {'obs'})))
+    # Re-emit parsed statements to preserve literal values in multiline strings.
+    wrapped = 'def run_task(public, tools):\n' + bindings + textwrap.indent(ast.unparse(tree), '    ') + '\n'
+    compile(wrapped, 'policy.py', 'exec')
+    return wrapped
+
+
 def resolve_program_sources(payload, source_root, *, reader=None):
     """Resolve only this stage's immutable source parts; no filesystem grants."""
     def content(value):
         if isinstance(value, str):
             return value
-        if isinstance(value, dict) and set(value) == {'source', 'replacements'}:
+        if isinstance(value, dict) and set(value) - {'wrap_initial'} == {'source', 'replacements'}:
             if reader is None or not isinstance(value['source'], str):
                 raise ValueError('source reuse requires an exact issued file ID')
             files = reader.source(value['source'])['files']
@@ -485,6 +549,11 @@ def resolve_program_sources(payload, source_root, *, reader=None):
                 if matches != 1:
                     raise ValueError(f'replacement {index} matched {matches} times; expected exactly one. Use an exact unique source excerpt.')
                 source = source.replace(edit['old'], edit['new'], 1)
+            if value.get('wrap_initial'):
+                if value['source'] != 'program:code.py' or value['wrap_initial'] is not True:
+                    raise ValueError('wrap_initial requires program:code.py')
+                definitions = reader.packet()['tool_definitions']
+                return wrap_initial(source, [a for a, d in definitions.items() if d.get('locked')])
             return source
         return resolve_source(value, source_root)
     if not isinstance(payload, dict) or not isinstance(payload.get('programs'), list):
@@ -557,9 +626,11 @@ def execute(workspace, capability, name, arguments, *, cancel_event=None):
                 if field in payload:
                     payload[field] = resolve_source(payload[field], host / 'sources')
         elif role == 'A3' and isinstance(payload, dict) and isinstance(payload.get('candidates'), list):
+            shared = resolve_source(payload.pop('shared_code', ''), host / 'sources')
+            prefix = shared + '\n' if shared else ''
             for row in payload['candidates']:
                 if isinstance(row, dict) and 'code' in row:
-                    row['code'] = resolve_source(row['code'], host / 'sources')
+                    row['code'] = prefix + resolve_source(row['code'], host / 'sources')
         active = workspace / 'outputs/submission'
         # Complete a directory installation interrupted between its two renames.
         if not active.exists() and (host / 'previous_submission').exists():

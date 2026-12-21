@@ -23,6 +23,98 @@ from robolab.core.runtime.isaac_lift2 import IsaacLift2Runtime
 
 
 class RuntimeChecks(unittest.TestCase):
+    def test_startup_timeout_only_retries_before_policy(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+        from robolab.benchmark.aspire_execution import TrialExecutor
+        with TemporaryDirectory() as tmp, ThreadPoolExecutor(1) as pool:
+            root = Path(tmp)
+            code = root / 'code.py'
+            code.write_text('pass')
+            timeout = dict(status='infrastructure_error', error='ResidentInfrastructureTimeout: timeout')
+            ok = dict(status='complete', task_completed=True, execution_success=True, instance_id=1)
+            run = Mock(side_effect=[dict(timeout, failure_phase='startup'), ok,
+                                    dict(timeout, failure_phase='execution')])
+            obj = SimpleNamespace(pool=pool, _run=run, cancelled=Event(), task=dict(task_file='single'))
+            result = TrialExecutor.evaluate(obj, {'fix': code}, [1, 2], root, 'aspire_validation')
+            self.assertEqual([c.args[1] for c in run.call_args_list], [1, 1, 2])
+            self.assertEqual(result['candidates'][0]['missing_seeds'], [2])
+
+    def test_evo_stops_before_submitting_next_candidate(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from robolab.benchmark.aspire_execution import TrialExecutor
+        with TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:
+            root = Path(tmp)
+            codes = {k: root / k for k in 'ABC'}
+            for path in codes.values():
+                path.write_text('pass')
+            calls = []
+            def run(code, seed, *args):
+                calls.append(code.name)
+                return dict(status='complete', execution_success=True, instance_id=seed,
+                            task_completed=code.name != 'A' or seed != 12)
+            obj = SimpleNamespace(pool=pool, _run=run, task=dict(task_file='single'))
+            for step in (1, 2):
+                calls.clear()
+                result = TrialExecutor.evaluate(obj, codes, list(range(1,13)), root / 'eval',
+                                                'aspire_evosearch_development')
+                self.assertEqual(calls, ['A']*12 + ['B']*12)
+                self.assertEqual(result['skipped_candidates'], ['C'])
+                self.assertEqual(result['best_candidate'], 'B')
+            calls.clear()
+            TrialExecutor.evaluate(obj, codes, list(range(1,13)), root / 'validation', 'aspire_validation')
+            self.assertEqual(len(calls), 36)
+
+    def test_truncated_fix_continues_once_with_remaining_time(self):
+        self._check_truncated_turn('fix', 'shared_repair_1')
+
+    def test_truncated_evo_continues_once_with_remaining_time(self):
+        self._check_truncated_turn('evo', 'iter_00')
+
+    def _check_truncated_turn(self, role, stage):
+        from robolab.benchmark import agent_session as module
+        with TemporaryDirectory() as tmp:
+            agent = module.AgentSession(dict(name='deepseek-flash', provider='codex_cli',
+                reasoning_effort='low'), Path(tmp), Path(tmp), role=role)
+            policy = dict(time_budget=dict(stage_seconds=3000))
+            error = dict(terminal_reason='cli_error', time_budget=dict(remaining_seconds=517),
+                         result='Incomplete response returned, reason: max_output_tokens')
+            with patch.object(module, 'run_model_agent', return_value=(1, error)) as call:
+                with self.assertRaisesRegex(RuntimeError, 'max_output_tokens'):
+                    agent.run(stage, 'fix', request_policy=policy)
+                self.assertEqual(call.call_count, 2)
+                first, second = [c.kwargs for c in call.call_args_list]
+                self.assertEqual(first['session_id'], second['session_id'])
+                self.assertAlmostEqual(first['request_policy']['deadline_at'] -
+                    second['request_policy']['deadline_at'], 2483, delta=2)
+                self.assertEqual(len(agent.state['stages'][stage]['responses']), 2)
+
+    def test_mps_late_exit_requires_verified_owners_and_empty_pipe(self):
+        from robolab.benchmark import cuda_mps as mps
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            jobs = Mock()
+            jobs.directory.return_value = root
+            owners = [dict(pid=i, started='1', boot_id='boot') for i in (1, 2)]
+            state = dict(state='terminal', result=dict(job_id='job', request_identity='binding',
+                stop_scope='subreaper_owned_descendants_v2', process_tree_stopped=False,
+                inspection_errors=[], process_owners=owners))
+            def confirmed():
+                return mps._confirmed_stop({}, jobs, 'job', 'binding', state)
+            self.assertFalse(confirmed())
+            mps._json(root / 'worker.json', dict(owner=owners[0]))
+            mps._json(root / 'supervisor_reaped.json', dict(owner=owners[1], job_id='job'))
+            with (patch.object(mps, '_process_identity', return_value=owners[0]) as identity,
+                  patch.object(mps, '_external_controllers', return_value=[3]) as scan):
+                self.assertFalse(confirmed())
+                identity.return_value = None
+                self.assertFalse(confirmed())
+                scan.return_value = []
+                self.assertTrue(confirmed())
+                self.assertTrue((root / 'late-exit.json').exists())
+                state['result']['inspection_errors'] = ['unreadable']
+                self.assertFalse(confirmed())
+
     def test_aspire_fix_uses_only_full_cohort_revisions(self):
         from robolab.benchmark.aspire import AspireCampaign
         from robolab.benchmark.aspire_execution import summarize
@@ -32,7 +124,7 @@ class RuntimeChecks(unittest.TestCase):
                          'aspire', tasks=['task_01'])
         seeds = config['seeds']['development']
         self.assertEqual(config['aspire']['fix_rounds'], 2)
-        for success_at, rounds in ((None, 2), ('initial', 0), ('round_01', 1), ('round_02', 2)):
+        for success_at, rounds in ((None, 2), ('initial', 0), ('round_01', 1), ('round_02', 2), ('seven', 2)):
             with self.subTest(success_at=success_at), TemporaryDirectory() as tmp:
                 workspace = Path(tmp) / 'workspace'
                 (workspace / 'inputs').mkdir(parents=True)
@@ -49,9 +141,9 @@ class RuntimeChecks(unittest.TestCase):
                     self.assertLess(len(evaluations), 2 + rounds)
                     self.assertEqual(cohort, [1] if name == 'scene' else seeds)
                     evaluations.append((name, cohort))
-                    succeeds = name == success_at
-                    trials = [dict(instance_id=s, status='complete', task_completed=succeeds,
-                                   execution_success=name == 'scene' or succeeds) for s in cohort]
+                    passed = 8 if name == success_at else 7 if success_at == 'seven' else 0
+                    trials = [dict(instance_id=s, status='complete', task_completed=s <= passed,
+                                   execution_success=name == 'scene' or passed > 0) for s in cohort]
                     row = summarize(trials, cohort)
                     row['code_path'] = str(next(iter(codes.values())))
                     return {'candidates': [row]}, {'results': f'inputs/{name}.json'}

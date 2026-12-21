@@ -570,6 +570,14 @@ class ProblemSearch:
         aliases.update({f"round_{n:02d}_tool_{i+1:02d}": v for v, (n, i) in self.versions.items() if v == self.champion})
         code, deps = tool_dependencies(code, available, aliases)
         card = submission_json(root, "card.json")
+        # Resolve optional design references at authoring time, before aliases drift.
+        if isinstance(card, dict):
+            references = card.pop("based_on", [])
+            card.pop("reference_versions", None)
+            if isinstance(references, list):
+                versions = {aliases[a] for a in references if isinstance(a, str) and a in aliases}
+                if versions:
+                    card["reference_versions"] = sorted(versions)
         impl = dict(code=code, contract=self.contract, prepare=self.prepare, public_dependencies=deps)
         version = self.s.pool.store_tool(impl, card)
         require(version not in self.s.formal["tools"] and version not in self.versions, "candidate must be a distinct new implementation")

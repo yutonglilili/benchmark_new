@@ -719,6 +719,17 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def development_succeeded(row: dict, seeds: list[int]) -> bool:
+    """Require real, complete results for the entire configured cohort."""
+    trials = row.get('trials', [])
+    return (row.get('complete') is True and not row.get('missing_seeds')
+        and row.get('requested_instance_ids') == seeds
+        and len(trials) == len(seeds)
+        and {trial.get('instance_id') for trial in trials} == set(seeds)
+        and all(trial.get('status') == 'complete' and trial.get('task_completed') is True
+                and trial.get('execution_success') is True for trial in trials))
+
+
 def summarize(trials: list[dict], seeds: list[int], *, combo_task: bool = False) -> dict:
     completed = [t for t in trials if t.get("status") == "complete"]
     if combo_task and any('progress' not in trial for trial in completed):
@@ -959,20 +970,46 @@ class TrialExecutor:
             raise FileNotFoundError("No candidate_*/code.py to evaluate")
         # Deterministic candidate discovery order; concurrency does not add tie weights.
         names = sorted(codes)
-        futures = {(name, seed): self.pool.submit(self._run, codes[name], seed,
-            output / name / f"seed_{seed:02d}", phase, media, diagnostic) for name in names for seed in seeds}
+        # Keep completed generations intact on resume. For new Evo evaluations
+        # dispatch one candidate at a time, parallelizing only across its seeds.
+        search = phase == 'aspire_evosearch_development' and diagnostic is None
+        previous = output / 'iter_summary.json'
+        if search and previous.exists():
+            saved = json.loads(previous.read_text())
+            names = sorted(r['candidate'] for r in saved['candidates'])
+            if names != sorted(codes)[:len(names)] or not names:
+                raise ValueError('Saved Evo candidates do not match generation')
+        def run_seed(name, seed):
+            args = (codes[name], seed, output / name / f"seed_{seed:02d}", phase, media, diagnostic)
+            result = self._run(*args)
+            # The resident has already been retired. Retry its startup once
+            # only if policy execution never began. Keep both attempt logs.
+            if (result.get('status') == 'infrastructure_error'
+                    and result.get('failure_phase') == 'startup'
+                    and result.get('error', '').startswith('ResidentInfrastructureTimeout:')
+                    and not self.cancelled.is_set()):
+                return self._run(*args)
+            return result
+        def submit(name):
+            return [self.pool.submit(run_seed, name, seed) for seed in seeds]
+        queued = {} if search else {name: submit(name) for name in names}
         rows = []
         for name in names:
-            row = summarize([futures[name, seed].result() for seed in seeds], seeds,
+            futures = submit(name) if search else queued[name]
+            row = summarize([future.result() for future in futures], seeds,
                             combo_task='combo_skill_tasks' in Path(self.task['task_file']).parts)
             row.update(candidate=name, code_path=str(codes[name]), code_sha256=digest(codes[name]))
             write_json(output / name / "eval_results.json", row)
             rows.append(row)
+            if search and not previous.exists() and development_succeeded(row, seeds):
+                break
         ranked = sorted(rows, key=lambda r: (
             -(r['mean_progress_score'] if r['mean_progress_score'] is not None else -1.),
             -(r['success_rate'] if r['success_rate'] is not None else -1.)))
         summary = {"candidates": ranked, "candidate_count": len(rows), "requested_instance_ids": seeds,
                    "best_candidate": ranked[0]["candidate"],
                    "ranking_rule": "mean_progress_score_desc_then_task_success_rate_desc_stable"}
+        if search:
+            summary['skipped_candidates'] = sorted(set(codes) - {r['candidate'] for r in rows})
         write_json(output / "iter_summary.json", summary)
         return summary

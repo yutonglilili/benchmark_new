@@ -15,3 +15,7 @@ is plain Python text or ordered source parts when offered. Host reports concrete
 do not weaken a scientific requirement to satisfy a format check. After
 ready_for_acceptance, return a short completion immediately. No extra report,
 private reasoning transcript, confidence review or repeated successful check.
+
+reuse_options are ranked leads (partial fields). Read exact contracts via tools=[alias]
+before use. Full list via sections=["tools"]. @ref tracks a version across stages;
+use only this stage's alias in code. History and similarity are not proof of fit.

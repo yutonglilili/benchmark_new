@@ -21,6 +21,21 @@ class AgentSession:
         """Methods declare file scope; the shared model configuration owns budgets."""
         return model_request_policy(self.model, scope)
 
+    def _resume_truncated_turn(self, stage, payload):
+        """Continue one truncated provider response within the original stage budget."""
+        row = self.state['stages'][stage]
+        if (self.role not in ('fix', 'evo') or self.model.get('provider') != 'codex_cli'
+                or row.get('truncated_turn') or payload.get('terminal_reason') != 'cli_error'
+                or 'Incomplete response returned, reason: max_output_tokens' not in str(payload.get('result'))
+                or not row.get('time_budget')):
+            return False
+        remaining = payload.get('time_budget', {}).get('remaining_seconds', 0)
+        if not remaining or remaining <= 0:
+            return False
+        row.update(status='interrupted', remaining_seconds=remaining, truncated_turn=row['turn'])
+        _json(self.path, self.state)
+        return True
+
     def run(self, stage: str, prompt: str, *, cancel_event=None,
             workspace_instructions: str | None = None, request_policy: dict | None = None,
             prepare_inputs=None) -> dict:
@@ -37,6 +52,8 @@ class AgentSession:
                 if previous and previous.get('status') != 'interrupted'
                 and Path(previous['response']).is_file() else None)
             if prior_result:
+                if self._resume_truncated_turn(stage, prior_result):
+                    continue
                 if prior_result.get('terminal_reason') == 'completed' and not prior_result.get('is_error'):
                     previous['status'] = 'complete'
                 elif prior_result.get('terminal_reason') in {'stage_time_exhausted', 'timeout'}:
@@ -99,6 +116,9 @@ class AgentSession:
             policy['required_file_baselines'] = baselines
 
             turn_prompt = prompt
+            if previous and previous.get('truncated_turn') == previous.get('turn') and previous.get('truncated_turn'):
+                turn_prompt += ('\nThe provider truncated your previous response. Continue this same stage '
+                                'from saved work within the remaining time. Use shorter outputs.')
             transition = None
             migration_path = self.root / 'harness/tool-migration.json'
             if migration_path.exists():
@@ -170,6 +190,8 @@ class AgentSession:
                 'required_file_baselines': baselines, 'used_requests': used}
             if transition:
                 self.state['stages'][stage]['tool_backend_transition'] = transition
+            if previous and previous.get('truncated_turn'):
+                self.state['stages'][stage]['truncated_turn'] = previous['truncated_turn']
             if policy.get('time_budget'):
                 self.state['stages'][stage]['deadline_at'] = policy['deadline_at']
                 self.state['stages'][stage]['time_budget'] = dict(policy['time_budget'])
@@ -207,6 +229,8 @@ class AgentSession:
                             policy['deadline_at'] - interrupted['suspended_at']))
                 _json(self.path, self.state)
                 raise InterruptedError('Campaign cancelled; preserve the remaining stage budget')
+            if rc and self._resume_truncated_turn(stage, payload):
+                continue
             timed_out = payload.get('terminal_reason') in {'stage_time_exhausted', 'timeout'}
             self.state['stages'][stage]['status'] = 'timeout' if timed_out else ('failed' if rc else 'complete')
             _json(self.path, self.state)

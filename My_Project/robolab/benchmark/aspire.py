@@ -14,7 +14,7 @@ import socketserver
 import threading
 import time
 
-from robolab.benchmark.aspire_execution import ROOT, TrialExecutor, digest, write_json, freeze
+from robolab.benchmark.aspire_execution import ROOT, TrialExecutor, digest, write_json, freeze, development_succeeded
 from robolab.benchmark.cuda_mps import (quarantined_mps_gpus, recover_quarantined_mps,
     MpsResourceUnavailable, MpsClientTerminationError)
 from robolab.benchmark.aspire_workspace import prepare_task_agent_workspace, publish_development_evidence, bind_skill_version
@@ -41,17 +41,6 @@ def supply_program(source: Path, destination: Path, workspace: Path) -> None:
 
 def fix_parent_score(row: dict) -> tuple:
     return row['mean_progress_score'], row['success_count'], row['reward_sum'], row['execution_success_count']
-
-
-def development_succeeded(row: dict, seeds: list[int]) -> bool:
-    """Require real, complete results for the entire configured cohort."""
-    trials = row.get('trials', [])
-    return (row.get('complete') is True and not row.get('missing_seeds')
-        and row.get('requested_instance_ids') == seeds
-        and len(trials) == len(seeds)
-        and {trial.get('instance_id') for trial in trials} == set(seeds)
-        and all(trial.get('status') == 'complete' and trial.get('task_completed') is True
-                and trial.get('execution_success') is True for trial in trials))
 
 
 def evo_generation_count(task_root: Path) -> int:
@@ -472,10 +461,12 @@ class AspireCampaign:
         current, evidence = self.evaluate_public(executor, {'initial': initial}, self.seeds['development'],
             development / 'initial', workspace, 'initial')
         best = current['candidates'][0]; last = initial
+        seed_count = len(self.seeds['development'])
+        target_successes = 8 if seed_count == 12 else seed_count
         revision_results = []
         for round_number in range(1, self.config['aspire']['fix_rounds'] + 1):
             if best['missing_seeds']: raise RuntimeError('Shared Fix needs the complete configured development cohort')
-            if best['success_count'] == len(self.seeds['development']): break
+            if current['candidates'][0]['success_count'] >= target_successes: break
             parent = Path(best['code_path'])
             target = f'outputs/fix_round_{round_number:02d}.py'
             public_parent = workspace / 'inputs' / f'parent_{round_number:02d}.py'
@@ -493,10 +484,10 @@ class AspireCampaign:
             row = current['candidates'][0]
             if row['missing_seeds']: raise RuntimeError('Shared Fix replay has missing results')
             if fix_parent_score(row) >= fix_parent_score(best): best = row
-            # Stop only on this revision succeeding, not on a different historical version.
-            if row['success_count'] == len(self.seeds['development']): break
         final = freeze(last, development / 'fix_code.py')
         write_json(development / 'fix-development.json', current)
+        if self.config['aspire'].get('independent_fix', False):
+            return
         supply_program(final, workspace / 'inputs/final_fix.py', workspace)
         # Findings and skill promotion consume saved evidence only. Release
         # the resident simulators after the last development replay rather
