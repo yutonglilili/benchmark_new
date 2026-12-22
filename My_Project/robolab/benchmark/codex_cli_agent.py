@@ -1312,6 +1312,39 @@ def _make_payload(
     return (1 if payload["is_error"] else 0), payload
 
 
+def _continue_capx_turn(session, first, deadline, cancel, audit):
+    """One suffix-only turn on the live provider thread, within the original deadline."""
+    if ("Incomplete response returned, reason: max_output_tokens" not in str(first.get("terminal_status"))
+            or not first.get("shutdown", {}).get("terminal_seen")
+            or first["shutdown"].get("unsettled") or not session.thread_id
+            or (cancel is not None and cancel.is_set())):
+        return None
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        return None
+    prefix = first.get("text") or ""
+    audit.update(thread_id=session.thread_id, first_turn=first.get("turn"), prefix_chars=len(prefix))
+    prompt = ("The provider truncated your previous response. Continue the same stage within "
+              "the remaining time. Keep it short. ")
+    if prefix:
+        prompt += ("Return only the missing suffix. Your output will be appended verbatim. "
+                   "Do not repeat the prefix or reopen a code fence. The saved prefix ends with "
+                   + json.dumps(prefix[-800:], ensure_ascii=False))
+    else:
+        prompt += ("No answer text was delivered yet. Use the existing context and provide "
+                   "the concise final answer in the originally requested format.")
+    second = session.turn(prompt, timeout=remaining)
+    audit["second_turn"] = second.get("turn")
+    if session.thread_id != audit["thread_id"]:
+        raise RuntimeError("CAP-X continuation changed thread")
+    if second.get("terminal_status") == "completed":
+        suffix = second.get("text") or ""
+        if not suffix.strip():
+            return dict(second, terminal_status="failed: empty CAP-X continuation")
+        return dict(second, text=suffix if suffix.startswith(prefix) else prefix + suffix)
+    return second
+
+
 def run_codex_cli_agent(
     *,
     prompt: str,
@@ -1390,6 +1423,7 @@ def run_codex_cli_agent(
     usage_reported = False
     usage_attempts = []
     settled_turns=set()
+    continuation = {}
     rpc_context={"method":None,"write_state":"not_written","thread_id":session_id,"turn_id":None}
     failure_kind=None
     current=None
@@ -1539,9 +1573,16 @@ def run_codex_cli_agent(
                     input_items=effective_input,
                 )
             returned_session_id = current.thread_id
+            settle(result)
+            if configured.get("BENCHMARK_COMPLETION_CONTRACT") == "1" and not continuation:
+                if deadline_at is not None:
+                    turn_deadline = min(turn_deadline, time.monotonic() + deadline_at - time.time())
+                followup = _continue_capx_turn(current, result, turn_deadline, cancel_event, continuation)
+                if followup is not None:
+                    result = followup
+                    settle(result)
             result_text = str(result.get("text") or "")
             attempt_usage = result.get("usage") or {}
-            settle(result)
             terminal_status = str(result.get("terminal_status") or "completed")
             attempt_stderr = str(result.get("stderr") or "")
             transient_detail = f"{terminal_status}\n{attempt_stderr}".lower()
@@ -1622,6 +1663,8 @@ def run_codex_cli_agent(
         max_output_tokens=max_output_tokens if enforce_output_budget else None,
         usage_reported=usage_reported,
     )
+    if continuation:
+        payload["capx_continuation"] = continuation
     if usage_attempts and usage_attempts[-1].get('progress'):
         payload['progress'] = usage_attempts[-1]['progress']
         payload['idle_timeout'] = usage_attempts[-1]['shutdown'].get('stop_reason') == 'idle_timeout'

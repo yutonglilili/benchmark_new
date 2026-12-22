@@ -757,6 +757,47 @@ class RuntimeChecks(unittest.TestCase):
                 self.assertEqual(result['terminal_status'], expected)
                 self.assertEqual(now[0], {'stream':300, 'silent':200, 'trial':250}[mode])
 
+    def test_capx_continue_truncated_turn(self):
+        from robolab.benchmark import codex_cli_agent as cli
+        import time
+        failure = "failed: Incomplete response returned, reason: max_output_tokens"
+        for prefix, status in [('abc', 'completed'), ('', 'completed'), ('abc', failure)]:
+            with self.subTest(prefix=prefix, status=status), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                session = SimpleNamespace(thread_id='same', environment={})
+                def response(turn, text, terminal):
+                    return dict(turn=turn, text=text, terminal_status=terminal,
+                                shutdown=dict(terminal_seen=True, unsettled=False),
+                                usage_reported=True, usage=dict(output_tokens=12))
+                session.turn = Mock(side_effect=[response('a', prefix, failure),
+                                                 response('b', 'def', status)])
+                with patch.object(cli, '_SESSION_REGISTRY', {}), patch.object(
+                        cli, '_prepare_private_codex_home', return_value=root), patch.object(
+                        cli, '_CodexAppServerSession', return_value=session) as factory:
+                    rc, data = cli.run_codex_cli_agent(
+                        prompt='', model='test', reasoning_effort='low', workspace=root,
+                        response_path=root/'response.json', log_path=root/'runtime.log',
+                        timeout_seconds=60, deadline_at=time.time()+30, max_output_tokens=20,
+                        enforce_output_budget=False, max_transient_attempts=1,
+                        input_items=[dict(type='text', text='original request')],
+                        environment={'BENCHMARK_COMPLETION_CONTRACT':'1'})
+                factory.assert_called_once()
+                self.assertEqual(session.turn.call_count, 2)
+                follow = session.turn.call_args_list[1]
+                self.assertNotIn('input_items', follow.kwargs)
+                self.assertNotIn('original request', follow.args[0])
+                self.assertLessEqual(follow.kwargs['timeout'], 30)
+                self.assertEqual(data['capx_continuation']['thread_id'], 'same')
+                self.assertEqual(data['usage_known']['output_tokens'], 24)
+                self.assertEqual(bool(rc), status != 'completed')
+                if not rc:
+                    self.assertEqual(data['result'], prefix + 'def')
+        session.turn.reset_mock()
+        self.assertIsNone(cli._continue_capx_turn(session, response('a','',failure), 0, None, {}))
+        self.assertIsNone(cli._continue_capx_turn(session, response('a','','completed'),
+                                                time.monotonic()+60, None, {}))
+        session.turn.assert_not_called()
+
     def test_capx_idle_retry_preserves_trial_deadline(self):
         from robolab.benchmark.model_completion import query_model_completion
         args = SimpleNamespace(server_url='http://localhost', max_tokens=20480,
@@ -841,9 +882,10 @@ class RuntimeChecks(unittest.TestCase):
             for path in [presets / 'default.yaml', *presets.glob('capx*.yaml')]:
                 with self.subTest(path=path.name):
                     config = resolve(path, 'capx')
-                    self.assertEqual(config['capx']['trial_timeout_seconds'], 1800)
+                    expected = 3600 if 'combo' in path.name else 1800
+                    self.assertEqual(config['capx']['trial_timeout_seconds'], expected)
                     env = environment(config, Path(directory))
-                    self.assertEqual(env['CAPX_TRIAL_TIMEOUT_SECONDS'], '1800')
+                    self.assertEqual(env['CAPX_TRIAL_TIMEOUT_SECONDS'], str(expected))
                     self.assertEqual(env['CAPX_BOUNDED_ROUNDS'], '1')
                     self.assertEqual(env['CAPX_MAX_TRIAL_ATTEMPTS'], '1')
                     self.assertEqual(env['CAPX_MAX_CODE_ROUNDS'], '10')

@@ -61,8 +61,11 @@ def verify_seed_partitions(task, seeds):
                 raise ValueError(f"{task['task_id']}: seed {seed} does not belong to {split}")
 
 
-def capx_protocol():
-    return yaml.safe_load((ROOT / 'configs/benchmark/default.yaml').read_text())['capx']
+def capx_protocol(task_file=None):
+    protocol = yaml.safe_load((ROOT / 'configs/benchmark/default.yaml').read_text())['capx']
+    if task_file and 'combo_skill_tasks' in Path(task_file).parts:
+        protocol['trial_timeout_seconds'] = protocol['composed_skill_trial_timeout_seconds']
+    return protocol
 
 
 def capx_request_seconds():
@@ -121,6 +124,8 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
     if not ids or len(ids)!=len(set(ids)) or set(ids)-available.keys(): raise ValueError('unknown/duplicate/empty task selection')
     selected = [copy.deepcopy(available[t]) for t in ids]
     verify_current_tasks(selected)
+    if architecture == 'capx' and all(t['tier'] == 'composed_skill' for t in selected):
+        config['capx']['trial_timeout_seconds'] = config['capx']['composed_skill_trial_timeout_seconds']
     if mode is not None: runtime['evaluation_mode'] = mode
     if gpus is not None:
         runtime['gpu_groups'] = [list(group) for group in gpus]

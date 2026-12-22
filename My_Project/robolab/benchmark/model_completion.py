@@ -92,7 +92,7 @@ def query_model_completion(args, messages: list[dict]) -> dict:
             log_path=role_root / 'runtime.log', environment=env,
             completion_contract={'system_prompt': system, 'content': content, 'temperature': temperature,
                                  'trial_deadline': trial_deadline})
-        if not rc or not payload.get('idle_timeout') or attempt == 2:
+        if not rc or not payload.get('idle_timeout') or payload.get('capx_continuation') or attempt == 2:
             break
         if payload.get('cleanup_confirmed') is False:
             break

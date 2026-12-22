@@ -34,6 +34,12 @@ def _reap_stalled_process(process) -> None:
         _ACTIVE_PROCESSES.discard(process)
 
 
+def _watchdog_stalled(status, now):
+    deadline = status.get("deadline")
+    return (status.get("status") == "running" and deadline is not None
+            and now > float(deadline) + 15.0)
+
+
 def _kill_stalled_process(process, output_dir, status) -> int:
     # Persist the diagnosis BEFORE touching a possibly uninterruptible process.
     failure = {"reason": "trial watchdog expired before native process unwound", "stage": status,
@@ -244,7 +250,9 @@ def _run_job(
         output_dir.mkdir(parents=True, exist_ok=True)
     env = dict(base_environment) if base_environment is not None else os.environ.copy()
     if base_environment is None:
-        env.update(capx_trial_environment(capx_protocol()))
+        env.update(capx_trial_environment(capx_protocol(task_file)))
+    elif 'combo_skill_tasks' in Path(task_file).parts:
+        env['CAPX_TRIAL_TIMEOUT_SECONDS'] = str(capx_protocol(task_file)['trial_timeout_seconds'])
     qwen_thinking = env.get("CAPX_QWEN_ENABLE_THINKING", "true")
     qwen_thinking_budget = env.get("CAPX_QWEN_THINKING_BUDGET", env.get("DSH_QWEN_THINKING_BUDGET", "4096"))
     qwen_reasoning_effort = env.get("CAPX_QWEN_REASONING_EFFORT", "low").strip()
@@ -344,11 +352,10 @@ def _run_job(
                     # env.reset() completes.  Initialization is intentionally
                     # outside the trial budget, so an absent status must not
                     # fall back to a process-start deadline.
-                    deadline = status.get("deadline")
-                    # The trial budget is a hard wall-clock cap. If native
-                    # work cannot unwind at the deadline, end this seed and
-                    # report an explicit timeout result.
-                    if status.get("status") == "running" and deadline is not None and time.time() > float(deadline):
+                    # SIGALRM and the model deadline still end trial work at the
+                    # original deadline. Allow the child to unwind a PhysX call
+                    # and atomically publish its terminal state before SIGKILL.
+                    if _watchdog_stalled(status, time.time()):
                         returncode = _kill_stalled_process(process, output_dir, status)
                         killed_for_timeout = True
                         break

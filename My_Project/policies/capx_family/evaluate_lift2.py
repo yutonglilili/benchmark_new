@@ -295,7 +295,7 @@ if args_cli.code_file is None and not os.environ.get("CAPX_REPLAY_SOURCE"):
     # The controller already resolved the protocol for every worker. Only a
     # standalone invocation should read configuration again at seed startup.
     if os.environ.get("ROBOLAB_BENCHMARK_ENTRY") != "1":
-        os.environ.update(capx_trial_environment(capx_protocol()))
+        os.environ.update(capx_trial_environment(capx_protocol(args_cli.task_file)))
     args_cli.max_trial_attempts = int(os.environ["CAPX_MAX_TRIAL_ATTEMPTS"])
 
 # A schema-v2 seed is a complete immutable USD, not a pose patch.  Resolve and

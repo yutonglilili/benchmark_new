@@ -39,6 +39,7 @@ aspire:
 capx:
   model_request_seconds: 200  # Silence since submission or last model progress, not total generation time
   trial_timeout_seconds: 1800
+  composed_skill_trial_timeout_seconds: 3600
   max_rounds: 10
   trial_attempts: 1
   parallel_samples: 9
