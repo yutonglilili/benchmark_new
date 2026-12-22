@@ -15,6 +15,5 @@ development seeds, source code path and date. Do not replace working code with p
 Use table rows only for one-line lookups such as a prompt, formula or threshold;
 procedures belong in subsections. Extend an existing pattern rather than duplicating it.
 Return a concise explanation of edits or why no edit is warranted. The coordinator records
-begin/finish/verify and publishes the change before dispatching the next Stage 1 task.
-Those records and dispatches are program-owned: this call edits working/ and returns,
-without launching another Actor, evaluation, promotion recorder or polling loop.
+begin/finish/verify and publishes accepted changes for future tasks.
+Only edit working/ and return. The controller manages all scheduling and evaluation.

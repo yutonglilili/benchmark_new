@@ -550,7 +550,6 @@ class TaskServices:
             heldout_path=self.root / "final/heldout",
             validation_phase="ours_validation",
             heldout_phase="ours_heldout",
-            selection_mode="success_only",
         )
         import subprocess
         from robolab.benchmark.aspire_execution import ROOT

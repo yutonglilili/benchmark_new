@@ -313,7 +313,9 @@ class ResidentReplayExecutor:
                 try:
                     # Closing stdin requests native teardown. Drain its diagnostic
                     # output while waiting: an unread PIPE can block normal exit.
-                    process.communicate(timeout=10)
+                    # Let a healthy Kit finish releasing CUDA before using
+                    # MPS terminate_client, which can stall during teardown.
+                    process.communicate(timeout=10 if force else 60)
                     return
                 except subprocess.TimeoutExpired:
                     pass
@@ -505,6 +507,7 @@ class ResidentReplayExecutor:
                         if process.poll() is not None:
                             if not trial_started:
                                 self.close(force=True)
+                                self.failure_phase = 'startup'
                                 raise ResidentInfrastructureError(
                                     "resident Isaac exited before trial_started "
                                     f"with status {process.returncode}"
@@ -520,6 +523,7 @@ class ResidentReplayExecutor:
                     if not chunk:
                         if not trial_started:
                             self.close(force=True)
+                            self.failure_phase = 'startup'
                             raise ResidentInfrastructureError(
                                 f"resident Isaac closed stdout before trial_started; exit={process.returncode}, phase={preparation_phase}"
                             )
@@ -992,7 +996,8 @@ class TrialExecutor:
             # only if policy execution never began. Keep both attempt logs.
             if (result.get('status') == 'infrastructure_error'
                     and result.get('failure_phase') == 'startup'
-                    and result.get('error', '').startswith('ResidentInfrastructureTimeout:')
+                    and result.get('error', '').startswith(('ResidentInfrastructureTimeout:',
+                                                           'ResidentInfrastructureError:'))
                     and not self.cancelled.is_set()):
                 return self._run(*args)
             return result

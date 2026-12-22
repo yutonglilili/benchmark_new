@@ -48,7 +48,10 @@ class AspireFixContinuation(AspireCampaign):
         for task in config['selected_tasks']:
             tid = task['task_id']
             development = root / 'tasks' / tid / 'development'
-            for name in ('fix_code.py', 'findings.md'):
+            names = ['fix_code.py']
+            if imports['tasks'][tid].get('findings'):
+                names.append('findings.md')
+            for name in names:
                 checked_copy(experiment / 'imported/tasks' / tid / name, development / name)
             # Import code/findings only. New runs collect their own public scene
             # under the current renderer; an old Fix image is not a fresh one.

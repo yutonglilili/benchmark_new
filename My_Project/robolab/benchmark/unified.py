@@ -168,6 +168,8 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
     model_request_policy(model)
     if architecture in ('aspire', 'aspire-transfer'):
         method = config['aspire']
+        if architecture == 'aspire' and method.setdefault('independent_fix', True) is not True:
+            raise ValueError('ASPIRE requires independent_fix: true')
         if workers < 4:
             raise ValueError('ASPIRE requires at least four seed workers per task')
         if (method['fix_rounds'], method['candidates'], method['generations']) != (2, 8, 5):

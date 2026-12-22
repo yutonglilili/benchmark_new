@@ -488,6 +488,11 @@ def _dispatch_tool(
                         'returncode': returncode, **_bash_output(output),
                         **({'error': error} if error else {})}))
                     temporary.replace(output / 'result.json')
+                except FileNotFoundError:
+                    # The workspace can be cleared while a background shell exits.
+                    # Never recreate an expired command's directory.
+                    if output.exists():
+                        raise
                 finally:
                     _cleanup_completed_shell(process, sandbox, completion)
                     _BACKGROUND_PROCESSES.pop(process, None)

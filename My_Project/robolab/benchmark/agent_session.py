@@ -52,6 +52,20 @@ class AgentSession:
                 if previous and previous.get('status') != 'interrupted'
                 and Path(previous['response']).is_file() else None)
             if prior_result:
+                # Only on controller resume, reopen a settled provider outage.
+                # Keep the original responses and charge all previous model time.
+                if (self.role in ('fix', 'evo') and previous.get('status') == 'failed'
+                        and prior_result.get('terminal_reason') == 'cli_error'
+                        and prior_result.get('cleanup_confirmed') and previous.get('time_budget')
+                        and any(msg in str(prior_result.get('result')) for msg in (
+                            '402 Payment Required: Insufficient Balance', '429 Too Many Requests',
+                            'Connection failed: error sending request'))):
+                    remaining = prior_result.get('time_budget', {}).get('remaining_seconds')
+                    if remaining and remaining > 0:
+                        previous.update(status='interrupted', remaining_seconds=remaining,
+                                        suspended_at=prior_result['stage_execution_finished_at'])
+                        _json(self.path, self.state)
+                        continue
                 if self._resume_truncated_turn(stage, prior_result):
                     continue
                 if prior_result.get('terminal_reason') == 'completed' and not prior_result.get('is_error'):

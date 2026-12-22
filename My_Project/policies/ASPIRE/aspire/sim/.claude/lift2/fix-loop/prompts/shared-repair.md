@@ -10,20 +10,8 @@ seed failed to execute. There is no separate retry for a broken program.
 Triage passed and failed seeds. Read failed traces, stdout/stderr, summaries and keyframes;
 inspect relevant successful evidence to preserve behavior other seeds rely on.
 Read inputs/research/trace-diagnosis.md for the Lift2 trace fields and recorded evidence formats.
-The native trace.json is a list: iterate its entries and select entry["function"].
-entry["result"] is a tool-specific summary; generic returns such as get_room_context
-are under entry["result"]["result"]. Numeric arguments/results can be simplified there.
-For the full public record, follow the manifest path in agent_evidence/evidence-index.jsonl:
-manifest["result"] is the return, alongside arguments, exception and state_before/state_after.
-Recorded array/image paths are relative to agent_evidence/; load array references with
-NumPy rather than treating their JSON references or type placeholders as numeric values.
-Distinguish physical obstruction, perception/localization, grasp/transport errors and code
-errors. Check gripper width/contact, segmentation masks, IK/planner results, actual versus
-target motion, retained object and release behavior using the corresponding public signals.
-Resolve contradictions between your initial geometry assumptions and observed outcomes.
-Use real evidence; mark uncertain explanations as hypotheses. Read existing traces,
-images and logs and use offline calculations to diagnose them. Do not fit hidden seed
-state or special-case seeds.
+Ground each diagnosis in the supplied records. Mark uncertain explanations
+as hypotheses. Do not fit hidden state or special-case seeds.
 Write ONE complete generalizable revision at the requested output path, and update the
 current analysis with mechanism, what changed and what hypothesis the revision tests.
 Return the saved path, root cause and change after saving. The program runs this same revision on all bound development_seeds, including

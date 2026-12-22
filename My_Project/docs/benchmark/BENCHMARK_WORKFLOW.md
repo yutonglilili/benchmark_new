@@ -104,26 +104,35 @@ WorldState 将同一 USD 快照中各 Boundable 的局部边界逐个转到刚�
 
 ## ASPIRE
 
-[组合任务 25–34 预设](../../configs/benchmark/aspire10_combo_deepseek_v4_1_flash_20261112.yaml)使用 2026-12-21 完成的单技能实验冻结库 `/data-training/lyt/outputs/aspire_fix_independent_20261220_1214/aspire/skill-library/frozen`。启动时在 `resolved.json` 记录初始文件哈希，实验只改自己的副本。三个任务并行，每任务四个 worker。每版代码在每个 seed 上有 600 秒仿真时间和 600 秒活动执行墙钟预算，先到者生效。使用已发布的新版地图。
+ASPIRE 默认从只有标题的技能文件开始。Fix 和 Evo 只获得记录格式说明，Evo 另有开发回放接口说明。操作经验由本轮开发结果产生，经 Coordinator 晋升后才写入技能库。独立 Fix 仅关闭晋升，仍可读取传入的库。
 
-组合任务启用 `independent_fix: true`。十个任务独立读取同一份初始技能库，Fix 冻结后跳过总结与晋升。全部 Fix 评测完成才进入 Evo。未达 8/12 且已用完两次修复也算完成 Fix，缺失结果须先恢复。Evo 在每项任务结束开发搜索后提炼技能并更新本次实验的共享库。下表中 Fix 总结和晋升只适用于非独立模式。
+[组合任务 25–34 预设](../../configs/benchmark/aspire10_combo_deepseek_v4_1_flash_20261112.yaml)已移除旧冻结库路径。默认空库，进行单技能迁移时显式传入 `--skill-library <新单技能输出目录>/aspire/skill-library/frozen`。检查 `resolved.json` 中的初始哈希与首轮 `input-manifest.json`。2026-12-20 的单技能结果及其派生组合实验含预置经验。无先验实验应使用新的输出目录，重新生成 Fix，避免复用旧会话、代码或库。
 
-所有 ASPIRE 排名都先比较完整任务成功率，只有成功率相同才比较平均进度。此顺序适用于 Fix 父代、每代候选、跨代前三名、演化定稿比较、超时回退、验证选版与报告复算。100% 进度不能代替稳定终态成功。
+三个任务并行，每任务四个 worker。每版代码在每个 seed 上有 600 秒仿真时间和 600 秒活动执行墙钟预算，先到者生效。使用已发布的新版地图。
+
+单技能和组合技能均启用 `independent_fix: true`。每项任务独立读取同一份初始库，Fix 冻结后跳过总结与晋升。全部任务完成 Fix 才进入 Evo。开发集达到 8/12 可提前结束 Fix，未达到时最多修订两次。漏评的 seed 需要补齐。
+
+调度遵循 [官方 EvoSearch 协调器](https://github.com/NVlabs/ASPIRE/blob/fa00f0ef2bc1d91d594b9aa502c22133c9f538f7/.claude/skills/evosearch/main-agent-prompt.md#L66-L86)。单技能正式预设并发 4 项，组合并发 3 项，每项 4 个 worker。一个任务结束后空位接下一个，任务间没有整批等待。Lift2 在任务开始 Evo 时固定已发布的技能快照，该任务的各代和断点续跑使用同一版本。后续新任务可读取其他任务已发布的开发经验。不同调度顺序仍可能影响新任务拿到的版本，复核时查看各轮 `input-manifest.json`。
+
+任务完成开发搜索后，Coordinator 在最新的工作库中合并有开发证据支持的发现，串行发布新快照。若内容未变，版本号保持不变。验证集和留出集结果不参与积累。恢复时按首轮 `turn_001/input-manifest.json` 中的哈希绑定原版本，快照丢失或内容不符时报告错误，避免自动换库。
+
+[官方步骤 6 和 7a](https://github.com/NVlabs/ASPIRE/blob/fa00f0ef2bc1d91d594b9aa502c22133c9f538f7/.claude/skills/evosearch/subagent-prompt.md#L263-L350)规定从上一代取前三名。常规选版比较历代最佳和历代 A 最佳，严格超过时提交末代榜首，否则退回原始 Fix。首代 A 由控制器直接使用冻结的 Fix 和依赖。后续 A 可以演化。Lift2 沿用本地 12/12 提前结束、模型阶段超时回退及组合任务同分比较进度的约定。官方当前模板的提前结束条件是 80%。
+
+所有 ASPIRE 排名都先比较完整任务成功率，只有成功率相同才比较平均进度。此顺序适用于 Fix 父代、每代候选、上一代前三名、演化定稿比较、超时回退、验证选版与报告复算。100% 进度不能代替稳定终态成功。
 
 |阶段|Agent 当前收到的指导与文件|程序执行的工作|
 |---|---|---|
 |初始探索|Fix initial prompt、任务指令、公开 API 和实现、共享技能、头部及腕部观测|控制器在首个开发 seed 采集观测。Agent 提交分析和一份初始代码，控制器直接在全部开发 seed 上并行评测。默认 4 个 worker 领取 12 个 seed，全部返回后再修订。初评不占修订轮数。运行报错和策略失败共用后续两轮修订，没有单 seed 试跑或独立修错重试。|
 |共享修订|Fix shared-repair prompt；历史最佳父代码及其完整开发 cohort 结果、最新证据与已有 analysis|初版后最多修订两轮，每版均回放全部开发 seed。默认最多测试 3 版，共 36 次策略执行，另有 1 次场景观测。Fix 不开放额外 replay/REPL，读取既有证据和离线计算不占轮次。父代依次比较完整任务成功率、平均进度，同分取较新版本。每版跑完全部 12 个开发 seed，成功至少 8 个即冻结该版并结束 Fix。|
-|Fix 定稿|Fix findings prompt；末次修订及开发证据|冻结末次修订，不综合、不额外验证；findings 只总结研究。|
-|Fix 冻结与晋升|Coordinator promotion prompt；findings，缺失则 Actor 返回摘要；必要时读 final code 与当前技能|冻结 Fix 及完整开发结果并提交开发知识；此时不跑 held-out。共享 Fix 可以单独一次性跑完，再分别启动独立的 ASPIRE／Ours 演化实验。|
-|Evo 首代|Evo initial + generate prompt；真实场景图、实际语言、Fix 代码、Fix 在本次配置的开发 cohort 上与代码哈希匹配的汇总基线（不提供 held-out 汇总）、共享技能、companion 技术指导|同一调用连续分析并生成八候选；A 原样复制 Fix。程序发现实际 code.py：无候选报错，少于八份仍按实际文件评估，不因缺身份 JSON 反复调模型；记录目标八份、实际数量及部分交付标记。|
-|Evo 后续代|Evo iterate + generate prompt；本代结果、公开 trace/summary/关键帧、历史 top-3 代码、当前 analysis|同会话诊断并生成下一代；最多五代；按候选名称顺序逐份执行，同一候选的 seed 并行。任一候选完整开发集全成功（单技能 12/12）立即冻结，跳过本代余下候选及后续代，保留独立验证和最终评测，plateau 本身不触发提前结束。每次额外诊断只使用一个开发 seed，重置场景和 Python 解释器。允许一次性只读观测，或回放已评测的冻结候选。新动作策略只能在正式候选评测时运行。|
+|Fix 定稿|已评测的完整开发结果|冻结末次完成评测的版本，不再调用总结或技能晋升。|
+|Evo 首代|Evo initial + generate prompt；真实场景图、实际语言、Fix 代码、Fix 在本次配置的开发 cohort 上与代码哈希匹配的汇总基线（不提供 held-out 汇总）、共享技能、记录格式和回放说明|同一调用连续分析并生成八候选；A 原样复制 Fix。程序发现实际 code.py：无候选报错，少于八份仍按实际文件评估，不因缺身份 JSON 反复调模型；记录目标八份、实际数量及部分交付标记。|
+|Evo 后续代|Evo iterate + generate prompt；本代结果、公开 trace/summary/关键帧、上一代 top-3 代码、当前 analysis|同会话诊断并生成下一代；最多五代；按候选名称顺序逐份执行，同一候选的 seed 并行。任一候选完整开发集全成功（单技能 12/12）立即冻结，跳过本代余下候选及后续代，保留独立验证和最终评测，plateau 本身不触发提前结束。每次额外诊断只使用一个开发 seed，重置场景和 Python 解释器。允许一次性只读观测，或回放已评测的冻结候选。新动作策略只能在正式候选评测时运行。|
 |Evo 定稿|冻结选择；最后实际完成的一代结果诊断与开发总结；之后为 findings prompt 与 Stage 2 汇总|开发集全成功则冻结实际成功的候选；否则保留最后一代榜首与历史 candidate_A 的原筛选规则，不胜则使用 Fix。后续代 A 不强制固定，也不强制改变。末代诊断同时写 development-findings，Coordinator 仅用开发总结与最终代码完成 Evo 晋升。随后交共享 Benchmark 最终评测；包含 held-out 的 findings 只用于实验报告，不用于晋升。|
-|比较报告|无研究调用|ASPIRE／Ours 由共享 evaluation_selection.py 的显式模式编排：ASPIRE 按完整任务成功率、平均进度选版；Ours 仅按成功率比较 Fix 与演化历史最优，同率取演化最优；仅赢家执行 held-out。缺失结果不补零，不测另一版以作额外对照，不用 held-out 反向选版。|
+|比较报告|无研究调用|ASPIRE 和 Ours 在验证集上先比较完整任务成功率，成功率相同时比较所有验证 seed 的平均进度，两项都相同时选择演化版。只有赢家进入留出集。验证结果不完整时暂停选版，留出集成绩不参与选择。|
 
 批量评估不额外生成 highlight 重跑；Evo 诊断仅在生成和最终诊断阶段开放，耗时计入该模型阶段。额外诊断返回执行状态及公开证据路径，隐藏评分摘要及目录中的成绩。正式评测保留完整评分。代码、逐 seed 原生产物、逐候选结果和整代汇总各自保留。已完成代码版本不可覆写；恢复只补未完成工作。模型返回缺 usage 仅记为未知，不触发重新研究。
 
-每任务 Fix 一个会话、Evo 另一个会话；任务切换不混用 Actor 历史。Coordinator 使用持续会话且是共享技能唯一提交者；Fix/Evo 分别记录晋升，保留 begin/finish/verify 及缺 findings 时的 Actor 摘要分支。提交后发布不可变技能版本，每次 Actor 阶段调用绑定一个版本并记录其哈希，正在执行的调用不会读到部分修改；下一阶段刷新到最新已提交版本。Coordinator 只收到最终代码文本，不开放策略执行上下文。阶段 prompt 由方法层选择；工具层不指导业务阶段，provider 不改写阶段 prompt。
+每个任务的 Fix 与 Evo 各使用一个会话。Coordinator 在 Evo 开发结束后读取开发总结和冻结的代码文本，执行 begin/finish/verify 并发布不可变技能版本。验证和留出集结果不参与晋升。
 
 每会话提供普通 `/tmp` 下的 scratch_directory，Bash 的 TMPDIR 指向同一位置；临时文件名按此目录归属，HOME 不改。Bash 每次从工作区启动，cd/export 不跨调用延续。输出预览、截断与完整输出回读按所选工具后端的契约执行，不因输出长度终止命令；Codex共享工具保留30,000字符内联窗口，Harness使用官方原生工具的输出保留机制。详细诊断命令与证据格式在需要诊断的阶段引用，避免每次重复注入公共 prompt。逐阶段原版对照见指导文件第 9.9 节。
 

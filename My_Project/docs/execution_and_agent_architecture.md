@@ -31,7 +31,7 @@ ASPIRE、Ours 和 CAP-X 共用 [29 个 Lift2 公开工具](runtime/AGENT_TOOL_AP
 |Provider 与传输|`codex_runtime.py`/`codex_cli_agent.py`；可选 Harness 的 `harness_transport.mjs`|Ours 默认 Codex app-server＋DeepSeek；Harness/Qwen 为可选。所选后端处理传输、租约和 usage；参数差异见 README。|
 |物理执行|`aspire_execution.py`、原生 `run_frozen_program.py` / `persistent_evaluate.py`|代码版本、seed、worker/resident 生命周期，读取原生 benchmark_results；模型不可控制 GPU 或访问 held-out 执行。|
 |公开证据|`aspire_workspace.py`|只读任务/API 和指定公开源码副本，以及当前共享技能视图；发布公开 traces、summaries、RGB-D/关键帧，隔离私有几何与 predicate。独立文件副本，无 hardlink 相互覆盖。|
-|最终评测与报告|`evaluation_selection.py`、`aspire_reports.py`|ASPIRE／Ours 共用 validation 编排、仅赢家 held-out；ASPIRE 完整任务成功率优先、平均进度次之，同分选最终版；Ours 仅比较成功率，同率选演化历史最优；validation 缺失保持未完成，不用 held-out 补选。|
+|最终评测与报告|`evaluation_selection.py`、`aspire_reports.py`|ASPIRE 和 Ours 在验证集上先比较完整任务成功率，成功率相同时比较所有验证 seed 的平均进度，两项都相同时选择演化版。只有赢家进入留出集。验证结果不完整时暂停选版。|
 
 ASPIRE 的 Harness Actor 使用官方 read/read_image/write/edit/glob/grep/bash 及 job 工具，在一个复用的工作区隔离执行器内执行，模型/API 会话在外侧；ASPIRE 的 Codex 路径接入共享工作区工具。工具进程无模型密钥、不可访问主机网络或未挂载数据，命名空间根默认只读。Actor 仅 outputs/ 与任务 /tmp 可写，Coordinator 可写 working/。Bash 与文件工具使用同一 workspace 权限范围。`inputs/replay.py` 是公开回放命令，任务进程拥有真实执行服务；Agent 不需要手写请求 JSON。Evo 研究阶段每次只允许一个开发 seed。`--probe` 运行一次只读观测程序，`--candidate` 通过版本编号回放控制器保存的已评测候选。每次独立重置场景和 Python 解释器。workspace 恢复时刷新程序所有的静态参考文件，保留已有研究输出和历史。Fix/Evo 的任务会话独立且连续，共享技能只有 Coordinator 提交。
 

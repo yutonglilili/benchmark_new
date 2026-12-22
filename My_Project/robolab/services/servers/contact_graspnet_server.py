@@ -13,10 +13,11 @@ from pathlib import Path
 import random
 import sys
 import time
+import logging
 from typing import Any
 
 import numpy as np
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel
 from scipy.spatial.transform import Rotation
 
@@ -170,10 +171,12 @@ def create_app(estimator: Any, *, model_revision: str) -> FastAPI:
         return health_payload(model_revision)
 
     @app.post("/plan")
-    async def plan(request: PlanRequest):
+    async def plan(request: PlanRequest, connection: Request):
         queued = time.perf_counter()
         try:
             async with semaphore:
+                if await connection.is_disconnected():
+                    raise HTTPException(status_code=499, detail="Client disconnected while queued")
                 started = time.perf_counter()
                 loop = asyncio.get_running_loop()
                 grasps, scores, contacts = await loop.run_in_executor(
@@ -183,9 +186,13 @@ def create_app(estimator: Any, *, model_revision: str) -> FastAPI:
             raise
         except Exception as error:
             raise HTTPException(status_code=500, detail=f"Grasp planning failed: {error}")
+        finished = time.perf_counter()
+        logging.getLogger("uvicorn.error").info(
+            "GraspNet queue=%.3fs inference=%.3fs grasps=%d",
+            started - queued, finished - started, len(grasps))
         return {
             "queue_s": started - queued,
-            "prediction_s": time.perf_counter() - started,
+            "prediction_s": finished - started,
             "grasps_base64": _encode_array(grasps),
             "scores_base64": _encode_array(scores),
             "contact_pts_base64": _encode_array(contacts),

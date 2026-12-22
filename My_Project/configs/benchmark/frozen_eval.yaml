@@ -31,6 +31,7 @@ deployment:
   dsh: configs/harness/node_modules/.bin/dsh
   node_bin: /home/lyt/.nvm/versions/node/v22.23.2/bin
 aspire:
+  independent_fix: true
   fix_rounds: 2
   candidates: 8
   generations: 5

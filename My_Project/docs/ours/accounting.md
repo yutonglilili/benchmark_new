@@ -7,7 +7,7 @@
 | 分区 | 当前标准任务表 | 用途和决胜规则 |
 |---|---|---|
 | development | 1–12 | 每个程序覆盖同一批 seed。[开发选优](../../policies/ours/tool_pool/records.py)先比任务成功率，再比平均官方进度。本轮合法交付之间同分取靠前的提交，本轮最佳与历史演化最佳同分取本轮。初始 Fix 用作基线，不自动作为历史演化最佳 |
-| validation | 13–24 | [Ours](../../policies/ours/tool_pool/services.py) 对冻结 Fix 与演化最佳仅比较整任务成功率，同率取演化版。没有演化程序时只评初始版。ASPIRE 则先比平均进度再比成功率，同分取最终版 |
+| validation | 13–24 | [共享选版规则](../../robolab/benchmark/evaluation_selection.py)先比较冻结 Fix 与演化最佳的完整任务成功率，再比较全部验证 seed 的平均进度。两者均相同则取演化版。没有演化程序时只评初始版。|
 | held-out | 25–48 | [共享评测器](../../robolab/benchmark/evaluation_selection.py)只执行验证赢家。验证不完整时不能选版，未选策略的留出结果保持未知 |
 
 每任务最终成功率取 `final/report.json` 的 `evaluation.selected_result.success_count / trial_count`。核对 `trials` 的 seed 集合和每条 `task_completed`，另列缺失和执行异常。`execution_success` 只说明执行状态。按任务求和时使用成功次数之和除以试验次数之和。诊断回放、重试和候选开发成绩不能扩充最终分母。跨版本比较要保留原判据，注明种子范围、开发工作量和程序差异。

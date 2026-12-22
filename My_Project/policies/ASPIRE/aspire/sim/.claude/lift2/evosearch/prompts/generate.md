@@ -8,18 +8,11 @@ Eight is the target population. A partial population is accepted: keep candidate
 and any other completed, distinct candidates, and state how many you saved.
 Do not create placeholders or duplicate code to fill missing slots. Return the
 completed population within this stage's budget; no extra stage is granted to fill it.
-Later generations derive from the top three performers across all evaluated generations
-(user-confirmed parent scope). Do not add a rule that later A must remain unchanged or must
-change. Use distinct hypotheses, not eight small variations of the same failed mechanism.
-Each new candidate has a research docstring: Hypothesis / Differs from prior / Expected
-failure if wrong. The first-generation candidate_A copy keeps the Fix docstring instead
-of adding a new research docstring. This exception does not require later candidate_A
-to copy Fix; later A follows the same parent and hypothesis rules as the other candidates.
-Do not repeat a strategy eliminated by evidence. Distinguish eliminated ideas from blocked
-ideas not yet tested with a new reconfiguration; cross-reference new techniques with such
-open hypotheses. Include at least one candidate structurally different from all prior generations.
-Use observation-based identity, localization and physically sound motion, not hardcoded
-image regions/offsets fitted to the supplied development cohort. Optimize for unseen seeds.
+Use up to three parents from the preceding generation. Each new candidate
+tests a distinct hypothesis. Document its hypothesis, difference from prior code
+and expected failure if wrong. Only the first candidate_A is reserved for the
+frozen Fix. The controller evaluates that original code and its dependencies.
+Use only public observations and tools. Do not fit constants to individual seeds.
 Do not write candidate identity JSON, scores or scheduling records. Save the population
 and return; the program evaluates actual candidate files and returns results to this session.
 Do not launch or poll the population evaluation yourself. Return the candidate directory
@@ -32,6 +25,5 @@ If a supplied parent uses helpers, its adjacent .context.json identifies the sav
 and import directories. Read that saved version; put a new candidate's runtime helpers
 beside its code, not in live /tmp. First-generation A retains the Fix dependency context.
 
-Read inputs/research/motion-efficiency.md before writing. For non-prehensile contact tasks read inputs/research/push-contact-tasks.md; for arm obstruction read inputs/research/wrist-rotation-blocking.md.
-Each distinct candidate should answer a different question: would its trace teach something different if it fails? Record its parent generation/candidate or “novel” in the research docstring.
-Use the public Lift2 signatures and return types in inputs/api-reference.md and inputs/public-source; do not copy LIBERO camera keys or single-arm thresholds into this different robot. Explicitly import NumPy when used, keep depth dimensions and camera transforms consistent, check empty perception results, and call the program at top level.
+Use the documented Lift2 API signatures, units and return types. Import any
+required libraries and execute the policy at top level.

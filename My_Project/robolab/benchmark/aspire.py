@@ -1,4 +1,4 @@
-"""ASPIRE method: stage prompts, shared Fix, Evo search and skill promotion.
+"""ASPIRE method: stage prompts, independent Fix, Evo search and skill promotion.
 
 Execution, workspace tools and model transport have their own owners. This module
 never repairs model formatting or implements a second agent/retry loop.
@@ -49,8 +49,17 @@ def evo_generation_count(task_root: Path) -> int:
     return count
 
 
+def evo_parents(generations: list[dict]) -> list[dict]:
+    """Upstream Step 6 selects survivors from the just-evaluated generation."""
+    if not generations:
+        return []
+    return sorted(generations[-1]['candidates'], key=policy_rank, reverse=True)[:3]
+
+
 def select_evo(generations: list[dict], fix_code: Path, *, successful_candidate: dict | None = None,
                use_best_completed: bool = False) -> tuple[Path, dict]:
+    # Upstream Step 7a compares across generations, then submits the final
+    # leaderboard winner or falls back to the original Fix.
     final = generations[-1]['candidates']
     eligible = [r for r in final if r['mean_progress_score'] is not None]
     if not eligible:
@@ -359,6 +368,27 @@ class AspireCampaign:
             promotion.publish_library(self.root)
         self.seeds = config['seeds']
 
+    @staticmethod
+    def _skill_version(manifest):
+        return promotion.library_sha256({
+            str(promotion.SKILLS_REL / name): sha
+            for name, sha in manifest['skill_files_sha256'].items()
+        })
+
+    def _task_library(self, workspace):
+        # The first recorded input survives a missing or replaced workspace link.
+        # Never substitute a newer publication when resuming an existing turn.
+        library = self.root / 'skill-library'
+        first = workspace.parent / 'turn_001/input-manifest.json'
+        if first.is_file():
+            manifest = json.loads(first.read_text())
+            version = self._skill_version(manifest)
+            if version != manifest['skill_version']:
+                raise ValueError(f'Inconsistent initial skill snapshot: {first}')
+            return (library / 'versions' / version).resolve(strict=True)
+        binding = workspace / 'inputs/skills'
+        return (binding if binding.is_symlink() else library / 'published').resolve(strict=True)
+
     def workspace(self, task, kind):
         workspace = self.root / 'tasks' / task['task_id'] / 'actors' / kind / 'workspace'
         with self.promotion_lock:
@@ -369,19 +399,28 @@ class AspireCampaign:
             if ledger:
                 latest = max(ledger, key=lambda row: row['sequence'])
                 promotion.verify_promotion(self.root, suite='lift2', task=latest['task'], stage=latest.get('stage', 'fix'))
-            prepare_task_agent_workspace(task_file=ROOT / task['task_file'], skill_library=(self.root / 'skill-library/published').resolve(strict=True), workspace=workspace,
+            library = self._task_library(workspace)
+            prepare_task_agent_workspace(task_file=ROOT / task['task_file'], skill_library=library, workspace=workspace,
                 reference_revision=source_manifest_sha256(self.config))
+            if (workspace / 'inputs/skills').resolve() != library:
+                workspace.joinpath('inputs').chmod(0o755)
+                bind_skill_version(workspace, library)
             from robolab.benchmark.readonly_evidence import bind_task_tmp
             bind_task_tmp(workspace, self.root / 'tasks' / task['task_id'] / 'tmp')
         return workspace
 
     def refresh_inputs(self, task, workspace):
-        # published changes atomically; resolve once for this invocation.
-        library = (self.root / 'skill-library/published').resolve(strict=True)
+        # workspace() binds the published version once per task and role. A
+        # promotion on another slot must not change this session on resume.
+        library = self._task_library(workspace)
         workspace.joinpath('inputs').chmod(0o755)
         prepare_task_agent_workspace(task_file=ROOT / task['task_file'], skill_library=library,
             workspace=workspace, reference_revision=source_manifest_sha256(self.config))
-        return bind_skill_version(workspace, library)
+        manifest = bind_skill_version(workspace, library)
+        actual = self._skill_version(manifest)
+        if actual != library.name:
+            raise ValueError(f'Published skill snapshot contents changed: {library}')
+        return manifest
 
     def actor(self, task, kind, workspace):
         actor = self.actor_type(self.config, self.root / 'tasks' / task['task_id'] / 'actors' / kind, workspace, kind)
@@ -397,7 +436,8 @@ class AspireCampaign:
         write_json(workspace / 'inputs' / (name + '.json'), view)
         return summary, {'results': 'inputs/' + name + '.json', 'evidence': view['evidence']}
 
-    def promote(self, task, actor_summary: str, final: Path, *, stage: str = 'fix'):
+    def promote(self, task, actor_summary: str, final: Path):
+        stage = 'evo'
         task_id = task['task_id']
         with self.promotion_lock:
             if promotion.completed_record(self.root, 'lift2', task_id, stage):
@@ -413,20 +453,20 @@ class AspireCampaign:
             workspace = self.root / 'skill-library'
             inputs, outputs = workspace / 'inputs', workspace / 'outputs'
             inputs.mkdir(parents=True, exist_ok=True); outputs.mkdir(exist_ok=True)
-            findings = self.root / 'tasks' / task_id / ('development/findings.md' if stage == 'fix' else 'evo/development-findings.md')
+            findings = self.root / 'tasks' / task_id / 'evo/development-findings.md'
             source = 'findings.md' if findings.is_file() else 'actor_return_summary'
             task_inputs = inputs / task_id / stage
             task_inputs.mkdir(parents=True, exist_ok=True)
             report_name = 'findings.md' if findings.is_file() else 'actor-summary.txt'
             (task_inputs / report_name).write_text(findings.read_text() if findings.is_file() else actor_summary)
-            code_name = 'fix_code.py' if stage == 'fix' else 'evosearch_best_code.py'
+            code_name = 'evosearch_best_code.py'
             # Promotion reads source text; it never executes a policy or needs its
             # execution workspace (which may contain held-out reports).
             shutil.copyfile(final, task_inputs / code_name)
             write_json(workspace / '.readonly-evidence.json', {})
             actor = self.actor_type(self.config, self.root / 'actors/coordinator', workspace, 'coordinator')
             actor.cancelled = self.cancelled
-            payload = actor.run('promotion_' + task_id + ('_evo' if stage == 'evo' else ''), ['skill-promotion.md'], {
+            payload = actor.run('promotion_' + task_id + '_evo', ['skill-promotion.md'], {
                 'findings': f'inputs/{task_id}/{stage}/{report_name}', 'findings_source': source,
                 'final_code': f'inputs/{task_id}/{stage}/{code_name}', 'skills': 'working'})
             record = promotion.finish_promotion(self.root, suite='lift2', task=task_id, stage=stage,
@@ -458,7 +498,6 @@ class AspireCampaign:
         best = current['candidates'][0]; last = initial
         seed_count = len(self.seeds['development'])
         target_successes = 8 if seed_count == 12 else seed_count
-        revision_results = []
         for round_number in range(1, self.config['aspire']['fix_rounds'] + 1):
             if best['missing_seeds']: raise RuntimeError('Shared Fix needs the complete configured development cohort')
             if current['candidates'][0]['success_count'] >= target_successes: break
@@ -468,37 +507,26 @@ class AspireCampaign:
             supply_program(parent, public_parent, workspace)
             parent_results = workspace / 'inputs' / f'parent_{round_number:02d}.json'
             write_json(parent_results, public_summary({'candidates': [best]}, workspace, workspace / 'evidence'))
-            actor.run(f'shared_repair_{round_number}', ['fix-loop/prompts/shared-repair.md'], {
-                'round': round_number, 'parent_code': public_parent.relative_to(workspace).as_posix(),
-                'parent_results': parent_results.relative_to(workspace).as_posix(), 'output': target,
-                'new_evidence': evidence})
+            try:
+                actor.run(f'shared_repair_{round_number}', ['fix-loop/prompts/shared-repair.md'], {
+                    'round': round_number, 'parent_code': public_parent.relative_to(workspace).as_posix(),
+                    'parent_results': parent_results.relative_to(workspace).as_posix(), 'output': target,
+                    'new_evidence': evidence})
+            except StageBudgetExhausted as error:
+                # A timed-out revision is never a submission, including on resume.
+                if not current['candidates'][0]['complete'] or actor.cancelled.is_set():
+                    raise
+                current = dict(current, stopping_reason='stage_time_exhausted',
+                               unfinished_stage=error.stage)
+                break
             last = freeze(workspace / target, development / f'round_{round_number:02d}/code.py')
             current, evidence = self.evaluate_public(executor, {'revision': last}, self.seeds['development'],
                 development / f'round_{round_number:02d}/eval', workspace, f'round_{round_number:02d}')
-            revision_results.append(evidence['results'])
             row = current['candidates'][0]
             if row['missing_seeds']: raise RuntimeError('Shared Fix replay has missing results')
             if policy_rank(row) >= policy_rank(best): best = row
-        final = freeze(last, development / 'fix_code.py')
+        freeze(last, development / 'fix_code.py')
         write_json(development / 'fix-development.json', current)
-        if self.config['aspire'].get('independent_fix', False):
-            return
-        supply_program(final, workspace / 'inputs/final_fix.py', workspace)
-        # Findings and skill promotion consume saved evidence only. Release
-        # the resident simulators after the last development replay rather
-        # than retaining their GPU contexts and threads throughout model work.
-        # The task owner's final close remains safe and idempotent.
-        executor.close()
-        payload = actor.run('findings', ['fix-loop/prompts/findings.md'], evidence | {
-            'final_code': 'inputs/final_fix.py', 'initial_results': 'inputs/initial.json',
-            'revision_results': revision_results,
-            'final_policy_source': 'last_revision'})
-        findings = workspace / 'outputs/findings.md'
-        if findings.exists(): shutil.copyfile(findings, development / 'findings.md')
-        write_json(development / 'actor-summary.json', {'result': payload.get('result', '')})
-        # Final benchmark evaluation happens only after both frozen submissions
-        # exist. Development-only skill promotion does not consume held-out data.
-        self.promote(task, payload.get('result', ''), final)
 
     def evo(self, task, executor):
         task_root = self.root / 'tasks' / task['task_id']
@@ -532,14 +560,13 @@ class AspireCampaign:
                 name = f'iter_{generation:02d}'
                 templates = ['evosearch/prompts/initial.md', 'evosearch/prompts/generate.md'] if generation == 0 else [
                     'evosearch/prompts/iterate.md', 'evosearch/prompts/generate.md']
-                ranked = sorted((row for data in generations for row in data['candidates']),
-                                key=policy_rank, reverse=True)[:3]
+                ranked = evo_parents(generations)
                 parents = []
                 for index, row in enumerate(ranked):
                     destination = workspace / 'inputs' / f'{name}_parent_{index}.py'
                     supply_program(Path(row['code_path']), destination, workspace)
                     parents.append({'code': destination.relative_to(workspace).as_posix(),
-                        'candidate': row['candidate'], 'generation': next(i for i, data in enumerate(generations) if row in data['candidates']) + 1,
+                        'candidate': row['candidate'], 'generation': generation,
                         'success_rate': row['success_rate'], 'success_count': row['success_count'],
                         'mean_progress_score': row['mean_progress_score'],
                         'trial_count': row['trial_count'], 'trials': [{k: v for k, v in trial.items()
@@ -561,13 +588,19 @@ class AspireCampaign:
                         'response': actor.session.state['stages'][name]['response'],
                         'included_in_selection': False}
                     break
+                # The first A is a controller-owned baseline, including its
+                # original dependencies. Never score an edited copy as Fix.
                 codes = {path.parent.name: freeze(
-                    fix if generation == 0 and path.parent.name == 'candidate_A' and path.read_bytes() == fix.read_bytes() else path,
+                    fix if generation == 0 and path.parent.name == 'candidate_A' else path,
                     task_root / 'evo' / name / path.parent.name / 'code.py', snapshot=task_root / 'evo' / name / 'workspace')
                     for path in sorted((workspace / 'outputs' / name).glob('candidate_*/code.py'))}
                 delivery = {'target_candidates': 8, 'actual_candidates': len(codes),
                     'partial_delivery': len(codes) < 8,
                     'candidate_names': sorted(codes)}
+                if generation == 0:
+                    delivery['candidate_A_source'] = 'frozen_fix'
+                    delivery['submitted_A_matches_fix'] = (
+                        (workspace / 'outputs' / name / 'candidate_A/code.py').read_bytes() == fix.read_bytes())
                 write_json(task_root / 'evo' / name / 'candidate-delivery.json', delivery)
                 if not codes:
                     raise RuntimeError('Evo generation delivered no candidates')
@@ -607,7 +640,7 @@ class AspireCampaign:
             findings = workspace / 'outputs/development-findings.md'
             if findings.exists(): shutil.copyfile(findings, task_root / 'evo/development-findings.md')
             write_json(task_root / 'evo/actor-summary.json', {'result': payload.get('result', '')})
-            self.promote(task, payload.get('result', ''), final, stage='evo')
+            self.promote(task, payload.get('result', ''), final)
             write_json(task_root / 'evo/selection.json', selection)
             evaluation = evaluate_frozen_policies(executor.evaluate, {'fix': fix, 'evo': final},
                 initial='fix', final='evo', validation_seeds=self.seeds['validation'],
@@ -658,10 +691,11 @@ class AspireCampaign:
                 promotion.finish_promotion(self.root, suite='lift2', task=record['task'], stage=record.get('stage', 'fix'))
         for _, record in promotion.pending_promotions(self.root, 'lift2'):
             task = next(task for task in tasks if task['task_id'] == record['task'])
-            stage = record.get('stage', 'fix')
-            directory = self.root / 'tasks' / task['task_id'] / ('development' if stage == 'fix' else 'evo')
+            if record.get('stage') != 'evo':
+                raise ValueError('A pending shared Fix promotion cannot resume in an independent Fix campaign')
+            directory = self.root / 'tasks' / task['task_id'] / 'evo'
             summary = json.loads((directory / 'actor-summary.json').read_text())['result']
-            self.promote(task, summary, directory / ('fix_code.py' if stage == 'fix' else 'evosearch_best_code.py'), stage=stage)
+            self.promote(task, summary, directory / 'evosearch_best_code.py')
         promotion.publish_library(self.root)
         runtime = self.config['runtime']
         slots = [worker_gpu_ids(runtime, group) for group in runtime['gpu_groups']]
@@ -676,7 +710,7 @@ class AspireCampaign:
         infrastructure_attempts: dict[tuple[str, str], int] = {}
         for phase in self.phases:
             # Include tasks outside a resume subset in the independent Fix barrier.
-            if phase == 'evo' and self.config['aspire'].get('independent_fix', False):
+            if phase == 'evo':
                 unfinished = [t['task_id'] for t in tasks
                               if state['tasks'].get(t['task_id'], {}).get('fix') != 'complete']
                 if unfinished:

@@ -9,8 +9,7 @@ which may be earlier than generation 5; there is no next population.
 
 Read the bound completed-generation summary and candidate code. Diagnose across all
 candidates with the supplied analyzer, then inspect the relevant full traces and
-success/failure keyframes for each failure mechanism. Use gripper width/contact, segmentation output, IK/motion errors,
-object retention, goal geometry and blocked approach directions to explain mechanisms.
+success/failure keyframes for each failure mechanism. Base explanations on recorded public observations and tool results.
 Rank candidates by whole-task success rate. Use mean_progress_score only for ties.
 Do not infer
 the identity of a completed hidden stage from that number alone.
@@ -39,12 +38,6 @@ Summarize the evaluated changes, reusable findings, their development evidence a
 remaining uncertainties. The bound final_code has already been selected by the
 program; do not modify it. Use only development observations in this handoff; the baseline_report is also
 development-only. Validation and held-out feedback cannot guide code changes. Return the same
-summary and its path. The program promotes it and then executes Stage 2. For earlier generations, continue directly to the
+summary and its path. The Coordinator considers these findings for promotion before independent
+evaluation. For earlier generations, continue directly to the
 accompanying generate instructions, then return the population for program evaluation.
-
-Diagnose across all candidates after evaluation completes. Group failures by their earliest causal divergence, then inspect the relevant skill/companion files for each mechanism.
-Distinguish: empty or wrong segmentation; no grasp candidates; empty/marginal/solid grasp; IK failure or out-of-workspace target; arm obstruction; transport loss; excessive release height; and runtime errors in stdout/stderr.
-A commanded move is not proof of motion. Compare the requested pose with the following observed pose. Little motion can mean an obstacle, an unreachable target or the wrong perception target; use images and tool returns to distinguish them. Check wrist views after lifting to verify object retention, and the goal view after release.
-The original LIBERO numerical gripper thresholds are robot-specific. Use the Lift2 gripper/contact values and their documented units, rather than assuming the Franka widths apply here.
-Bulk trials keep traces and summaries; targeted development replay supplies extra images/video when needed. Inspect masks against RGB, grasp transforms and actual arm/object motion. A failed command is not a completed physical interaction.
-When a new reconfiguration technique succeeds, revisit previously blocked approaches that have not yet been tested with it; they are not definitively eliminated until that combination has been tried.

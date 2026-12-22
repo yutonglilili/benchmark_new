@@ -21,13 +21,15 @@ MODE = "fix_continuation24_privileged"
 # fixes for quaternion/rotation construction (and is available in the
 # deployment environment); keeping an explicit allow-list still prevents
 # arbitrary simulator/host imports from entering the continuation.
-ALLOWED_IMPORTS = {"numpy", "math", "time", "traceback", "PIL", "collections", "heapq", "scipy", "json", "re"}
+ALLOWED_IMPORTS = {"numpy", "math", "time", "traceback", "PIL", "collections", "heapq", "scipy", "json", "re", "cv2"}
 
 
 def completed_fix_selection(source, catalog, requested=None):
     """Select the same completed Fix cohort for two independent experiments."""
     source = Path(source).resolve(strict=True)
-    source_ids = {t["task_id"] for t in read_json(source / "resolved.json")["selected_tasks"]}
+    saved = read_json(source / "resolved.json")
+    source_ids = {t["task_id"] for t in saved["selected_tasks"]}
+    required = ("fix_code.py",) if saved["aspire"].get("independent_fix") else ("fix_code.py", "findings.md")
     states = read_json(source / "aspire/state.json")["tasks"]
     available = {t["task_id"]: t for t in catalog}
     requested = (
@@ -55,7 +57,7 @@ def completed_fix_selection(source, catalog, requested=None):
                 }
             )
             continue
-        for name in ("fix_code.py", "findings.md"):
+        for name in required:
             path = source / "aspire/tasks" / source_tid / "development" / name
             if not path.is_file() or path.is_symlink():
                 raise ValueError("completed Fix is missing a regular frozen artifact: " + str(path))
@@ -193,8 +195,27 @@ def prepare_fix(source, output, config):
         return value
     state = read_json(source / "aspire/state.json")["tasks"]
     revisions = _task_source_revisions(source, config, old)
-    records = [read_json(p) for p in (source / "aspire/promotions").rglob("record.json")]
-    last = max((r for r in records if r.get("stage", "fix") == "fix"), key=lambda r: r["completed_at"])
+    independent = old["aspire"].get("independent_fix", False)
+    if independent:
+        # An independent Fix never promotes. The live library may already
+        # contain later Evo findings. Import only the bound input version.
+        snapshots = []
+        for task in config["selected_tasks"]:
+            source_id = task.get("source_task_id", task["task_id"])
+            actor = source / "aspire/tasks" / source_id / "actors/fix"
+            manifest = read_json(actor / "turn_001/input-manifest.json")
+            snapshots.append((manifest["skill_version"], manifest["skill_files_sha256"]))
+        version, hashes = snapshots[0]
+        if not hashes or any(snapshot != snapshots[0] for snapshot in snapshots):
+            raise ValueError("Independent Fix tasks must share one initial skill snapshot")
+        skill_root = source / "aspire/skill-library/versions" / version
+        promotion_id = None
+    else:
+        records = [read_json(p) for p in (source / "aspire/promotions").rglob("record.json")]
+        last = max((r for r in records if r.get("stage", "fix") == "fix"), key=lambda r: r["completed_at"])
+        skill_root = source / "aspire/skill-library/working"
+        hashes = {str(Path(k).relative_to("skill-library/working")): v for k,v in last["skill_sha256_after"].items()}
+        promotion_id = last["promotion_id"]
     files, entries = {}, {}
 
     def copy(origin, target):
@@ -203,11 +224,11 @@ def prepare_fix(source, output, config):
     copy(source / "resolved.json", output / "imported/source_resolved.json")
     for tid, revision in revisions.items():
         copy(revision["source_file"], output / "imported/task_source_revisions" / f"{tid}.py")
-    for name, expected in last["skill_sha256_after"].items():
-        origin = source / "aspire" / name
+    for name, expected in hashes.items():
+        origin = skill_root / name
         if hashlib.sha256(origin.read_bytes()).hexdigest() != expected:
-            raise ValueError("source skill library no longer matches final Fix promotion")
-        copy(origin, output / "imported/skills" / Path(name).relative_to("skill-library/working"))
+            raise ValueError("source skill library differs from the Fix snapshot")
+        copy(origin, output / "imported/skills" / name)
     for task in config["selected_tasks"]:
         tid = task["task_id"]
         source_tid = task.get("source_task_id", tid)
@@ -216,7 +237,8 @@ def prepare_fix(source, output, config):
         origin = source / "aspire/tasks" / source_tid / "development"
         destination = output / "imported/tasks" / tid
         copy(origin / "fix_code.py", destination / "fix_code.py")
-        copy(origin / "findings.md", destination / "findings.md")
+        if not independent:
+            copy(origin / "findings.md", destination / "findings.md")
         tree = ast.parse((destination / "fix_code.py").read_text())
         # Fix files often carry the public evidence and API paths in their
         # module/function docstrings.  Those are documentation, not runtime
@@ -251,7 +273,7 @@ def prepare_fix(source, output, config):
                 raise ValueError("Fix needs an explicit file dependency adapter: " + tid)
         entries[tid] = {
             "code": str((destination / "fix_code.py").relative_to(output)),
-            "findings": str((destination / "findings.md").relative_to(output)),
+            "findings": None if independent else str((destination / "findings.md").relative_to(output)),
         }
     value = {
         "mode": MODE,
@@ -261,7 +283,8 @@ def prepare_fix(source, output, config):
         "tasks": entries,
         "task_source_revisions": revisions,
         "development_seeds": list(config["seeds"]["development"]),
-        "fix_library_promotion": last["promotion_id"],
+        "fix_library_promotion": promotion_id,
+        "fix_skill_version": version if independent else None,
         "calibration_independent": False,
         "scope": "Warm start from finalized Fix/development knowledge. No Evo or held-out material imported. Fresh baseline executes on current seeds.",
     }

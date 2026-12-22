@@ -30,16 +30,13 @@ result's requested_instance_ids and actual trials. Independent evaluation outcom
 even aggregate rates, cannot guide code or skill changes. A post-freeze reporting
 stage may describe its supplied evaluation results without changing frozen code.
 
-Public API poses have explicit conventions: world TCP/base/grasp and move_hand
-use XYZW, get_object_pose returns WXYZ, solve_ik accepts WXYZ, and
-get_robot_relative_eef_pose is base-relative XYZW. Convert only at documented
-boundaries; SciPy Rotation.from_quat defaults to XYZW. joint4 is the controllable
-shared prismatic lift in metres, not a fixed joint. Use only selected APIs.
+Use the coordinate frames, units, joint indexing and return types in the bound API reference.
 
 Use public observations only: no simulator internals, task predicates, asset geometry,
 private object state, seed branching or coordinates fitted to a particular snapshot.
-Inputs, shared skills and evidence are read-only; write the requested deliverables
-under outputs/. Only the Coordinator edits shared skills.
+Inputs and evidence are read-only. The skill library is the immutable version
+assigned when this task's session began. Only the Coordinator can publish changes.
+Write requested deliverables under outputs/.
 
 Locate files with glob_files, search text with grep_files, and read selected files
 with read_file. List a directory with path="inputs", pattern="*"; use ** only for

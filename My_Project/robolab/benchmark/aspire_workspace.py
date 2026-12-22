@@ -361,12 +361,7 @@ def prepare_task_agent_workspace(*, task_file: Path, skill_library: Path,
     from robolab.benchmark.readonly_evidence import register_reference
     skill_binding = inputs / "skills"
     if skill_binding.is_symlink():
-        # A source refresh is not a new ASPIRE stage.  Keep the immutable skill
-        # snapshot already bound to this Actor until refresh_inputs() starts an
-        # actual turn and bind_skill_version() replaces the link and manifest
-        # together.  Pointing the manifest at a newer publication while leaving
-        # the link unchanged makes the workspace internally inconsistent and
-        # prevents an interrupted turn from resuming.
+        # Keep the task's committed snapshot across turns and restarts.
         bound_skills = skill_binding.resolve(strict=True)
     else:
         bound_skills = skill_library.resolve(strict=True)
@@ -403,7 +398,7 @@ def prepare_task_agent_workspace(*, task_file: Path, skill_library: Path,
         line = inspect.getsourcelines(implementation)[1]
         api.append(f"**Source** `inputs/public-source/{source.as_posix()}`, line {line}.")
     (inputs / "api-reference.md").write_text("\n\n".join(api) + "\n")
-    shutil.copyfile(project / 'policies/ASPIRE/aspire/sim/scripts/libero/analyze_evosearch_traces.py',
+    shutil.copyfile(project / 'policies/ASPIRE/aspire/sim/scripts/lift2/analyze_evosearch_traces.py',
                     inputs / 'analyze_evosearch_traces.py')
     # These directories contain only controller-owned static references. Rebuild
     # them so removed/renamed source files cannot survive beside their replacements.
@@ -411,9 +406,8 @@ def prepare_task_agent_workspace(*, task_file: Path, skill_library: Path,
     if research.exists():
         shutil.rmtree(research)
     research.mkdir()
-    for path in (guides / "evosearch/skills").glob("*.md"):
-        if path.name not in {"README.md", "evosearch-iteration.md", "development-replay.md"}:
-            shutil.copyfile(path, inputs / "research" / path.name)
+    # Publish only the evidence schema. The Evo controller adds replay instructions.
+    shutil.copyfile(guides / "evosearch/skills/trace-diagnosis.md", research / "trace-diagnosis.md")
     # Copy only modules implementing this task's public tools, including their
     # local helpers. No repository mount or private runtime/asset access.
     public = inputs / "public-source"

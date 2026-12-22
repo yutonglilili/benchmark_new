@@ -1,6 +1,6 @@
 schema_version: 1
 tasks: configs/benchmark/combo_tasks.yaml
-initial_skills: /data-training/lyt/outputs/aspire_fix_independent_20261220_1214/aspire/skill-library/frozen
+# Pass --skill-library explicitly for transfer from a clean single-skill run.
 runtime:
   gpu_groups:
   - [6]

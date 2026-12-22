@@ -23,6 +23,122 @@ from robolab.core.runtime.isaac_lift2 import IsaacLift2Runtime
 
 
 class RuntimeChecks(unittest.TestCase):
+    def test_aspire_task_keeps_skill_snapshot_across_turns_and_resume(self):
+        from robolab.benchmark.aspire import AspireCampaign, promotion
+        from robolab.benchmark.unified import resolve
+        config = resolve(ROOT / 'configs/benchmark/aspire10_combo_deepseek_v4_1_flash_20261112.yaml',
+                         'aspire', tasks=['combo_25', 'combo_26'])
+        self.assertIs(config['aspire']['independent_fix'], True)
+        a, b = config['selected_tasks']
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run = AspireCampaign(config, root)
+            workspace = run.workspace(a, 'evo')
+            first = run.refresh_inputs(a, workspace)
+            turn = workspace.parent / 'turn_001'
+            turn.mkdir()
+            (turn / 'input-manifest.json').write_text(json.dumps(first))
+            self.assertEqual({p.name for p in (workspace/'inputs/research').iterdir()},
+                             {'trace-diagnosis.md'})
+            self.assertTrue(all(len(p.read_text().splitlines()) == 1
+                                for p in (workspace/'inputs/skills').glob('*.md')))
+            promotion.begin_promotion(root, suite='lift2', task='combo_27', stage='evo')
+            (run.skills / 'grasp.md').write_text('# Updated snapshot\n')
+            promotion.finish_promotion(root, suite='lift2', task='combo_27', stage='evo', reason='test')
+            promotion.verify_promotion(root, suite='lift2', task='combo_27', stage='evo')
+            promotion.publish_library(root)
+            self.assertEqual(first, run.refresh_inputs(a, workspace))
+            (workspace / 'inputs/skills').unlink()
+            resumed = AspireCampaign(config, root)
+            self.assertEqual(first, resumed.refresh_inputs(a, resumed.workspace(a, 'evo')))
+            next_task = resumed.refresh_inputs(b, resumed.workspace(b, 'evo'))
+            self.assertNotEqual(first['skill_version'], next_task['skill_version'])
+            self.assertNotIn('Updated snapshot', (workspace / 'inputs/skills/grasp.md').read_text())
+            (workspace / 'inputs/skills').unlink()
+            (workspace / 'inputs/skills').symlink_to(root / 'skill-library/published')
+            self.assertEqual(first, resumed.refresh_inputs(a, resumed.workspace(a, 'evo')))
+            original = workspace / 'inputs/skills/grasp.md'
+            original.chmod(0o644)
+            original.write_text('# Corrupted snapshot\n')
+            with self.assertRaisesRegex(ValueError, 'snapshot contents changed'):
+                resumed.refresh_inputs(a, workspace)
+
+    def test_aspire_parents_are_previous_generation_only(self):
+        from robolab.benchmark.aspire import evo_parents
+        def row(score, progress):
+            return dict(success_rate=score, mean_progress_score=progress)
+        old = dict(candidates=[row(1., 1.)])
+        a, b, c, d = row(.4, .4), row(.3, .6), row(.3, .5), row(.1, .9)
+        self.assertEqual(evo_parents([]), [])
+        self.assertEqual(evo_parents([old, dict(candidates=[d, c, b, a])]), [a, b, c])
+
+    def test_aspire_final_generation_and_historical_a_gate(self):
+        from robolab.benchmark.aspire import select_evo
+        with TemporaryDirectory() as tmp:
+            fix = Path(tmp) / 'fix.py'
+            fix.write_text('pass')
+            def row(name, score, path):
+                return dict(candidate='candidate_' + name, success_rate=score,
+                            mean_progress_score=score, code_path=str(path),
+                            code_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+            early, late = Path(tmp) / 'early.py', Path(tmp) / 'late.py'
+            early.write_text('# early')
+            late.write_text('# late')
+            generations = [dict(candidates=[row('A', .2, fix), row('B', .9, early)]),
+                           dict(candidates=[row('A', .4, early), row('B', .6, late)])]
+            self.assertEqual(select_evo(generations, fix)[0], late)
+            generations[-1]['candidates'][0] = row('A', .9, early)
+            self.assertEqual(select_evo(generations, fix)[0], fix)
+
+    def test_validation_success_then_progress(self):
+        from robolab.benchmark.evaluation_selection import select_validation_winner
+        rows = [dict(candidate=name, complete=True, missing_seeds=[], success_rate=.5,
+                     mean_progress_score=progress) for name, progress in [('fix', .8), ('evo', .6)]]
+        results = dict(candidates=rows)
+        self.assertEqual(select_validation_winner(results, 'fix', 'evo')['winner'], 'fix')
+        rows[1]['success_rate'] = .6
+        self.assertEqual(select_validation_winner(results, 'fix', 'evo')['winner'], 'evo')
+        rows[1]['success_rate'] = .5
+        rows[1]['mean_progress_score'] = .8
+        self.assertEqual(select_validation_winner(results, 'fix', 'evo')['winner'], 'evo')
+        rows[1]['mean_progress_score'] = .9
+        self.assertEqual(select_validation_winner(results, 'fix', 'evo')['winner'], 'evo')
+        del rows[1]['mean_progress_score']
+        with self.assertRaises(RuntimeError):
+            select_validation_winner(results, 'fix', 'evo')
+
+    def test_ours_validation_progress_selects_only_heldout_program(self):
+        from policies.ours.tool_pool.services import TaskServices
+        from robolab.benchmark.aspire_execution import summarize
+        calls = []
+        def evaluate(native, bundles, manifest, seeds, output, phase, **kwargs):
+            calls.append((phase, sorted(bundles)))
+            candidates = []
+            for pid in bundles:
+                trials = [dict(status='complete', instance_id=seed, execution_success=True,
+                               execution_wall_seconds=1., task_completed=False,
+                               progress={'score': .75 if pid == 'fix' else .25}) for seed in seeds]
+                candidates.append(dict(summarize(trials, seeds, combo_task=True), candidate=pid))
+            return dict(candidates=candidates)
+        with TemporaryDirectory() as tmp, patch(
+                'policies.ours.tool_pool.evaluation.evaluate_programs', side_effect=evaluate):
+            root = Path(tmp)
+            service = SimpleNamespace(root=root, manifest={}, native=SimpleNamespace(gpus=[1]),
+                cache=SimpleNamespace(resume=False), method={'protocol_id':'test'},
+                task={'task_id':'combo_25'}, config={'model':{'name':'test'},
+                'seeds':{'validation':[13,14], 'evaluation':[25,26]}})
+            programs = [dict(program_id=k, program_hash=k, code=str(root/k)) for k in ('fix', 'evo')]
+            outcome = TaskServices.evaluate_frozen(service, *programs, {})
+            self.assertEqual(calls, [('ours_validation', ['evo','fix']), ('ours_heldout', ['fix'])])
+            report = outcome['evaluation']
+            self.assertEqual(report['winner'], 'fix')
+            self.assertEqual(report['selection_scores']['fix'], [0., .75])
+            self.assertEqual(report['selection_score_fields'], ['task_success_rate','mean_progress_score'])
+            self.assertEqual(report['heldout_not_evaluated'], ['evo'])
+            self.assertEqual(json.loads((root/'final/selection.json').read_text())['winner'], 'fix')
+            self.assertEqual(TaskServices.evaluate_frozen(service, *programs, {}), outcome)
+            self.assertEqual(len(calls), 2)
+
     def test_aspire_success_before_progress(self):
         from concurrent.futures import ThreadPoolExecutor
         from robolab.benchmark.aspire import select_evo
@@ -65,7 +181,7 @@ class RuntimeChecks(unittest.TestCase):
         from robolab.benchmark.unified import resolve
         config = resolve(ROOT / 'configs/benchmark/aspire24_single_skill_deepseek_v4_1_flash_20261110.yaml',
                          'aspire', tasks=['task_01', 'task_02'])
-        config['aspire']['independent_fix'] = True
+        self.assertIs(config['aspire']['independent_fix'], True)
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             campaign = AspireCampaign(config, root, executor_type=Mock())
@@ -207,7 +323,8 @@ class RuntimeChecks(unittest.TestCase):
                     evaluate_public=evaluate, promote=Mock())
                 AspireCampaign.fix(campaign, {'task_id': 'task_01'}, Mock())
                 revisions = range(1, rounds + 1)
-                self.assertEqual(stages, ['initial', *[f'shared_repair_{i}' for i in revisions], 'findings'])
+                self.assertEqual(stages, ['initial', *[f'shared_repair_{i}' for i in revisions]])
+                campaign.promote.assert_not_called()
                 self.assertEqual(evaluations, [('scene', [1]), ('initial', seeds)] +
                                  [(f'round_{i:02d}', seeds) for i in revisions])
 
