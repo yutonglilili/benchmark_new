@@ -175,6 +175,10 @@ class PublicPolicyExecutionMixin:
                     if 'ROBOLAB_PUBLIC_OUTPUT_DIR' in os.environ else None)
         functions = {name: self._policy_api_function(fn)
                      for api in self._apis.values() for name, fn in api.functions().items()}
+        if os.environ.get('ROBOLAB_TRIAL_RECEIPT'):
+            from robolab.benchmark.frozen_skills import active
+            if active and active.doc:
+                functions.update(list_skills=active.list_skills,read_skill=active.read_skill)
         # Namespace/interpreter startup and observation capture are framework
         # preparation, before any submitted policy code can execute.
         try:
@@ -316,10 +320,27 @@ class PolicyProcess:
         stdout, stderr = io.StringIO(), io.StringIO()
         try:
             self.prepare(check)
-            self.channel.send({'kind': 'execute', 'code': code, 'obs': _encode(observation),
+            from robolab.benchmark import skill_evidence as evidence
+            directory=evidence.current_trial()
+            trace={}
+            if directory:
+                block=evidence.start_block(directory,code)
+                trace['block']=block
+                if os.environ.get('ROBOLAB_TRIAL_RECEIPT'):
+                    from robolab.benchmark.frozen_skills import active
+                    trace['bridge']=active.bridge
+            self.channel.send({'kind': 'execute', **trace, 'code': code, 'obs': _encode(observation),
                                'inputs': _encode(inputs), 'functions': list(functions)})
             while True:
                 message = self.channel.receive(check, self.process.stdout)
+                if directory and message['kind'] in ('call','finished','skill'):
+                    evidence.hits(directory,block,message,'complete' if message['kind']=='finished' else 'partial')
+                    if message['kind']=='skill':
+                        evidence.call_event(directory,block,message,message['event'])
+                        continue
+                    if message['kind']=='call':
+                        evidence.call_event(directory,block,message,'invoked',
+                            arguments=evidence.key([message['args'],message['kwargs']]))
                 if message['kind'] == 'call':
                     try:
                         name = message['name']
@@ -336,7 +357,12 @@ class PolicyProcess:
                         # A broken transport contract is an execution-layer
                         # failure, not a robot API error the policy can swallow.
                         response = {'ok': True, 'value': _encode(result)}
+                    if directory:
+                        evidence.call_event(directory,block,message,'returned' if response['ok'] else 'raised',
+                            response_sha256=evidence.key(response),error=response.get('error_type'))
                     if task_completed is not None and task_completed():
+                        if directory:
+                            evidence.hits(directory,block,{},'terminal')
                         # A terminal scene cannot advance. Stop the isolated
                         # program before it can spend the remaining budget on
                         # read-only queries or catch motion-disabled errors.
@@ -462,6 +488,8 @@ class PolicyProcess:
 
 
 def _serve(channel, config):
+    from robolab.benchmark.policy_trace import Trace,bridge
+    trace=None
     from robolab.benchmark.landlock_exec import enter_task_tmp, _install_policy
     workspace = Path(config['workspace'])
     bindings = {Path(k): Path(v) for k, v in config['bindings'].items()}
@@ -507,7 +535,7 @@ def _serve(channel, config):
     def proxy(name):
         def call(*args, **kwargs):
             with api_lock:
-                channel.send({'kind': 'call', 'name': name, 'args': _encode(args), 'kwargs': _encode(kwargs)})
+                channel.send({'kind': 'call', **(trace.message() if trace else {}), 'name': name, 'args': _encode(args), 'kwargs': _encode(kwargs)})
                 response = channel.receive()
             if response['ok']:
                 return _decode(response['value'])
@@ -534,7 +562,20 @@ def _serve(channel, config):
         sys.dont_write_bytecode = True
         with contextlib.chdir(workspace), contextlib.redirect_stdout(Stream('stdout')), contextlib.redirect_stderr(Stream('stderr')):
             try:
-                exec(request['code'], namespace, namespace)
+                if 'block' in request:
+                    if trace is None:
+                        trace=Trace(workspace,config['imports'])
+                        if request.get('bridge'):
+                            namespace['call_skill']=bridge(request['bridge'],namespace,trace,channel.send)
+                    elif request.get('bridge'):
+                        namespace['call_skill'].prepare()
+                    sys.settrace(trace.trace)
+                    try:
+                        exec(compile(request['code'],request['block'],'exec'),namespace,namespace)
+                    finally:
+                        sys.settrace(None)
+                else:
+                    exec(request['code'], namespace, namespace)
             except BaseException:
                 ok = False
                 traceback.print_exc()
@@ -542,7 +583,7 @@ def _serve(channel, config):
                 sys.path[:] = execution_path
         # RESULT (including user classes) remains in the interpreter. ASPIRE's
         # trial contract consumes only execution status and captured text.
-        channel.send({'kind': 'finished', 'ok': ok})
+        channel.send({'kind': 'finished', 'ok': ok, 'hits': trace.drain() if trace else {}})
 
 
 def main():

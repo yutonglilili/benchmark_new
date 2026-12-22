@@ -15,10 +15,10 @@ import uuid
 
 from robolab.benchmark.model_runtime import run_model_agent, configured_model
 from robolab.benchmark.model_defaults import QWEN_LOW_THINKING_BUDGET
-from robolab.benchmark.unified import capx_request_seconds
+from robolab.benchmark.unified import FROZEN_CAMERAS, capx_request_seconds
 
 
-def query_model_completion(args, messages: list[dict]) -> dict:
+def query_model_completion(args, messages: list[dict], *, request_role='code') -> dict:
     if len(messages) != 2 or [m.get('role') for m in messages] != ['system', 'user']:
         raise ValueError('Unsupported CAP-X message contract; refusing to flatten or drop history')
     system = messages[0]['content']
@@ -77,12 +77,38 @@ def query_model_completion(args, messages: list[dict]) -> dict:
     cancel = getattr(args, 'cancel_event', None)
     # Only reissue a silent completion. Keep the same input and the original
     # trial deadline, but never let a partial answer enter the new conversation.
+    tracked = bool(os.environ.get('ROBOLAB_TRIAL_RECEIPT'))
+    if tracked:
+        if request_role != 'code':
+            raise ValueError('Frozen only permits direct code requests')
+        images = [i for i, block in enumerate(content) if block['type'] == 'image_url']
+        if len(images) != len(FROZEN_CAMERAS) or any(
+                not i or content[i-1].get('text') != f'Current RGB view from {camera}.'
+                for i, camera in zip(images, FROZEN_CAMERAS)):
+            raise ValueError('Frozen requires labeled head, left wrist and right wrist images')
+        from . import frozen_skills
+        from .skill_evidence import put, key
+        view_started=time.perf_counter()
+        system=frozen_skills.prompt(system,request_role)
+        view_seconds=time.perf_counter()-view_started
+        sample=uuid.uuid4().hex
     for attempt in (1, 2):
         if time.time() >= trial_deadline or (cancel is not None and cancel.is_set()):
             raise TimeoutError('CAP-X trial expired or generation cancelled')
         session = 'capx-' + uuid.uuid4().hex
         role_root = Path(root).resolve() / session
         role_root.mkdir(parents=True, exist_ok=False)
+        if tracked:
+            record=dict(request_id=session,attempt=attempt,role=request_role,sample_id=sample,
+                round=frozen_skills.round_number,started_at=time.time(),status='pending',system=system,
+                content_sha256=key(content),trial_id=frozen_skills.active.job['trial_id'],
+                attempt_id=frozen_skills.active.job['attempt_id'],model=args.model,image_count=len(images),
+                feedback_cameras=list(FROZEN_CAMERAS),
+                requested_temperature=temperature,
+                reasoning_effort=args.reasoning_effort,idle_seconds=idle_seconds,deadline=trial_deadline,
+                prompt_view_seconds=view_seconds if attempt==1 else 0)
+            put(role_root/'request.json',record)
+            frozen_skills.active.event('shown',request=session,sha256=key(frozen_skills.active.text))
         rc, payload = run_model_agent(model_config=model_config,
             prompt='', model=args.model, reasoning_effort=args.reasoning_effort,
             workspace=role_root, role_root=role_root, turn=1, session_id=session,
@@ -92,7 +118,10 @@ def query_model_completion(args, messages: list[dict]) -> dict:
             log_path=role_root / 'runtime.log', environment=env,
             completion_contract={'system_prompt': system, 'content': content, 'temperature': temperature,
                                  'trial_deadline': trial_deadline})
-        if not rc or not payload.get('idle_timeout') or attempt == 2:
+        if tracked:
+            put(role_root/'request.json',dict(record,finished_at=time.time(),status=payload.get('terminal_reason'),
+                temperature_applied=payload.get('temperature_applied'),returncode=rc))
+        if not rc or not payload.get('idle_timeout') or payload.get('capx_continuation') or attempt == 2:
             break
         if payload.get('cleanup_confirmed') is False:
             break

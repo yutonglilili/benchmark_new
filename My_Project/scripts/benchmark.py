@@ -230,18 +230,26 @@ def run_capx(config, root, resume):
     services = config['services']
     grasp_servers = [services['contact_graspnet'], *services.get('contact_graspnet_replicas', [])]
 
+    series=bool(config.get('series'))
+    from robolab.benchmark import frozen_trials
+    halted=threading.Event()
     def run_seed(task, seed, gpu, grasp_server):
         task_id = task['task_id']
         key=f'{task_id}/seed_{seed}'
         with guard:
-            if state['tasks'].get(key,{}).get('status')=='complete':
+            if state['tasks'].get(key,{}).get('status') in (('complete','trial_timeout') if series else ('complete',)):
                 # prepare_resume has already validated every completed seed.
                 return
             if key in state['tasks']:raise RuntimeError(f'{key} was interrupted/failed; no silent reset/retry; use a new run')
             out=root/'capx'/task_id/f'seed_{seed}'
-            state['tasks'][key]={'status':'running','gpu':gpu,'output':str(out),'started_at':time.time()};save()
+            state['tasks'][key]={'status':'running','gpu':gpu,'output':str(out),'started_at':time.time()}
+            if series:
+                receipt=frozen_trials.begin(config,root,task_id,seed,state['tasks'][key])
+            save()
         job=(task_id,task['task_file'],task['seed_file'],seed,out)
         seed_env = environment(config, root)
+        if series:
+            seed_env['ROBOLAB_TRIAL_RECEIPT']=receipt
         seed_env['CONTACT_GRASPNET_BASE_URL'] = grasp_server
         rc=pilot._run_job(config['model']['name'],job,gpu,config['model']['endpoints'][0],config['model']['name'],config['services']['config'],[],False,
             model_provider=config['model']['provider'],
@@ -249,6 +257,19 @@ def run_capx(config, root, resume):
             base_environment=seed_env)
         with guard:
             outcome = 'complete' if rc == 0 else ('trial_timeout' if rc == 124 else 'infrastructure_failed')
+            if series:
+                entry=state['tasks'][key]
+                entry.update(returncode=rc)
+                valid,detail=pilot._validate_finished_job(out,out/'pilot.log',seed,config['model']['name'])
+                try:
+                    outcome=frozen_trials.reconcile(config,root,entry,task_id,seed,valid,detail) or 'infrastructure_failed'
+                    if outcome=='infrastructure_failed':
+                        halted.set()
+                except Exception:
+                    entry.update(status='unresolved')
+                    save()
+                    halted.set()
+                    raise
             evidence = out / 'infrastructure-failure.json'
             if evidence.exists():
                 try:
@@ -263,12 +284,17 @@ def run_capx(config, root, resume):
                     pass
             state['tasks'][key].update(status=outcome,returncode=rc,finished_at=time.time());save()
     def consume(gpu, jobs, grasp_server):
-        while not pilot._STOP_REQUESTED.is_set():
+        while not halted.is_set() and not pilot._STOP_REQUESTED.is_set():
             try:
                 task, seed = jobs.get_nowait()
             except queue.Empty:
                 return
-            run_seed(task, seed, gpu, grasp_server)
+            try:
+                run_seed(task, seed, gpu, grasp_server)
+            except BaseException:
+                if series:
+                    halted.set()
+                raise
 
     def dispatch(gpus, jobs):
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(gpus)) as pool:
@@ -278,7 +304,7 @@ def run_capx(config, root, resume):
                 future.result()
 
     def gpu_worker(group):
-        while not pilot._STOP_REQUESTED.is_set():
+        while not halted.is_set() and not pilot._STOP_REQUESTED.is_set():
             try:
                 task = pending.get_nowait()
             except queue.Empty:
@@ -312,11 +338,18 @@ def run_capx(config, root, resume):
         else:
             with concurrent.futures.ThreadPoolExecutor(max_workers=len(groups)) as workers:
                 list(workers.map(gpu_worker, groups))
+    if series:
+        return int(len(state['tasks'])!=len(config['selected_tasks'])*len(config['seeds']['evaluation']) or
+            any(x['status'] not in ('complete','trial_timeout') for x in state['tasks'].values()))
     return int(any(x['status']!='complete' for x in state['tasks'].values()))
 
 
 def validate_resume_config(frozen, current, tool_migration=None):
     """Resume the same experiment while recording an intentional source repair."""
+    if frozen.get('series') or current.get('series'):
+        for field in ('series','source_sha256','task_assets','selected_tasks','frozen_assets'):
+            if frozen.get(field)!=current.get(field):
+                raise ValueError('Strict series resume mismatch: '+field)
     excluded = {'source_sha256', 'config_sha256', 'deployment', 'selected_tasks', 'task_assets'}
     before_tools = frozen.get('execution_tools', {'backend': 'shared-workspace-v1'})
     after_tools = current.get('execution_tools', {'backend': 'shared-workspace-v1'})
@@ -379,6 +412,10 @@ def main(argv=None):
                         help='Allow explicitly isolated concurrent runs to share an API endpoint')
     parser.add_argument('--allow-concurrent-gpu-allocations', action='store_true',
                         help='After disjoint GPU validation, allow concurrent runs despite legacy broad locks')
+    parser.add_argument('--series-manifest',type=Path)
+    parser.add_argument('--evo-skill-library',type=Path)
+    parser.add_argument('--frozen-condition',choices=['none','aspire','ours'])
+    parser.add_argument('--frozen-bundle',type=Path)
     parser.add_argument('--skill-library', type=Path, help='Initial frozen skill directory; required for aspire-transfer')
     parser.add_argument('--ours-fix-source', type=Path, help='Completed ASPIRE Fix source run imported by Ours without Agent initialization')
     parser.add_argument('--phases', nargs='+', choices=['fix', 'evo', 'transfer'],
@@ -398,6 +435,13 @@ def main(argv=None):
         parser.error('Ours imports a completed Fix and runs its full tool-pool protocol; --phases is not an Ours selector')
     config_path=args.config or ROOT/('configs/benchmark/ours_default.yaml' if args.architecture=='ours' else 'configs/benchmark/default.yaml')
     cfg=resolve(config_path,args.architecture,tasks=args.tasks,gpus=args.gpus,mode=args.mode,skill_library=args.skill_library)
+    if args.series_manifest or args.evo_skill_library or args.frozen_condition or args.frozen_bundle:
+        if not args.series_manifest or args.skill_library or args.phases or args.ours_fix_source or 'initial_skills' in cfg:
+            parser.error('Series requires explicit manifest and isolated Fix/Evo inputs')
+        from robolab.benchmark.skill_series import bind
+        from robolab.benchmark.unified import rehash
+        bind(cfg,args.series_manifest,args.output,args.frozen_condition,args.frozen_bundle,args.evo_skill_library)
+        rehash(cfg)
     if args.ours_fix_source:
         if args.architecture != 'ours':
             parser.error('--ours-fix-source belongs to Ours')
@@ -513,6 +557,8 @@ def main(argv=None):
                 env=environment(cfg,root)
                 import tempfile
                 cleanup.callback(setattr, tempfile, 'tempdir', tempfile.tempdir)
+                if cfg.get('series'):
+                    env['ROBOLAB_SERIES_PRIVATE']=str(root/'private_evidence')
                 prepare_storage(env)
                 members=[{'base_url':u,'model':cfg['model']['name']} for u in cfg['model']['endpoints']]
                 listener_path=root/'model-pool-listener.json'

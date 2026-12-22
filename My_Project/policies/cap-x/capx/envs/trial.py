@@ -356,6 +356,20 @@ def _save_turn_and_combined_videos(
 # Visual feedback and image differencing
 # ---------------------------------------------------------------------------
 
+def _append_camera_views(prompt, obs, cameras):
+    """Encode public RGB frames from the same reset/step observation without rendering again."""
+    content = prompt[-1]["content"]
+    for name in cameras:
+        rgb = obs.get(name, {}).get("images", {}).get("rgb")
+        if not isinstance(rgb, np.ndarray) or rgb.ndim != 3 or rgb.shape[-1] != 3 or rgb.dtype != np.uint8:
+            raise ValueError(f"Missing or invalid public RGB frame for {name}")
+        buffer = io.BytesIO()
+        Image.fromarray(rgb).save(buffer, format="PNG")
+        data = base64.b64encode(buffer.getvalue()).decode("ascii")
+        content.append({"type": "text", "text": f"Current RGB view from {name}."})
+        content.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{data}"}})
+
+
 def _capture_initial_visual_feedback(
     env: CodeExecutionEnvBase,
     obs: dict[str, Any],
@@ -371,6 +385,10 @@ def _capture_initial_visual_feedback(
     visual_feedback_imgs: list = []
     visual_feedback_base64_history: list[str] = []
     task_description = ""
+
+    if config.get("feedback_cameras"):
+        _append_camera_views(obs["full_prompt"], obs, config["feedback_cameras"])
+        return visual_feedback_imgs, visual_feedback_base64_history, task_description
 
     use_wrist = config.get("use_wrist_camera", False)
 
@@ -471,7 +489,7 @@ def _describe_initial_scene(
         },
         {"role": "user", "content": user_content},
     ]
-    return _query_model(visual_differencing_args, prompt)["content"]
+    return _query_model(visual_differencing_args, prompt, request_role="visual")["content"]
 
 
 def _get_visual_differencing_feedback(
@@ -528,7 +546,7 @@ def _get_visual_differencing_feedback(
         },
         {"role": "user", "content": user_content},
     ]
-    return _query_model(visual_differencing_args, prompt)["content"]
+    return _query_model(visual_differencing_args, prompt, request_role="visual")["content"]
 
 
 # ---------------------------------------------------------------------------
@@ -604,7 +622,7 @@ def _get_video_differencing_feedback(
         },
         {"role": "user", "content": user_content},
     ]
-    return _query_model(visual_differencing_args, prompt)["content"]
+    return _query_model(visual_differencing_args, prompt, request_role="visual")["content"]
 
 
 # ---------------------------------------------------------------------------
@@ -694,7 +712,7 @@ def _handle_multi_turn_step(
 
     # Capture visual feedback if applicable
     visual_feedback_base64 = None
-    needs_visual = (
+    needs_visual = not config.get("feedback_cameras") and (
         (config["use_visual_feedback"] and args.model in VLM_MODELS)
         or (config["use_img_differencing"] and visual_differencing_args.model in VLM_MODELS)
     )
@@ -744,6 +762,9 @@ def _handle_multi_turn_step(
             obs, complete_multi_turn_prompt, visual_feedback_base64, differencing_feedback,
             is_video_feedback=is_video_feedback,
         )
+
+    if config.get("feedback_cameras"):
+        _append_camera_views(decision_prompt, obs, config["feedback_cameras"])
 
     # Query model
     multiturn_ensemble_entry = None

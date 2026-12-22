@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import queue
+from robolab.benchmark import skill_evidence as evidence
 import shutil
 import socketserver
 import threading
@@ -359,14 +360,38 @@ class AspireCampaign:
         self.skills = self.root / 'skill-library/working'
         self.promotion_lock = threading.Lock()
         self.cancelled = threading.Event()
-        if not self.skills.exists():
+        self.series = config.get('series')
+        self.private = self.root.parent/'private_evidence'
+        self.slot = threading.local()
+        if self.series:
+            _, blank = evidence.template()
+            if config.get('initial_skills') or evidence.version(blank)!=self.series['template']:
+                raise ValueError('Invalid Fix template')
+            if self.series['suite']=='combo' and not config.get('evo_skill_library'):
+                raise ValueError('Missing S')
+        if not self.skills.exists() and not (self.skills.parent/'origin-transaction.json').exists():
             shutil.copytree(Path(config['initial_skills']) if config.get('initial_skills') else PROMPTS / 'skills', self.skills)
             for path in self.skills.rglob('*'):
                 path.chmod((path.stat().st_mode & 0o777) | (0o700 if path.is_dir() else 0o600))
             self.skills.chmod(0o755)
-        if not promotion.pending_promotions(self.root, 'lift2'):
+        if self.series:
+            if not (self.skills.parent/'origin-transaction.json').exists():
+                if evidence.files(self.skills)!=blank:
+                    raise ValueError('Unexpected initial library')
+                promotion.publish_library(self.root)
+        elif not promotion.pending_promotions(self.root, 'lift2'):
             promotion.publish_library(self.root)
         self.seeds = config['seeds']
+
+    def ensure_evo_origin(self):
+        with self.promotion_lock:
+            evidence.prepare_origin(self)
+            if self.series:
+                index = {}
+                if self.config.get('evo_skill_library'):
+                    upstream = Path(self.config['evo_skill_library']).parents[2]
+                    index = evidence.read(upstream/'private_evidence/final-index.json')['index']
+                evidence.put(self.private/'chain/0000.json',dict(version=self.series['origin'],index=index),once=True)
 
     @staticmethod
     def _skill_version(manifest):
@@ -379,6 +404,27 @@ class AspireCampaign:
         # The first recorded input survives a missing or replaced workspace link.
         # Never substitute a newer publication when resuming an existing turn.
         library = self.root / 'skill-library'
+        if self.series:
+            role = workspace.parent.name
+            tid = workspace.parents[2].name
+            receipt = self.private/'bindings'/tid/(role+'.json')
+            if not receipt.exists():
+                ledger = promotion.read_ledger(self.root,'lift2') if role!='fix' else []
+                v = self.series['template'] if role=='fix' else (library/'published').resolve(strict=True).name
+                if role!='fix' and v!=evidence.read(self.private/'chain'/f'{len(ledger):04}.json')['version']:
+                    raise ValueError('Unexpected visible publication')
+                evidence.put(receipt,dict(evidence.meta(self.config,tid),role=role,time=time.time(),
+                    slot=getattr(self.slot,'number',None),version=v,sequence=len(ledger),
+                    origin=self.series['origin'] if role!='fix' else v,
+                    visible=[r['task'] for r in ledger]),once=True)
+            v = evidence.read(receipt)['version']
+            path = library/'versions'/v
+            if evidence.version(evidence.files(path))!=v:
+                raise ValueError('Task binding changed')
+            first = workspace.parent/'turn_001/input-manifest.json'
+            if first.exists() and (evidence.read(first)['skill_version']!=v or self._skill_version(evidence.read(first))!=v):
+                raise ValueError('First-turn snapshot changed')
+            return path
         first = workspace.parent / 'turn_001/input-manifest.json'
         if first.is_file():
             manifest = json.loads(first.read_text())
@@ -399,6 +445,8 @@ class AspireCampaign:
             if ledger:
                 latest = max(ledger, key=lambda row: row['sequence'])
                 promotion.verify_promotion(self.root, suite='lift2', task=latest['task'], stage=latest.get('stage', 'fix'))
+            if self.series and kind=='evo' and not (self.skills.parent/'evo-origin.json').is_file():
+                raise ValueError('Cannot open Evo before origin commit')
             library = self._task_library(workspace)
             prepare_task_agent_workspace(task_file=ROOT / task['task_file'], skill_library=library, workspace=workspace,
                 reference_revision=source_manifest_sha256(self.config))
@@ -442,7 +490,8 @@ class AspireCampaign:
         with self.promotion_lock:
             if promotion.completed_record(self.root, 'lift2', task_id, stage):
                 # Finish is idempotent and fills a ledger write interrupted after record.json.
-                promotion.finish_promotion(self.root, suite='lift2', task=task_id, stage=stage)
+                saved=promotion.finish_promotion(self.root, suite='lift2', task=task_id, stage=stage)
+                evidence.publication(self,saved,before_publish=not (self.skills.parent/'versions'/saved['library_after_sha256']).exists())
                 latest = max(promotion.read_ledger(self.root, 'lift2'), key=lambda row: row['sequence'])
                 promotion.verify_promotion(self.root, suite='lift2', task=latest['task'], stage=latest.get('stage', 'fix'))
                 promotion.publish_library(self.root)
@@ -466,11 +515,16 @@ class AspireCampaign:
             write_json(workspace / '.readonly-evidence.json', {})
             actor = self.actor_type(self.config, self.root / 'actors/coordinator', workspace, 'coordinator')
             actor.cancelled = self.cancelled
-            payload = actor.run('promotion_' + task_id + '_evo', ['skill-promotion.md'], {
+            begin = next(row for _,row in promotion.pending_promotions(self.root,'lift2') if row['task']==task_id)
+            response = self.private/'promotions'/begin['promotion_id']/'response.json'
+            payload = evidence.read(response) if self.series and response.exists() else actor.run('promotion_' + task_id + '_evo', ['skill-promotion.md'], {
                 'findings': f'inputs/{task_id}/{stage}/{report_name}', 'findings_source': source,
                 'final_code': f'inputs/{task_id}/{stage}/{code_name}', 'skills': 'working'})
+            if self.series:
+                evidence.put(response,payload,once=True)
             record = promotion.finish_promotion(self.root, suite='lift2', task=task_id, stage=stage,
                                                 reason=payload.get('result') or 'Actor reported no reusable change')
+            evidence.publication(self,record)
             promotion.verify_promotion(self.root, suite='lift2', task=task_id, stage=stage)
             write_json(self.root / 'actors/coordinator' / (task_id + '-' + stage + '-source.json'), {'findings_source': source, 'promotion_id': record['promotion_id']})
             promotion.publish_library(self.root)
@@ -601,6 +655,17 @@ class AspireCampaign:
                     delivery['candidate_A_source'] = 'frozen_fix'
                     delivery['submitted_A_matches_fix'] = (
                         (workspace / 'outputs' / name / 'candidate_A/code.py').read_bytes() == fix.read_bytes())
+                if self.series:
+                    delivery['identities'] = {}
+                    for k, code in codes.items():
+                        submitted = code
+                        if generation == 0 and k == 'candidate_A':
+                            # Preserve the Actor's original imports even when A is replaced.
+                            submitted = freeze(workspace/'outputs'/name/k/'code.py',
+                                task_root/'evo'/name/'submitted_A/code.py',
+                                snapshot=task_root/'evo'/name/'workspace')
+                        delivery['identities'][k] = dict(submitted=evidence.program(self.private, submitted),
+                                                         evaluated=evidence.program(self.private, code))
                 write_json(task_root / 'evo' / name / 'candidate-delivery.json', delivery)
                 if not codes:
                     raise RuntimeError('Evo generation delivered no candidates')
@@ -628,6 +693,11 @@ class AspireCampaign:
             selected, selection = select_evo(generations, fix, successful_candidate=successful_candidate,
                 use_best_completed=failed_generation is not None)
             selection.update(search_state)
+            if self.series:
+                selected_id=evidence.program(self.private,selected)
+                fix_id=evidence.program(self.private,fix)
+                selection.update(selected_program_id=selected_id,fix_program_id=fix_id,
+                    selected_code_is_fix=selected_id==fix_id)
             final = freeze(selected, task_root / 'evo/evosearch_best_code.py')
             supply_program(final, workspace / 'inputs/evosearch_best_code.py', workspace)
             payload = service.run_stage(actor, 'final_diagnosis', ['evosearch/prompts/iterate.md'], {
@@ -689,6 +759,12 @@ class AspireCampaign:
             if record_path.exists():
                 record = json.loads(record_path.read_text())
                 promotion.finish_promotion(self.root, suite='lift2', task=record['task'], stage=record.get('stage', 'fix'))
+        ledger = sorted(promotion.read_ledger(self.root,'lift2'),key=lambda r:r['sequence'])
+        if self.series and ledger:
+            for record in ledger:
+                evidence.publication(self,record,before_publish=not (self.skills.parent/'versions'/record['library_after_sha256']).exists())
+            if not promotion.pending_promotions(self.root,'lift2') and evidence.version(evidence.files(self.skills))!=ledger[-1]['library_after_sha256']:
+                raise ValueError('Working library diverged')
         for _, record in promotion.pending_promotions(self.root, 'lift2'):
             task = next(task for task in tasks if task['task_id'] == record['task'])
             if record.get('stage') != 'evo':
@@ -696,7 +772,10 @@ class AspireCampaign:
             directory = self.root / 'tasks' / task['task_id'] / 'evo'
             summary = json.loads((directory / 'actor-summary.json').read_text())['result']
             self.promote(task, summary, directory / 'evosearch_best_code.py')
-        promotion.publish_library(self.root)
+        if not self.series or ledger or (self.skills.parent/'evo-origin.json').exists():
+            if self.series and not promotion.read_ledger(self.root,'lift2') and evidence.version(evidence.files(self.skills))!=self.series['origin']:
+                raise ValueError('Evo library drift')
+            promotion.publish_library(self.root)
         runtime = self.config['runtime']
         slots = [worker_gpu_ids(runtime, group) for group in runtime['gpu_groups']]
         state_path = self.root / 'state.json'
@@ -716,6 +795,13 @@ class AspireCampaign:
                 if unfinished:
                     print(f"ASPIRE Evo blocked by incomplete Fix tasks: {unfinished}", flush=True)
                     break
+                if self.series:
+                    source = self.root.parent
+                    if (source/'import_manifest.json').exists():
+                        source = Path(evidence.read(source/'import_manifest.json')['source_run'])
+                    evidence.put(self.private/'fixes.json',evidence.verify_fixes(source,self.config),once=True)
+                if self.series or self.config.get('evo_skill_library'):
+                    self.ensure_evo_origin()
             pending = queue.Queue()
             for task in tasks:
                 if task['task_id'] not in scheduled: continue
@@ -724,6 +810,7 @@ class AspireCampaign:
                 if phase == 'evo' and status.get('fix') != 'complete': continue
                 pending.put(task)
             def worker(slot):
+                self.slot.number = slots.index(slot)
                 while not self.cancelled.is_set():
                     # The logical slot remains present. A failed physical GPU
                     # service is actively recovered instead of waiting forever.
@@ -756,6 +843,9 @@ class AspireCampaign:
                                 if phase == 'evo' else ())
                         executor.cancelled = self.cancelled
                         getattr(self, phase)(task, executor)
+                        if self.series and phase=='evo':
+                            from robolab.benchmark.series_audit import check_task
+                            check_task(self.root.parent, self.config, task['task_id'])
                         task_root = self.root / 'tasks' / task['task_id']
                         summary_path = task_root / {'fix': 'development/fix-development.json',
                             'evo': 'heldout/iter_summary.json', 'transfer': 'evaluation/iter_summary.json'}[phase]
@@ -771,6 +861,8 @@ class AspireCampaign:
                         with guard: row[phase] = 'complete' if complete else 'partial'
                     except Exception as error:
                         infrastructure_error = isinstance(error, (MpsResourceUnavailable, MpsClientTerminationError))
+                        if self.series and not infrastructure_error:
+                            self.cancelled.set()
                         with guard:
                             row[phase] = ('interrupted' if self.cancelled.is_set() else
                                           'infrastructure_blocked' if infrastructure_error else 'failed')

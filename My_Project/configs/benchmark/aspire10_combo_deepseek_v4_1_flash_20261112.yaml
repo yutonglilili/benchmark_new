@@ -1,6 +1,6 @@
 schema_version: 1
 tasks: configs/benchmark/combo_tasks.yaml
-# Pass --skill-library explicitly for transfer from a clean single-skill run.
+# Series binds single-skill S via --evo-skill-library only after all Fix tasks.
 runtime:
   gpu_groups:
   - [6]

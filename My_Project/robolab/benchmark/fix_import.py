@@ -178,6 +178,11 @@ def prepare_fix(source, output, config):
     path = output / "import_manifest.json"
     selected = [t["task_id"] for t in config["selected_tasks"]]
     old = read_json(source / "resolved.json")
+    if config.get('series'):
+        from .skill_evidence import verify_fixes
+        if any(old.get('series',{}).get(k)!=config['series'].get(k) for k in ('suite','schema_version','protocol','template')) or old['task_assets'] != config['task_assets'] or old['seeds'] != config['seeds']:
+            raise ValueError('Incompatible series Fix import')
+        verify_fixes(source, config)
     if path.exists():
         value = read_json(path)
         if (
@@ -237,6 +242,11 @@ def prepare_fix(source, output, config):
         origin = source / "aspire/tasks" / source_tid / "development"
         destination = output / "imported/tasks" / tid
         copy(origin / "fix_code.py", destination / "fix_code.py")
+        if config.get('series'):
+            for name in ('fix_code.py.context.json','fix-development.json'):
+                copy(origin/name,destination/name)
+            entries[tid] = dict(code=str((destination/'fix_code.py').relative_to(output)),findings=None)
+            continue
         if not independent:
             copy(origin / "findings.md", destination / "findings.md")
         tree = ast.parse((destination / "fix_code.py").read_text())

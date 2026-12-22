@@ -21,6 +21,14 @@ def prepare_resume(config, root, state, validate):
         if Path(record['output']).resolve() != out.resolve():
             raise RuntimeError(f'resume output path mismatch: {key}')
         valid, detail = validate(out, out/'pilot.log', int(seed_name.removeprefix('seed_')))
+        if config.get('series'):
+            from .frozen_trials import reconcile
+            outcome=reconcile(config,root,record,task,int(seed_name[5:]),valid,detail)
+            if outcome:
+                record.update(status=outcome)
+                continue
+            if record['status'] not in ('running','infrastructure_failed'):
+                raise RuntimeError(f'Missing terminal evidence: {key}')
         if record['status'] == 'complete':
             if not valid:
                 raise RuntimeError(f'resume evidence invalid: {key}: {detail}')

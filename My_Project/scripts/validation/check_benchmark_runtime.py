@@ -874,6 +874,47 @@ class RuntimeChecks(unittest.TestCase):
                 self.assertEqual(result['terminal_status'], expected)
                 self.assertEqual(now[0], {'stream':300, 'silent':200, 'trial':250}[mode])
 
+    def test_capx_continue_truncated_turn(self):
+        from robolab.benchmark import codex_cli_agent as cli
+        import time
+        failure = "failed: Incomplete response returned, reason: max_output_tokens"
+        for prefix, status in [('abc', 'completed'), ('', 'completed'), ('abc', failure)]:
+            with self.subTest(prefix=prefix, status=status), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                session = SimpleNamespace(thread_id='same', environment={})
+                def response(turn, text, terminal):
+                    return dict(turn=turn, text=text, terminal_status=terminal,
+                                shutdown=dict(terminal_seen=True, unsettled=False),
+                                usage_reported=True, usage=dict(output_tokens=12))
+                session.turn = Mock(side_effect=[response('a', prefix, failure),
+                                                 response('b', 'def', status)])
+                with patch.object(cli, '_SESSION_REGISTRY', {}), patch.object(
+                        cli, '_prepare_private_codex_home', return_value=root), patch.object(
+                        cli, '_CodexAppServerSession', return_value=session) as factory:
+                    rc, data = cli.run_codex_cli_agent(
+                        prompt='', model='test', reasoning_effort='low', workspace=root,
+                        response_path=root/'response.json', log_path=root/'runtime.log',
+                        timeout_seconds=60, deadline_at=time.time()+30, max_output_tokens=20,
+                        enforce_output_budget=False, max_transient_attempts=1,
+                        input_items=[dict(type='text', text='original request')],
+                        environment={'BENCHMARK_COMPLETION_CONTRACT':'1'})
+                factory.assert_called_once()
+                self.assertEqual(session.turn.call_count, 2)
+                follow = session.turn.call_args_list[1]
+                self.assertNotIn('input_items', follow.kwargs)
+                self.assertNotIn('original request', follow.args[0])
+                self.assertLessEqual(follow.kwargs['timeout'], 30)
+                self.assertEqual(data['capx_continuation']['thread_id'], 'same')
+                self.assertEqual(data['usage_known']['output_tokens'], 24)
+                self.assertEqual(bool(rc), status != 'completed')
+                if not rc:
+                    self.assertEqual(data['result'], prefix + 'def')
+        session.turn.reset_mock()
+        self.assertIsNone(cli._continue_capx_turn(session, response('a','',failure), 0, None, {}))
+        self.assertIsNone(cli._continue_capx_turn(session, response('a','','completed'),
+                                                time.monotonic()+60, None, {}))
+        session.turn.assert_not_called()
+
     def test_capx_idle_retry_preserves_trial_deadline(self):
         from robolab.benchmark.model_completion import query_model_completion
         args = SimpleNamespace(server_url='http://localhost', max_tokens=20480,
@@ -881,7 +922,8 @@ class RuntimeChecks(unittest.TestCase):
         messages = [dict(role='system', content='test'), dict(role='user', content='test')]
         idle = (1, dict(terminal_reason='timeout', idle_timeout=True, result='idle'))
         with TemporaryDirectory() as tmp, patch.dict(os.environ, dict(CAPX_MODEL_ROOT=tmp), clear=True):
-            for reason, count in [(idle, 2), ((1, dict(terminal_reason='timeout', result='expired')), 1)]:
+            continued = (1, dict(idle[1], capx_continuation={'second_turn': 'b'}))
+            for reason, count in [(idle, 2), (continued, 1), ((1, dict(terminal_reason='timeout', result='expired')), 1)]:
                 with patch('robolab.benchmark.model_completion.run_model_agent', return_value=reason) as run:
                     with self.assertRaises(TimeoutError):
                         query_model_completion(args, messages)
@@ -955,12 +997,25 @@ class RuntimeChecks(unittest.TestCase):
         with TemporaryDirectory() as directory, patch.dict(
                 os.environ, **stale, CAPX_TRIAL_TIMEOUT_SECONDS='3600', QWEN_MAX_TOKENS='1',
                 CAPX_MODEL_REQUEST_TIMEOUT_SECONDS='7'):
-            for path in [presets / 'default.yaml', *presets.glob('capx*.yaml')]:
+            for path in [presets / 'default.yaml', presets / 'frozen_eval.yaml', *presets.glob('capx*.yaml')]:
                 with self.subTest(path=path.name):
                     config = resolve(path, 'capx')
-                    self.assertEqual(config['capx']['trial_timeout_seconds'], 1800)
+                    expected = 3600 if 'combo' in path.name or 'frozen' in path.name else 1800
+                    if 'frozen' in path.name:
+                        self.assertEqual(config['seeds'], dict(development=[], validation=[], evaluation=list(range(25, 49))))
+                        self.assertEqual(len(config['selected_tasks']), 30)
+                    self.assertEqual(config['capx']['trial_timeout_seconds'], expected)
                     env = environment(config, Path(directory))
-                    self.assertEqual(env['CAPX_TRIAL_TIMEOUT_SECONDS'], '1800')
+                    self.assertEqual(env['CAPX_TRIAL_TIMEOUT_SECONDS'], str(expected))
+                    frozen = 'frozen' in path.name
+                    self.assertEqual(config['capx']['parallel_samples'], 1 if frozen else 9)
+                    self.assertIs(config['capx']['synthesis'], not frozen)
+                    self.assertIs(config['capx']['image_differencing'], not frozen)
+                    self.assertIs(config['capx']['visual_feedback'], frozen)
+                    self.assertEqual(env['CAPX_IMAGE_MODE'], 'direct' if frozen else 'difference')
+                    self.assertEqual(env['CAPX_FEEDBACK_CAMERAS'],
+                                     'head_camera,left_wrist_camera,right_wrist_camera' if frozen else '')
+                    self.assertEqual(env['ENSEMBLE_MODE'], 'off' if frozen else 'single')
                     self.assertEqual(env['CAPX_BOUNDED_ROUNDS'], '1')
                     self.assertEqual(env['CAPX_MAX_TRIAL_ATTEMPTS'], '1')
                     self.assertEqual(env['CAPX_MAX_CODE_ROUNDS'], '10')
@@ -969,6 +1024,40 @@ class RuntimeChecks(unittest.TestCase):
                     self.assertFalse(stale.keys() & env.keys())
                     self.assertEqual(int(env['QWEN_MAX_TOKENS']), config['model']['max_tokens'])
                     self.assertEqual(env['ROBOLAB_EVAL_PYTHON'], config['deployment']['python'])
+
+    def test_capx_worker_trial_budget(self):
+        from robolab.benchmark.unified import capx_protocol, environment, resolve
+        from scripts.capx import run_capx_qwen_pilot_parallel as pilot
+        presets = ROOT / 'configs/benchmark'
+        with TemporaryDirectory() as tmp:
+            for path, expected in ((presets/'default.yaml', 1800),
+                                   (next(presets.glob('capx_combo*.yaml')), 3600),
+                                   (presets/'frozen_eval.yaml', 3600)):
+                cfg = resolve(path, 'capx')
+                task = cfg['selected_tasks'][0]
+                self.assertEqual(capx_protocol(task['task_file'])['trial_timeout_seconds'], expected)
+                seed = cfg['seeds']['evaluation'][-1]
+                job = (task['task_id'], task['task_file'], task['seed_file'], seed, Path(tmp))
+                env = environment(cfg, Path(tmp))
+                env.update(CAPX_TRIAL_TIMEOUT_SECONDS='900', CAPX_MAX_TRIAL_ATTEMPTS='3', ENSEMBLE_MODE='multi', CAPX_IMAGE_MODE='stale',
+                           CAPX_FEEDBACK_CAMERAS='head_camera')
+                with patch.object(pilot, 'gpu_environment', side_effect=lambda e, gpu: e), \
+                        patch.object(pilot.subprocess, 'Popen', side_effect=InterruptedError) as launch:
+                    with self.assertRaises(InterruptedError):
+                        pilot._run_job('test', job, 0, None, None, 'services.yaml', [], False,
+                                       base_environment=env)
+                child = launch.call_args.kwargs['env']
+                self.assertEqual(child['ENSEMBLE_MODE'], 'off' if 'frozen' in path.name else 'single')
+                self.assertEqual(child['CAPX_IMAGE_MODE'], 'direct' if 'frozen' in path.name else 'difference')
+                self.assertEqual(child['CAPX_FEEDBACK_CAMERAS'],
+                                 'head_camera,left_wrist_camera,right_wrist_camera' if 'frozen' in path.name else '')
+                self.assertEqual(child['CAPX_TRIAL_TIMEOUT_SECONDS'], str(expected))
+                self.assertEqual(child['CAPX_MODEL_REQUEST_TIMEOUT_SECONDS'], '200')
+                self.assertEqual(child['CAPX_MAX_CODE_ROUNDS'], '10')
+                self.assertEqual(child['TOTAL_TRIALS'], '1')
+                self.assertEqual(child['MAX_TRIAL_ATTEMPTS'], '1')
+                self.assertEqual(child['SEED_ID'], str(seed))
+                self.assertEqual(env['CAPX_TRIAL_TIMEOUT_SECONDS'], '900')
 
     def test_capx_stable_success_stops_remaining_policy_queries(self):
         from robolab.benchmark.policy_execution import PolicyProcess, _encode
@@ -1114,6 +1203,9 @@ class RuntimeChecks(unittest.TestCase):
             b.get_video_frames_by_camera()
             self.assertEqual(b._camera_rgb.call_count, count)
             b._camera_rgb.reset_mock()
+
+
+from scripts.validation.check_skill_series import SeriesChecks  # noqa: E402,F401
 
 
 if __name__ == '__main__':

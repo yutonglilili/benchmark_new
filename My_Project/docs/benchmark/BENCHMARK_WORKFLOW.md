@@ -106,7 +106,7 @@ WorldState 将同一 USD 快照中各 Boundable 的局部边界逐个转到刚�
 
 ASPIRE 默认从只有标题的技能文件开始。Fix 和 Evo 只获得记录格式说明，Evo 另有开发回放接口说明。操作经验由本轮开发结果产生，经 Coordinator 晋升后才写入技能库。独立 Fix 仅关闭晋升，仍可读取传入的库。
 
-[组合任务 25–34 预设](../../configs/benchmark/aspire10_combo_deepseek_v4_1_flash_20261112.yaml)已移除旧冻结库路径。默认空库，进行单技能迁移时显式传入 `--skill-library <新单技能输出目录>/aspire/skill-library/frozen`。检查 `resolved.json` 中的初始哈希与首轮 `input-manifest.json`。2026-12-20 的单技能结果及其派生组合实验含预置经验。无先验实验应使用新的输出目录，重新生成 Fix，避免复用旧会话、代码或库。
+[组合任务预设](../../configs/benchmark/aspire10_combo_deepseek_v4_1_flash_20261112.yaml)在[正式系列入口](ASPIRE_FROZEN_RUNBOOK.md)中只在全体 Fix 完成后通过 `--evo-skill-library` 继承单技能终库。历史命令的 `--skill-library` 会影响 Fix，正式系列禁止传入。
 
 三个任务并行，每任务四个 worker。每版代码在每个 seed 上有 600 秒仿真时间和 600 秒活动执行墙钟预算，先到者生效。使用已发布的新版地图。
 
@@ -187,23 +187,27 @@ CAP-X 的每个候选使用独立的 Codex app-server。子进程的 Tokio 和 R
 
 ### 计时和结果核对
 
-[统一配置](../../configs/benchmark/default.yaml)的 `capx` 段是所有正式任务唯一的 trial 配置。单技能、组合技能与后续任务均为 **1800 秒墙钟时间**。部署预设负责选择任务、模型与硬件，不能按任务修改时限。旧预设文件名中的 `_3600`、`_2700` 仅供历史脚本定位文件，当前预算以解析后的 `capx.trial_timeout_seconds` 为准。每任务 4 个 worker。
+[统一配置](../../configs/benchmark/default.yaml)的 `capx` 段是所有正式任务唯一的 trial 配置。单技能使用 1800 秒，组合技能和 [Frozen 三组 CaP-X 对照](ASPIRE_FROZEN_RUNBOOK.md) 均使用 3600 秒墙钟时间。Frozen 每题固定使用全部 24 个 evaluation seed（25–48）。部署预设负责选择任务、模型与硬件，不能按任务修改时限。旧预设文件名中的 `_3600`、`_2700` 仅供历史脚本定位文件，当前预算以解析后的 `capx.trial_timeout_seconds` 为准。每任务 4 个 worker。
 
-正式入口将本次解析的协议传给每个 worker，子进程不会再次读取默认配置覆盖它。启动时清除旧回放路径、分轮截止时间、旧实例列表和输出路径，并从当前配置设置种子、模型参数、执行环境和录像开关。
+使用 Codex CLI + DeepSeek 时，[Codex 适配器](../../robolab/benchmark/codex_runtime.py)未向模型提交温度，回执为 `temperature_applied=false`。单技能和组合技能的九候选将相同输入独立发送九次。候选标签 0.1 至 0.9 和合成标签 0.2 仅表示 CaP-X 声明的参数。Frozen 单次生成声明 1.0，三组均使用服务端默认采样设置。
+
+正式入口解析任务类型，worker 启动器按当前任务文件绑定同一套计时参数。启动时清除旧回放路径、分轮截止时间、旧实例列表和输出路径，并从当前配置设置种子、模型参数、执行环境和录像开关。
 
 每次公开工具返回时，CAP-X 检查仿真器已缓存的终止标志。若已通过稳定判定且任务成功，立即结束隔离程序并进入结算，防止程序捕获运动禁用异常后继续调用查询工具直至超时。单次运动返回 True 不能触发这条路径。
 
-按 trial 统计轮数时，使用 `timing/execution.jsonl` 的 `generation_start` 和 `code_start`，并与 `bounded_rounds.json` 的轮次列表和 `execution_started_at` 核对。九候选及合成属于一轮推理，返回 FINISH 或生成超时的轮次没有代码执行。
+按 trial 统计轮数时，使用 `timing/execution.jsonl` 的 `generation_start` 和 `code_start`，并与 `bounded_rounds.json` 的轮次列表和 `execution_started_at` 核对。单技能和组合技能的九候选及合成属于一轮推理。Frozen 三组使用 `capx.frozen`，每轮将头部、左腕和右腕三张当前 RGB 图像一起输入并生成一次，关闭合成与图像差分。返回 FINISH 或生成超时的轮次没有代码执行。
 
 在运行目录的 `capx/<任务编号>/` 下可以核对实际生效值。
 
-- `seed_N/stage-status.json` 记录 reset 后的起算时间和截止时间。正常结束时状态变为 `finished`。子进程处理总时限到期后标记 `timed_out`，随后保存结果。若进程在截止时仍卡在调用中，父进程可直接终止它并写入 `infrastructure-failure.json`。`seed_N/trial-progress.json` 记录最近一次代码提交、改写及结束计数。
+- `seed_N/stage-status.json` 记录 reset 后的起算时间和截止时间。正常结束时状态变为 `finished`。子进程处理总时限到期后标记 `timed_out`，随后保存结果。若子进程超过截止时间 15 秒仍未完成收尾且状态仍为 running，父进程会终止它并写入 `infrastructure-failure.json`。`seed_N/trial-progress.json` 记录最近一次代码提交、改写及结束计数。
 - `<模型>/seed_N/bounded_rounds.json` 记录分轮执行、实际仿真步数和终止条件。当前单技能配置中 `simulation_step_limit` 和 `execution_seconds` 均为 `null`，`termination_terms` 仅含 `success`。
 - 同目录的 `benchmark_results.json` 中，`benchmark_seed.seed_scene` 应与 `env_cfg.json` 的场景路径一致，`instance_id` 应等于 N。启动器和恢复流程只验收当前模型当前 seed 的单个 trial。`capx-state.json` 的 `complete` 表示评测已产出结果，`execution_success` 表示代码执行成功，任务是否达标看 `task_completed`。具体标准见[任务指令、资产与成功判定](TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md)。
 
-[执行循环](../../policies/cap-x/capx/envs/bounded_trial.py)在 reset 完成后启动计时。每个 trial 一次尝试、同一场景、最多 10 轮。九候选生成、合成、代码执行、稳定等待、视觉反馈和改写共同消耗这 1800 秒。单次模型请求允许连续静默 200 秒。每轮没有独立代码执行时限，也没有累计仿真秒数或步数限制。成功、明确结束、轮次用尽或总时限到达均会结束 trial，单轮代码可能耗尽剩余时间。
+[执行循环](../../policies/cap-x/capx/envs/bounded_trial.py)在 reset 完成后启动计时。每个 trial 一次尝试、同一场景、最多 10 轮。代码生成、启用时的候选合成、代码执行、稳定等待、视觉反馈和改写共同消耗对应 trial 的总预算。单次模型请求允许连续静默 200 秒。每轮没有独立代码执行时限，也没有累计仿真秒数或步数限制。成功、明确结束、轮次用尽或总时限到达均会结束 trial，单轮代码可能耗尽剩余时间。
 
-[模型请求](../../robolab/benchmark/model_completion.py)使用 `capx.model_request_seconds` 控制连续静默时间。视觉反馈、每个并行候选和最终合成各自计时。排队和本地初始化消耗 trial 总时间。Codex CLI 从模型 turn 启动后计时，收到推理增量、正文增量、有效输出计数增长或对应消息开始与完成事件时刷新。Harness 从准入后计时，收到推理或正文增量时刷新。连接保活不刷新计时。只要流持续有进展，单次生成可以超过 200 秒，仍受原 trial 截止时间限制。服务端未对外发送的内部推理无法被客户端观测。
+[模型请求](../../robolab/benchmark/model_completion.py)使用 `capx.model_request_seconds` 控制连续静默时间。单技能和组合技能的视觉差分、并行候选、最终合成各自计时。Frozen 在同一请求内发送图像和生成代码。排队和本地初始化消耗 trial 总时间。Codex CLI 从模型 turn 启动后计时，收到推理增量、正文增量、有效输出计数增长或对应消息开始与完成事件时刷新。Harness 从准入后计时，收到推理或正文增量时刷新。连接保活不刷新计时。只要流持续有进展，单次生成可以超过 200 秒，仍受原 trial 截止时间限制。服务端未对外发送的内部推理无法被客户端观测。
+
+Codex 返回 `max_output_tokens` 截断且原会话仍可用时，在同一线程续写一次，沿用原截止时间。续写失败不会重新提交整条请求。两次输出的用量合并记入原生调用。
 
 连续静默满 200 秒时中断当前请求。清理后如 trial 有剩余时间且未取消，使用新会话和相同输入重发该条请求一次。不会重置场景、重跑已完成的候选、延长 trial 或将半截回答交给执行器。每次请求单独保留审计记录。第二次仍静默时，该请求按超时处理。Codex 的 `response.json` 中 `idle_timeout` 标记静默超时，`progress` 记录启动、首次推理、首次正文、最后活动及中断时间中实际观测到的项目。旧运行的 200 秒为固定请求上限，统计时应区分两种配置。
 

@@ -266,7 +266,7 @@ def _completions_to_responses_convert_prompt(prompt: list[dict]) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 
-def query_model(args: "LaunchArgs | ModelQueryArgs", prompt: list[dict]) -> str:
+def query_model(args: "LaunchArgs | ModelQueryArgs", prompt: list[dict], *, request_role="code") -> str:
     """Query vLLM server for code generation.
 
     Args:
@@ -278,7 +278,7 @@ def query_model(args: "LaunchArgs | ModelQueryArgs", prompt: list[dict]) -> str:
 
     if os.getenv("CAPX_AGENT_PROVIDER") in {"deepseek_harness", "codex_cli"}:
         from robolab.benchmark.model_completion import query_model_completion
-        return query_model_completion(args, prompt)
+        return query_model_completion(args, prompt, request_role=request_role)
 
     # Route OpenRouter models to the OpenRouter proxy server
     if is_openrouter_model(args.model):
@@ -594,7 +594,7 @@ def query_model_ensemble(
             reasoning_effort=getattr(args, "reasoning_effort", "low"),
         )
         try:
-            result = query_model(query_args, copy.deepcopy(prompt))
+            result = query_model(query_args, copy.deepcopy(prompt), request_role="candidate")
             return {"model": model, "temp": temp, "content": result["content"], "ok": True}
         except Exception as e:
             error_msg = str(e)
@@ -707,7 +707,7 @@ def query_model_ensemble(
         max_tokens=args.max_tokens,
         query_phase="synthesis",
     )
-    final = query_model(synth_args, synthesis_prompt)
+    final = query_model(synth_args, synthesis_prompt, request_role="synthesis")
 
     # Build text content for saving
     candidates_txt = "\n\n".join(
@@ -763,7 +763,7 @@ def query_single_model_ensemble(
             cancel_event=collection_stop,
         )
         try:
-            result = query_model(query_args, copy.deepcopy(prompt))
+            result = query_model(query_args, copy.deepcopy(prompt), request_role="candidate")
             return {"model": model, "temp": temp, "content": result["content"], "ok": True,
                     "usage": result.get("usage"), "finish_reason": result.get("finish_reason"),
                     "elapsed_seconds": result.get("elapsed_seconds")}
@@ -893,7 +893,7 @@ def query_single_model_ensemble(
         max_tokens=args.max_tokens,
         query_phase="synthesis",
     )
-    final = query_model(synth_args, synthesis_prompt)
+    final = query_model(synth_args, synthesis_prompt, request_role="synthesis")
 
     # Build text content for saving
     candidates_txt = "\n\n".join(

@@ -909,15 +909,52 @@ class TrialExecutor:
         if context_path.exists():
             identity['execution_context'] = json.loads(context_path.read_text())
         output.mkdir(parents=True, exist_ok=True)
+        if self.config.get('series'):
+            from robolab.benchmark import skill_evidence as ev
+            root = next(r for r in output.parents if r.name=='aspire').parent
+            private = root/'private_evidence'
+            pid = ev.program(private,code)
+            identity.update(ev.meta(self.config,self.task['task_id']),program_id=pid,
+                submission=output.parent.name,location=str(output.relative_to(root)))
         manifest = output / "manifest.json"
         result = output / "trial-result.json"
         if manifest.exists() and json.loads(manifest.read_text()) != identity:
             raise ValueError(f"Trial code/config/seed identity changed: {output}")
+        if self.config.get('series') and manifest.exists() and not result.exists():
+            completed=[p for p in (output/'attempts').glob('*/execution-result.json')
+                       if json.loads(p.read_text()).get('status')=='complete']
+            if len(completed)>1:
+                raise ValueError('Multiple completed attempts')
+            if completed:
+                write_json(result,json.loads(completed[0].read_text()))
+            else:
+                # A host may have committed the private trial before the native result pointer.
+                rows=[p for p in (private/'trials'/ev.key(identity)).glob('*/trial.json') if ev.read(p)['selected_attempt']]
+                if len(rows)>1:
+                    raise ValueError('Ambiguous selected attempt')
+                if rows:
+                    prior=ev.read(rows[0])
+                    ev.verify_trial(private,prior)
+                    recovered=dict(prior['result'],evidence_ref=str(rows[0].relative_to(private)),evidence_sha256=ev.digest(rows[0]))
+                    write_json(root/prior['result_ref'],recovered)
+                    write_json(result,recovered)
+                elif any((output/'attempts').glob('*/oracle/run/benchmark_results.json')):
+                    raise ValueError(f'Native outcome without a matching receipt, refusing replay: {output}')
         if result.exists() and not manifest.exists():
             raise ValueError(f"Trial result has no code/config/seed identity: {output}")
         if result.exists():
             prior = json.loads(result.read_text())
             if prior["status"] == "complete":
+                if self.config.get('series'):
+                    evidence=private/prior['evidence_ref']
+                    if ev.digest(evidence)!=prior['evidence_sha256']:
+                        raise ValueError('Trial receipt changed')
+                    receipt=ev.read(evidence)
+                    if receipt["trial_id"] != ev.key(identity) or not receipt["selected_attempt"]:
+                        raise ValueError('Cached trial belongs to another submission')
+                    if receipt["result"] != {k:v for k,v in prior.items() if k not in ("evidence_ref","evidence_sha256")}:
+                        raise ValueError('Cached trial result differs from its receipt')
+                    ev.verify_trial(private,receipt)
                 if _has_stage_progress(self.task) and 'progress' not in prior:
                     raise ValueError(f'Completed combination-task trial has no progress: {result}')
                 return prior
@@ -928,6 +965,10 @@ class TrialExecutor:
         attempts.mkdir(exist_ok=True)
         attempt = attempts / f"{len(list(attempts.iterdir())) + 1:03d}"
         attempt.mkdir()
+        if self.config.get('series'):
+            marker=ev.begin_trial(private,dict(identity,trial_id=ev.key(identity),attempt_id=attempt.name,
+                program_ids=[pid],result_ref=str(attempt.relative_to(root)/'execution-result.json')))
+            ev.put(attempt/'private-job.json',dict(path=str(marker.parent)))
         base = attempt / "run"
         command = self._command(code, seed, base, phase, media)
         if diagnostic:
@@ -967,6 +1008,10 @@ class TrialExecutor:
                     seal_interrupted_agent_evidence(evidence)
         row['execution_wall_seconds'] = time.monotonic() - started
         row['finished_at'] = time.time()
+        if self.config.get('series'):
+            trial_path=marker.parent/'trial.json'
+            ev.trial_record(marker.parent,row,row['status']=='complete')
+            row.update(evidence_ref=str(trial_path.relative_to(private)),evidence_sha256=ev.digest(trial_path))
         write_json(attempt / 'execution-result.json', row)
         write_json(result, row)
         return row

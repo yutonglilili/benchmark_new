@@ -3,11 +3,10 @@ tasks: configs/benchmark/single_skill_tasks.yaml
 runtime:
   gpu_groups:
   - [1]
-  - [4]
+  - [3]
   - [6]
-  - [7]
-  # GPUs 0, 2, 3 and 5 are occupied by resident services or other jobs.
-  reserved_gpu_ids: [0, 2, 3, 5]
+  - [5]
+  reserved_gpu_ids: [0, 2, 4, 7]
   workers_per_task: 4
   evaluation_mode: fast
   record_video: true

@@ -1,5 +1,6 @@
 schema_version: 1
 tasks: configs/benchmark/frozen_tasks.yaml
+# All three CaP-X conditions inherit the 3600 s combination budget from default.yaml.
 runtime:
   gpu_groups:
   - [0]
@@ -37,11 +38,3 @@ aspire:
   generations: 5
   agent_timeout_seconds: null
   request_timeout_seconds: null
-capx:
-  model_request_seconds: 200  # Silence since submission or last model progress, not total generation time
-  trial_timeout_seconds: 1800
-  max_rounds: 10
-  trial_attempts: 1
-  parallel_samples: 9
-  synthesis: true
-  image_differencing: true

@@ -34,6 +34,12 @@ def _reap_stalled_process(process) -> None:
         _ACTIVE_PROCESSES.discard(process)
 
 
+def _watchdog_stalled(status, now):
+    deadline = status.get("deadline")
+    return (status.get("status") == "running" and deadline is not None
+            and now > float(deadline) + 15.0)
+
+
 def _kill_stalled_process(process, output_dir, status) -> int:
     # Persist the diagnosis BEFORE touching a possibly uninterruptible process.
     failure = {"reason": "trial watchdog expired before native process unwound", "stage": status,
@@ -178,6 +184,13 @@ def _validate_finished_job(
                 or result["trial_count"] != 1 or len(tasks) != 1):
             return False, f"{result_path}: mismatched CAP-X result"
         task, = tasks
+        binding=output_dir/'series-job.json'
+        if binding.exists():
+            expected=json.loads(binding.read_text())
+            scene=result['benchmark_seed']['seed_scene']
+            if (task!=expected['task_name'] or not scene or Path(scene).resolve()!=Path(expected['scene']).resolve()
+                    or expected['model']!=model or result.get('ensemble_mode')!='single_sample'):
+                return False,f'{result_path}: wrong Frozen model, task or scene'
         trial, = tasks[task]["trials"]
         if trial["instance_id"] != seed_id or trial["task"] != task:
             return False, f"{result_path}: mismatched trial"
@@ -243,8 +256,8 @@ def _run_job(
     if not dry_run:
         output_dir.mkdir(parents=True, exist_ok=True)
     env = dict(base_environment) if base_environment is not None else os.environ.copy()
-    if base_environment is None:
-        env.update(capx_trial_environment(capx_protocol()))
+    # Bind the actual task for both the standalone launcher and controller jobs.
+    env.update(capx_trial_environment(capx_protocol(task_file)))
     qwen_thinking = env.get("CAPX_QWEN_ENABLE_THINKING", "true")
     qwen_thinking_budget = env.get("CAPX_QWEN_THINKING_BUDGET", env.get("DSH_QWEN_THINKING_BUDGET", "4096"))
     qwen_reasoning_effort = env.get("CAPX_QWEN_REASONING_EFFORT", "low").strip()
@@ -266,7 +279,6 @@ def _run_job(
             "MAX_TRIAL_ATTEMPTS": env["CAPX_MAX_TRIAL_ATTEMPTS"],
             "MAX_TOKENS": model_max_tokens,
             "TEMPERATURE": "1.0",
-            "ENSEMBLE_MODE": "single",
             "CAPX_MODEL_REQUEST_TIMEOUT_SECONDS": qwen_timeout,
             "CAPX_QWEN_ENABLE_THINKING": qwen_thinking,
             "CAPX_QWEN_THINKING_BUDGET": qwen_thinking_budget,
@@ -344,11 +356,10 @@ def _run_job(
                     # env.reset() completes.  Initialization is intentionally
                     # outside the trial budget, so an absent status must not
                     # fall back to a process-start deadline.
-                    deadline = status.get("deadline")
-                    # The trial budget is a hard wall-clock cap. If native
-                    # work cannot unwind at the deadline, end this seed and
-                    # report an explicit timeout result.
-                    if status.get("status") == "running" and deadline is not None and time.time() > float(deadline):
+                    # SIGALRM and the model deadline still end trial work at the
+                    # original deadline. Allow the child to unwind a PhysX call
+                    # and atomically publish its terminal state before SIGKILL.
+                    if _watchdog_stalled(status, time.time()):
                         returncode = _kill_stalled_process(process, output_dir, status)
                         killed_for_timeout = True
                         break

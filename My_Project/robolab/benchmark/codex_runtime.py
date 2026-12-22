@@ -397,6 +397,23 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
             except (ValueError, FileNotFoundError) as exc:
                 return stage_tools.error_response(name, exc)
         result = _recorded_tool_call(name, execute, tool_calls, event)
+        if os.environ.get('ROBOLAB_SERIES_PRIVATE') and any(s in str(arguments) for s in ('skills','working/')):
+            from robolab.benchmark.skill_evidence import put, key
+            private = Path(os.environ['ROBOLAB_SERIES_PRIVATE'])
+            rel = Path(response_path).resolve().relative_to(private.parent)
+            tid = rel.parts[2] if rel.parts[1]=='tasks' else 'coordinator'
+            page={}
+            if name=='read_file' and isinstance(result,str):
+                try:
+                    page=json.loads(result)
+                except ValueError:
+                    pass
+            put(private/'references'/tid/(uuid.uuid4().hex+'.json'),
+                dict(turn=str(rel),tool=name,request=arguments,returned_sha256=key(result),
+                     success=page.get('ok'),start=page.get('start_line'),end=page.get('end_line'),
+                     actual_text=page.get('content'),
+                     range_status='returned' if 'content' in page else 'unknown',
+                     truncated=page.get('next_line') is not None if page else None,time=time.time()))
         remaining = stop.deadline-time.time()
         if not warned and remaining <= sum(policy['time_budget'].values()) * .15:
             warned = True
@@ -434,6 +451,9 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
             while not stop.is_set():
                 call_dir = Path(response_path).parent / f'codex_call_{len(calls)+1:03d}'
                 call_dir.mkdir(parents=True, exist_ok=True)
+                if os.environ.get('ROBOLAB_SERIES_PRIVATE'):
+                    from .skill_evidence import put
+                    put(call_dir/'request-start.json',dict(started_at=time.time(),turn=turn,model=model))
                 invocation_running = True
                 rc, payload = run_codex_cli_agent(prompt=next_prompt, model=model,
                     reasoning_effort=reasoning_effort, workspace=workspace,
@@ -446,6 +466,8 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
                     disable_builtin_tools=True, max_transient_attempts=1,
                     cancel_event=stop, deadline_at=stop.deadline, enforce_output_budget=False)
                 invocation_running = False
+                if os.environ.get('ROBOLAB_SERIES_PRIVATE'):
+                    put(call_dir/'request-end.json',dict(finished_at=time.time(),rc=rc))
                 payload['native_terminal_reason']=payload.get('terminal_reason')
                 calls.append(str(call_dir/'response.json'))
                 provider_response_ids.extend(payload.get('provider_response_ids', []))

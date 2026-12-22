@@ -41,3 +41,7 @@ development-only. Validation and held-out feedback cannot guide code changes. Re
 summary and its path. The Coordinator considers these findings for promotion before independent
 evaluation. For earlier generations, continue directly to the
 accompanying generate instructions, then return the population for program evaluation.
+
+Only at final_diagnosis, end outputs/development-findings.md with JSON
+{"findings":[{"ref":"f1","candidate":"iter_NN/candidate_X","file":"code.py","anchor":"literal source","changed_anchor":null,"prior":[{"file":"...","section":"...","quote":"..."}],"dev_seeds":[]}]}.
+Include unchanged reuse as well as new or revised findings. Empty arrays and null for unknown facts are valid.

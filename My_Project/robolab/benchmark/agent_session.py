@@ -195,6 +195,8 @@ class AgentSession:
             turn_root = self.root / f'turn_{turn:03d}'
             turn_root.mkdir(parents=True, exist_ok=True)
             (turn_root / 'prompt.md').write_text(turn_prompt)
+            if os.environ.get('ROBOLAB_SERIES_PRIVATE'):
+                _json(turn_root/'stage.json', dict(stage=stage, role=self.role, turn=turn))
             if input_manifest is not None:
                 _json(turn_root / 'input-manifest.json', input_manifest)
             response = turn_root / 'response.json'

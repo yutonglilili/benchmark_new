@@ -97,7 +97,7 @@
 
 ## 评测与复查命令
 
-[配置](../../configs/benchmark/frozen_eval.yaml)使用本机部署、`codex_deepseek` 模型配置和每任务 900 秒预算。[任务表](../../configs/benchmark/frozen_tasks.yaml)只包含 evaluation。CAP-X 和 ASPIRE transfer 可以直接解析此分区。需要开发和验证样本的训练或筛选流程不使用这批留出数据。以下命令只解析计划，ASPIRE transfer 的技能库路径换成实际待评测库。
+[正式 Frozen 三组执行说明](ASPIRE_FROZEN_RUNBOOK.md)使用同一套 CaP-X 连续回合协议，每回合 3600 秒，每轮直接输入头部、左腕和右腕三张当前 RGB 图像，只生成一次代码或结束决策，关闭候选合成与图像差分。无库、ASPIRE 库和 Ours 库分别测试 30 题，每题 24 个 seed（25–48），每个 seed 只跑一个 trial。[配置](../../configs/benchmark/frozen_eval.yaml)中的 900 秒属于单程序执行设置，不叠加到该回合。下面命令仅用于查看旧入口计划，aspire-transfer 的一次编程模式不属于三组对照。
 
 ```bash
 python scripts/benchmark.py plan --architecture capx --config configs/benchmark/frozen_eval.yaml

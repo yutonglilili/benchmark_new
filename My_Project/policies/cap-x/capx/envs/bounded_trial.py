@@ -25,8 +25,31 @@ def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
         raise ValueError('invalid bounded CAP-X protocol')
     output = Path(config['output_dir']); output.mkdir(parents=True, exist_ok=True)
     configure_progress(output, trial=trial, round=0, phase='reset')
-    obs, _ = env.reset(options={'trial': trial}, seed=trial)
+    tracked = bool(os.environ.get('ROBOLAB_TRIAL_RECEIPT'))
+    if tracked or config.get('feedback_cameras'):
+        from robolab.benchmark.unified import FROZEN_CAMERAS
+        if (not config['use_visual_feedback'] or config['use_img_differencing']
+                or tuple(config.get('feedback_cameras', ())) != FROZEN_CAMERAS):
+            raise ValueError('Frozen requires the head and both wrist images without differencing')
+    if tracked:
+        from robolab.benchmark import frozen_skills
+        if config['use_parallel_ensemble'] or config.get('use_multimodel'):
+            raise ValueError('Frozen requires one generation per round without synthesis')
+        if TRIAL_TIMEOUT_SECONDS != frozen_skills.active.job['trial_timeout_seconds']:
+            raise ValueError('Frozen trial timeout differs from the registered budget')
+    obs, reset_info = env.reset(options={'trial': trial}, seed=trial)
     started = time.time()
+    if tracked:
+        from robolab.benchmark.skill_evidence import put
+        target=frozen_skills.active.root/'reset.json'
+        if target.exists():
+            raise RuntimeError('Duplicate Frozen reset')
+        from robolab.benchmark.skill_evidence import digest
+        actual=digest(reset_info['benchmark_seed_scene'])
+        if (actual!=frozen_skills.active.job['scene_sha256'] or
+            reset_info['benchmark_seed_id']!=reset_info['instance_id'] or reset_info['instance_id']!=frozen_skills.active.job['seed']):
+            raise RuntimeError('Frozen reset mismatch')
+        put(target,dict(seed=reset_info['instance_id'],trial_number=trial,time=started,scene=actual))
     finished = None
     arm_timeout = config.get('_arm_trial_timeout')
     if arm_timeout is not None:
@@ -81,14 +104,19 @@ def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
             if status_path:
                 native._persist_trial_progress({'output_dir': str(Path(status_path).parent)},
                                                trial, partial_artifacts, event=phase)
-        (output/'bounded_rounds.json').write_text(json.dumps({'protocol': 'continuous_scene_v1',
+        clock = output/'bounded_rounds.json'
+        temporary = clock.with_suffix('.tmp')
+        temporary.write_text(json.dumps({'protocol': 'continuous_scene_v1',
             'max_rounds': limit, 'trial_timeout_seconds': TRIAL_TIMEOUT_SECONDS,
             'generation_seconds': generation_seconds, 'initial_generation_seconds': initial_generation_seconds, 'execution_seconds': execution_seconds,
             'simulation_step_limit': step_limit, 'termination_terms': terms,
             'sim_steps': getattr(backend, '_sim_step_count', None),
             'rounds': rounds, 'attempts': 1, 'elapsed_seconds': (finished or time.time())-started}, indent=2))
+        temporary.replace(clock)
 
     for index in range(1, limit+1):
+        if os.environ.get('ROBOLAB_TRIAL_RECEIPT'):
+            frozen_skills.round_number=index
         row = {'round': index, 'started_at': time.time(), 'generation_budget_seconds': initial_generation_seconds if index == 1 else generation_seconds}; rounds.append(row); persist()
         generation_clock = None
         def record_generation_clock():
@@ -155,6 +183,9 @@ def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
         if ensemble is not None and len(codes)>1: ensembles.append(ensemble)
         frame_start = env.get_video_frame_count() if recording else 0
         if recording and hasattr(env, 'start_streaming_video_turn'): env.start_streaming_video_turn(index-1)
+        if os.environ.get('ROBOLAB_TRIAL_RECEIPT'):
+            from robolab.benchmark.skill_evidence import atomic
+            atomic(frozen_skills.active.root/'pending-program.txt',new_code)
         row['execution_started_at'] = time.time(); persist()
         try:
             with phase_budget('execution', execution_seconds, index):

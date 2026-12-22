@@ -12,6 +12,14 @@ def load_seed_manifest(path: str | Path) -> dict[str, Any]:
     payload = json.loads(Path(path).expanduser().read_text(encoding="utf-8"))
     if not isinstance(payload, dict) or not isinstance(payload.get("seeds"), list):
         raise ValueError(f"Invalid seed manifest: {path}")
+    if payload.get("protocol_version") == "frozen_v1":
+        # Frozen names its task by ID and the full base scene directory.
+        name = Path(payload["base_scene_usd"]).parent.name
+        parts = name.lower().split("_", 2)
+        if (len(parts) != 3 or parts[0] != "task" or not parts[1].isdigit()
+                or payload.get("task_id") != f"frozen_{parts[1]}"):
+            raise ValueError(f"Frozen task ID and base scene disagree: {path}")
+        payload.setdefault("task_name", name)
     return payload
 
 

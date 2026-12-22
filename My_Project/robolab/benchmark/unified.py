@@ -8,6 +8,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+FROZEN_CAMERAS = ('head_camera', 'left_wrist_camera', 'right_wrist_camera')
 
 
 def source_manifest_sha256(config):
@@ -61,8 +62,28 @@ def verify_seed_partitions(task, seeds):
                 raise ValueError(f"{task['task_id']}: seed {seed} does not belong to {split}")
 
 
-def capx_protocol():
+def _capx_defaults():
     return yaml.safe_load((ROOT / 'configs/benchmark/default.yaml').read_text())['capx']
+
+
+def capx_protocol(task_file=None):
+    """Resolve the same per-task protocol for the controller and each worker."""
+    protocol = _capx_defaults()
+    frozen = protocol.pop('frozen')
+    parts = Path(task_file).parts if task_file else ()
+    if 'frozen_tasks' in parts:
+        protocol.update(frozen)
+        samples, synthesis, cameras = 1, False, list(FROZEN_CAMERAS)
+    else:
+        samples, synthesis, cameras = 9, True, []
+    if 'combo_skill_tasks' in parts or 'frozen_tasks' in parts:
+        protocol['trial_timeout_seconds'] = protocol['composed_skill_trial_timeout_seconds']
+    if (protocol['parallel_samples'] != samples or protocol['synthesis'] is not synthesis
+            or protocol['visual_feedback'] is not bool(cameras)
+            or protocol['feedback_cameras'] != cameras
+            or protocol['image_differencing'] is not (not cameras)):
+        raise ValueError('Invalid CaP-X sampling or image feedback settings for this task')
+    return protocol
 
 
 def capx_request_seconds():
@@ -74,6 +95,9 @@ def capx_request_seconds():
 
 def capx_trial_environment(protocol):
     return dict(
+        ENSEMBLE_MODE='single' if protocol['synthesis'] else 'off',
+        CAPX_IMAGE_MODE='direct' if protocol['visual_feedback'] else 'difference',
+        CAPX_FEEDBACK_CAMERAS=','.join(protocol['feedback_cameras']),
         CAPX_TRIAL_TIMEOUT_SECONDS=str(protocol['trial_timeout_seconds']),
         CAPX_MODEL_REQUEST_TIMEOUT_SECONDS=str(protocol['model_request_seconds']),
         CAPX_SYNTHESIS_TIMEOUT_SECONDS=str(protocol['model_request_seconds']),
@@ -90,7 +114,7 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
     config = yaml.safe_load(Path(config_path).read_text())
     if architecture == 'capx':
         # Deployment presets choose workers, model and tasks, never the trial protocol.
-        protocol = capx_protocol()
+        protocol = _capx_defaults()
         if 'capx' in config and config['capx'] != protocol:
             raise ValueError('CAP-X trial settings must match configs/benchmark/default.yaml')
         config['capx'] = protocol
@@ -121,6 +145,8 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
     if not ids or len(ids)!=len(set(ids)) or set(ids)-available.keys(): raise ValueError('unknown/duplicate/empty task selection')
     selected = [copy.deepcopy(available[t]) for t in ids]
     verify_current_tasks(selected)
+    if architecture == 'capx':
+        config['capx'] = capx_protocol(selected[0]['task_file'])
     if mode is not None: runtime['evaluation_mode'] = mode
     if gpus is not None:
         runtime['gpu_groups'] = [list(group) for group in gpus]
@@ -201,8 +227,6 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
             raise ValueError('capx.trial_timeout_seconds must be a positive integer')
         if capx.get('model_request_seconds') != 200:
             raise ValueError('CAP-X model_request_seconds must be 200 seconds')
-        if capx['parallel_samples'] != 9 or capx['synthesis'] is not True or capx['image_differencing'] is not True:
-            raise ValueError('CAP-X protocol requires nine samples, synthesis and image differencing')
     seeds=catalog['seeds']; flat=[s for v in seeds.values() for s in v]
     if len(flat)!=len(set(flat)) or set(seeds)!={'development','validation','evaluation'}: raise ValueError('seed partitions must be disjoint')
     if evaluation_only:
@@ -222,6 +246,8 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
             if not (ROOT/task[key]).is_file(): raise FileNotFoundError(task[key])
         verify_seed_partitions(task, seeds)
         if task['tier'] not in runtime['execution_seconds']: raise ValueError('unknown task tier')
+    if 'capx_frozen_half' in runtime:
+        raise ValueError('Remove capx_frozen_half: Frozen requires all 24 evaluation seeds (25–48)')
     config.update(architecture=architecture, selected_tasks=selected, seeds=seeds)
     config['task_assets']={t['task_id']:{k:hashlib.sha256((ROOT/t[k]).read_bytes()).hexdigest() for k in ['task_file','seed_file']} for t in selected}
     sources = ['robolab/benchmark/model_runtime.py', 'robolab/benchmark/model_policy.py',
@@ -305,13 +331,22 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
             for p in sorted(source.rglob('*')) if p.is_file()}
         if not config['initial_skill_hashes']:
             raise ValueError('Initial skill library is empty')
-    config['config_sha256']=hashlib.sha256(json.dumps(config,sort_keys=True).encode()).hexdigest()
+    rehash(config)
     return config
+
+
+def rehash(config):
+    config.pop('config_sha256',None)
+    config['config_sha256']=hashlib.sha256(json.dumps(config,sort_keys=True).encode()).hexdigest()
 
 
 def environment(config, output):
     """Resolve launch parameters once; method parameters never travel via hidden modes."""
     env = dict(os.environ)
+    for private_key in ('ROBOLAB_TRIAL_RECEIPT','ROBOLAB_SERIES_PRIVATE'):
+        env.pop(private_key,None)
+    if config.get('series'):
+        env['ROBOLAB_SERIES_PRIVATE']=str(Path(output)/'private_evidence')
     from robolab.eval.runtime_setup import NUMERIC_ENVIRONMENT
     env.update(NUMERIC_ENVIRONMENT)
     # Canonical campaigns use the versioned robot configuration. A previous

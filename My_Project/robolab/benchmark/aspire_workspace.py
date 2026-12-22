@@ -211,9 +211,10 @@ def publish_development_evidence(source: Path, destination: Path, *, include_med
     def artifacts():
         for directory, children, files in os.walk(source):
             children.sort()
-            children[:] = [name for name in children if name not in {'program_workspace', 'operator_videos'}]
+            children[:] = [name for name in children if name not in {'program_workspace', 'operator_videos','private_evidence'}]
             for name in sorted(files):
-                yield Path(directory) / name
+                if name not in {'private-job.json','execution-hits.json','calls.jsonl','identity.json','skill-changes.json'}:
+                    yield Path(directory) / name
     for item in artifacts():
         if not item.is_file() or item.is_symlink():
             continue

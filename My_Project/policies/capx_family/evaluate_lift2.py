@@ -157,9 +157,9 @@ parser.add_argument(
 )
 parser.add_argument(
     "--ensemble-mode",
-    choices=("single", "multi"),
+    choices=("off", "single", "multi"),
     default="single",
-    help="CaP-Agent0 parallel reasoning: 9 samples from one model or 3x3 models.",
+    help="off generates once without synthesis. single uses 9 samples from one model. multi uses 3x3.",
 )
 parser.add_argument(
     "--ensemble-models",
@@ -295,7 +295,9 @@ if args_cli.code_file is None and not os.environ.get("CAPX_REPLAY_SOURCE"):
     # The controller already resolved the protocol for every worker. Only a
     # standalone invocation should read configuration again at seed startup.
     if os.environ.get("ROBOLAB_BENCHMARK_ENTRY") != "1":
-        os.environ.update(capx_trial_environment(capx_protocol()))
+        os.environ.update(capx_trial_environment(capx_protocol(args_cli.task_file)))
+    if os.environ.get("ENSEMBLE_MODE") == "off":
+        args_cli.ensemble_mode = "off"
     args_cli.max_trial_attempts = int(os.environ["CAPX_MAX_TRIAL_ATTEMPTS"])
 
 # A schema-v2 seed is a complete immutable USD, not a pose patch.  Resolve and
@@ -493,6 +495,16 @@ def _write_task_capx_config(config_path: str, tool_ids: tuple[str, ...]) -> str:
     config.evolve_skill_library = False
     config.skill_library_path = None
     config.record_video = bool(args_cli.record_video)
+    config.use_parallel_ensemble = args_cli.ensemble_mode != "off"
+    config.use_multimodel = args_cli.ensemble_mode == "multi"
+    if args_cli.code_file is None and not os.environ.get("CAPX_REPLAY_SOURCE"):
+        image_mode = os.environ["CAPX_IMAGE_MODE"]
+        config.use_visual_feedback = image_mode == "direct"
+        config.feedback_cameras = list(filter(None, os.environ["CAPX_FEEDBACK_CAMERAS"].split(",")))
+        config.use_img_differencing = image_mode == "difference"
+        config.use_video_differencing = False
+        if config.feedback_cameras and "lift2.get_env_observation@1" not in tool_ids:
+            parser.error("Camera feedback requires the task's public get_env_observation API")
     # CaP-X consumes these images from memory during the same trial. Separate
     # PNG copies are operator diagnostics and duplicate prompt/input records.
     config.save_visual_feedback_artifacts = False
@@ -587,6 +599,10 @@ def _configure_model_provider() -> None:
 
 def _configure_ensemble() -> bool:
     """Configure CaP-Agent0's paper-defined 1M or 3M candidate sampling."""
+
+    if args_cli.ensemble_mode == "off":
+        print("[RoboLab/CaP-X] Single generation per round, synthesis disabled")
+        return False
 
     import capx.llm.client as client
 
@@ -689,6 +705,15 @@ def main() -> None:
             validate_seed_for_task(args_cli.seed_file, args_cli.seed_id, task_scene=task_scene)
         print(f"[benchmark-seed] validated seed_id={args_cli.seed_id} from {args_cli.seed_file}")
     task_tool_ids = _task_agent_tools(task_class)
+    if os.environ.get('ROBOLAB_TRIAL_RECEIPT'):
+        from robolab.benchmark.frozen_skills import install
+        from robolab.agent_tools import create_default_registry
+        from robolab.benchmark.skill_evidence import read, digest
+        receipt = read(os.environ['ROBOLAB_TRIAL_RECEIPT'])
+        if args_cli.seed_id!=receipt['seed'] or digest(RESOLVED_SEED_SCENE)!=receipt['scene_sha256']:
+            raise ValueError('Frozen episode mismatch')
+        registry = create_default_registry()
+        install(task_class,task_tool_ids,[registry.definition(i).spec.public_name for i in task_tool_ids])
     generated = register_full_scene_envs(
         task=task_file,
         action_mode="joint_position",
@@ -755,7 +780,7 @@ def main() -> None:
         visual_differencing_model=visual_differencing_model,
         visual_differencing_model_server_url=visual_differencing_server_url,
         visual_differencing_model_api_key=args_cli.api_key,
-        use_parallel_ensemble=False if args_cli.code_file is not None else True,
+        use_parallel_ensemble=args_cli.code_file is None and args_cli.ensemble_mode != "off",
         use_multimodel=use_multimodel,
         total_trials=args_cli.total_trials,
         num_workers=1,

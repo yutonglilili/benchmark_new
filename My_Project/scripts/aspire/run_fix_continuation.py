@@ -49,6 +49,8 @@ class AspireFixContinuation(AspireCampaign):
             tid = task['task_id']
             development = root / 'tasks' / tid / 'development'
             names = ['fix_code.py']
+            if config.get('series'):
+                names += ['fix_code.py.context.json','fix-development.json']
             if imports['tasks'][tid].get('findings'):
                 names.append('findings.md')
             for name in names:
@@ -129,6 +131,8 @@ def main(argv=None):
     document = yaml.safe_load(args.config.read_text())
     catalog = yaml.safe_load((ROOT / document['tasks']).read_text())['tasks']
     selection = completed_fix_selection(args.source, catalog, args.tasks)
+    if '--series-manifest' in remaining and (selection.get('skipped_tasks') or selection['eligible_task_ids'] != [t['task_id'] for t in catalog]):
+        parser.error('Series continuation requires every completed Fix')
     original = aspire.AspireCampaign
     aspire.AspireCampaign = partial(AspireFixContinuation, source=args.source, task_selection=selection)
     try:
