@@ -6,7 +6,7 @@ import torch
 
 from robolab.tasks.single_skill_tasks.joint_opening import rotate
 
-RULESET = "stable-state-2026-12-19"
+RULESET = "stable-state-2026-12-23"
 NAVIGATION_MAX_DISTANCE = 0.75
 MIN_COVERAGE = 0.5
 SURFACE_ABOVE = 0.005
@@ -29,17 +29,6 @@ def settled(world, key, condition, *bodies):
     env = world.env
     tick = env.episode_length_buf
     quiet = condition.clone()
-    for name in bodies:
-        velocity = world.get_velocity(name)
-        if name == "robot":
-            # Lift2 constrains Z/roll/pitch before each physics substep.
-            # The post-solve vertical speed does not measure planar drift.
-            quiet &= velocity[:, :2].norm(dim=-1) <= MAX_LINEAR_SPEED
-            quiet &= velocity[:, 5].abs() <= MAX_ANGULAR_SPEED
-        else:
-            quiet &= velocity[:, :3].norm(dim=-1) <= MAX_LINEAR_SPEED
-            quiet &= velocity[:, 3:].norm(dim=-1) <= MAX_ANGULAR_SPEED
-
     def factory():
         start = torch.full_like(tick, -1)
         last = torch.full_like(tick, -1)
@@ -47,11 +36,32 @@ def settled(world, key, condition, *bodies):
         def reset(ids):
             start[ids] = last[ids] = -1
 
-        return dict(start=start, last=last, __reset__=reset)
+        return dict(start=start, last=last, poses={}, __reset__=reset)
 
     state = world.get_or_init_predicate_state("settled::" + key, factory)
     start, last = state["start"], state["last"]
     restart = (start < 0) | (tick < last) | (tick > last + 1)
+    # Compare consecutive observed poses. Solver velocities can remain nonzero
+    # on resting contacts. The quaternion chord handles q and -q identically.
+    dt = env.step_dt
+    for name in dict.fromkeys(bodies):
+        if name == "robot":
+            velocity = world.get_velocity(name)
+            quiet &= velocity[:, :2].norm(dim=-1) <= MAX_LINEAR_SPEED
+            quiet &= velocity[:, 5].abs() <= MAX_ANGULAR_SPEED
+            continue
+        pos, quat = world.get_pose(name)
+        norm = quat.norm(dim=-1, keepdim=True)
+        quat = quat / norm.clamp_min(EPS)
+        quiet &= torch.isfinite(pos).all(-1) & torch.isfinite(norm[:, 0]) & (norm[:, 0] > EPS)
+        previous = state["poses"].get(name)
+        if previous is not None:
+            old_pos, old_quat = previous
+            displacement = (pos - old_pos).norm(dim=-1)
+            chord = torch.minimum((quat - old_quat).norm(dim=-1), (quat + old_quat).norm(dim=-1))
+            quiet &= restart | ((displacement <= MAX_LINEAR_SPEED * dt + EPS)
+                                & (chord <= 2 * math.sin(MAX_ANGULAR_SPEED * dt / 4) + EPS))
+        state["poses"][name] = (pos.clone(), quat)
     start.copy_(torch.where(quiet, torch.where(restart, tick, start), -1))
     last.copy_(tick)
     return quiet & (tick - start >= math.ceil(STABLE_SECONDS / env.step_dt))

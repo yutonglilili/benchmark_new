@@ -161,13 +161,15 @@ class GeometryTests(unittest.TestCase):
         w = self.w
         w.env.step_dt = 1/15
         tick = w.env.episode_length_buf = torch.zeros(2, dtype=torch.long)
-        velocity = torch.zeros(2, 6)
-        w.get_velocity = lambda _: velocity
+        w.get_velocity = lambda _: torch.full((2, 6), .16)
         for speed, angular, expected in [(.01, .1, True), (.0101, .1, False), (.01, .101, False)]:
-            velocity[:, 0], velocity[:, 3] = speed, angular
-            for _ in range(9):
+            for i in range(9):
+                t = i * w.env.step_dt
+                w.box('obj', [[speed*t, 0., 0.]]*2, yaw=angular*t)
+                if i % 2:
+                    w.get_pose('obj')[1].neg_()
                 tick += 1
-                ok = geo.settled(w, 'quiet', torch.ones(2, dtype=torch.bool), 'obj')
+                ok = geo.settled(w, f'quiet{speed}_{angular}', torch.ones(2, dtype=torch.bool), 'obj')
             self.assertEqual(ok.tolist(), [expected]*2)
 
     def test_planar_stop_and_vertical_payload_motion(self):
@@ -180,6 +182,7 @@ class GeometryTests(unittest.TestCase):
         for _ in range(9):
             tick += 1
             stop = geo.settled(w, 'stop', torch.ones(2, dtype=torch.bool), 'robot')
+            w.box('obj', [[0., 0., -.0654 * w.env.step_dt * int(tick[0])]]*2)
             drop = geo.settled(w, 'drop', torch.ones(2, dtype=torch.bool), 'obj')
         self.assertTrue(stop.all())
         self.assertFalse(drop.any())
@@ -193,6 +196,7 @@ class GeometryTests(unittest.TestCase):
         tick = w.env.episode_length_buf = torch.zeros(2, dtype=torch.long)
         v = torch.zeros(2, 6)
         w.get_velocity = lambda _: v
+        w.box('payload', [[0., 0., 0.]]*2)
         valid = torch.ones(2, dtype=torch.bool)
 
         def check():
@@ -203,7 +207,7 @@ class GeometryTests(unittest.TestCase):
             self.assertEqual(check(), [False, False])
             self.assertEqual(check(), [False, False])
         tick += 1
-        v[0, 0] = .5
+        w.get_pose('payload')[0][0, 0] = .5
         self.assertEqual(check(), [False, True])
         v.zero_()
         for _ in range(9):

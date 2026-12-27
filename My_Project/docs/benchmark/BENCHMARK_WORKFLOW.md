@@ -1,6 +1,6 @@
 # 共同评测流程
 
-[Benchmark 任务设计、成功与进度判定规范](TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md#geometry-rules)适用于正式任务 01–34。组合进度版本为 `combo-weighted-2026-12-21`，共享几何版本为 `stable-state-2026-12-19`。
+[Benchmark 任务设计、成功与进度判定规范](TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md#geometry-rules)适用于正式任务 01–34。组合进度版本为 `combo-weighted-2026-12-21`，共享几何版本为 `stable-state-2026-12-23`。
 
 [Frozen 35–64](FROZEN_TASKS.md) 的 30 个任务使用 `frozen_eval.yaml` 和 `frozen_tasks.yaml`，仅有 evaluation 25–48。
 

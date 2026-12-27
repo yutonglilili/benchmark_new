@@ -1,6 +1,6 @@
 # 机器人任务清单｜单技能、组合技能与最终 Frozen
 
-[Benchmark 任务设计、成功与进度判定规范](TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md#geometry-rules)适用于正式任务 01–34。组合进度版本为 `combo-weighted-2026-12-21`，共享几何版本为 `stable-state-2026-12-19`。
+[Benchmark 任务设计、成功与进度判定规范](TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md#geometry-rules)适用于正式任务 01–34。组合进度版本为 `combo-weighted-2026-12-21`，共享几何版本为 `stable-state-2026-12-23`。
 
 共 64 项。点击编号查看任务定义或场景文件。01–34 的提示词逐字取自任务代码的 `instruction["default"]`。
 
