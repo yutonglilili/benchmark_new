@@ -1,0 +1,45 @@
+{
+  "created_at": "2026-12-29",
+  "git_commit": "888e632b9",
+  "canonical_project_path": "/home/lyt/benchmark_new/My_Project",
+  "canonical_outputs_root": "/data-training/lyt/outputs",
+  "expected_declaration_sha256": "a91d84696991952e40e3200a053b1f9e1ea60c670f014c3b1b7f9ab666ac43b4",
+  "archives": [
+    {
+      "name": "navigation_frozen_v3_20261221",
+      "archive": "navigation_frozen_v3_20261221.tar.gz",
+      "size_bytes": 799819884,
+      "size_mb": 762.77,
+      "archive_sha256": "c45073aec92193b9507b99c802c2dbce1e16acbba66626a1bc7d3755457a38e4",
+      "static_seed_manifest_sha256": "fc8b7bfa964ee471dd89c94faf3002eb4b858e1ccf346f4eb872db1e8df5167f",
+      "elapsed_s": 52.27
+    },
+    {
+      "name": "navigation_cache_v5_furniture_20261219",
+      "archive": "navigation_cache_v5_furniture_20261219.tar.gz",
+      "size_bytes": 766394323,
+      "size_mb": 730.89,
+      "archive_sha256": "02b10fe35f918fd0fcb4ee42e097b6db0247fba7dcfc73440fe7d0ca90796dbf",
+      "static_seed_manifest_sha256": "75b2cf7ed4d256bbd140f7c063eb2cfd7213013bb46dea14e3600b366ea18d55",
+      "elapsed_s": 55.19
+    },
+    {
+      "name": "navigation_cache_v5_combo_20261221",
+      "archive": "navigation_cache_v5_combo_20261221.tar.gz",
+      "size_bytes": 766332202,
+      "size_mb": 730.83,
+      "archive_sha256": "6f55b3ada631b56ff040ec55b04bbe61d39c23ffaab8d059dc8930aef7512465",
+      "static_seed_manifest_sha256": "1ece689a9892ac2ba5bb8c20d830ade0d0d23f6b6bee6d227b80280339f49a70",
+      "elapsed_s": 55.22
+    },
+    {
+      "name": "kit_5.0_rtx_20261218",
+      "archive": "kit_5.0_rtx_20261218.tar.gz",
+      "size_bytes": 297213678,
+      "size_mb": 283.45,
+      "archive_sha256": "ed9e58442b7a44923e21ad9765f6514b8e12878e66a07f37f3728466d17ebd89",
+      "static_seed_manifest_sha256": null,
+      "elapsed_s": 11.99
+    }
+  ]
+}
