@@ -487,6 +487,15 @@ def collect_pairs(root, scope):
 
 def audit(root, scope):
     pairs = collect_pairs(root, scope)
-    if len(pairs) != 720:
-        raise ValueError(f"Expected 720 paired initial states, got {len(pairs)}")
+    series = ev.read(root / "series.json")
+    presets = series.get("protocol", {}).get("presets")
+    if presets and "frozen" in presets:
+        frozen = presets["frozen"]
+        expected = len(frozen["task_order"]) * len(frozen["seeds"]["evaluation"])
+    else:
+        # Small legacy fixtures do not carry a registered protocol and retain
+        # the original full-cohort audit contract.
+        expected = 720
+    if len(pairs) != expected:
+        raise ValueError(f"Expected {expected} paired initial states, got {len(pairs)}")
     return pairs

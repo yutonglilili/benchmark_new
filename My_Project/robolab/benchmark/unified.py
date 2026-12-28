@@ -107,7 +107,8 @@ def capx_trial_environment(protocol):
     )
 
 
-def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skill_library=None):
+def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skill_library=None,
+            evaluation_seeds=None, workers_per_task=None):
     from dotenv import load_dotenv
     from robolab.benchmark.model_runtime import resolve_model
     load_dotenv(ROOT / ".env", override=False)
@@ -150,6 +151,8 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
     if mode is not None: runtime['evaluation_mode'] = mode
     if gpus is not None:
         runtime['gpu_groups'] = [list(group) for group in gpus]
+    if workers_per_task is not None:
+        runtime['workers_per_task'] = workers_per_task
     groups = runtime['gpu_groups']
     if not groups or any(not isinstance(group, list) or not group for group in groups):
         raise ValueError('gpu_groups must contain nonempty GPU lists')
@@ -227,7 +230,19 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
             raise ValueError('capx.trial_timeout_seconds must be a positive integer')
         if capx.get('model_request_seconds') != 200:
             raise ValueError('CAP-X model_request_seconds must be 200 seconds')
-    seeds=catalog['seeds']; flat=[s for v in seeds.values() for s in v]
+    # Frozen seed manifests publish all 24 held-out scenes. A formal replay
+    # may select an ordered subset without changing the trial protocol.
+    seeds = copy.deepcopy(catalog['seeds'])
+    if evaluation_seeds is not None:
+        if architecture != 'capx' or not evaluation_only:
+            raise ValueError('evaluation_seeds is only supported for frozen CAP-X catalogs')
+        selected_seeds = list(evaluation_seeds)
+        if (not selected_seeds or selected_seeds != sorted(set(selected_seeds))
+                or any(type(seed) is not int for seed in selected_seeds)
+                or not set(selected_seeds) <= set(seeds['evaluation'])):
+            raise ValueError('evaluation_seeds must be an ordered subset of the frozen evaluation seeds')
+        seeds['evaluation'] = selected_seeds
+    flat=[s for v in seeds.values() for s in v]
     if len(flat)!=len(set(flat)) or set(seeds)!={'development','validation','evaluation'}: raise ValueError('seed partitions must be disjoint')
     if evaluation_only:
         if seeds['development'] or seeds['validation'] or not seeds['evaluation']:
@@ -239,8 +254,9 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
     if any(type(s)!=int or s<1 for s in flat):
         raise ValueError('invalid seeds')
     if any('frozen_tasks' in Path(t['task_file']).parts for t in selected):
-        if not evaluation_only or seeds['evaluation'] != list(range(25,49)):
-            raise ValueError('Frozen requires exactly the 24 held-out evaluation seeds')
+        if (not evaluation_only or not seeds['evaluation']
+                or not set(seeds['evaluation']) <= set(range(25, 49))):
+            raise ValueError('Frozen requires held-out evaluation seeds from 25 through 48')
     for task in selected:
         for key in ['task_file','scene_usd','seed_file']:
             if not (ROOT/task[key]).is_file(): raise FileNotFoundError(task[key])

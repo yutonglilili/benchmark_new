@@ -24,7 +24,7 @@ class AgentSession:
     def _resume_truncated_turn(self, stage, payload):
         """Continue one truncated provider response within the original stage budget."""
         row = self.state['stages'][stage]
-        if (self.role not in ('fix', 'evo') or self.model.get('provider') != 'codex_cli'
+        if (self.role not in ('fix', 'evo', 'transfer') or self.model.get('provider') != 'codex_cli'
                 or row.get('truncated_turn') or payload.get('terminal_reason') != 'cli_error'
                 or 'Incomplete response returned, reason: max_output_tokens' not in str(payload.get('result'))
                 or not row.get('time_budget')):

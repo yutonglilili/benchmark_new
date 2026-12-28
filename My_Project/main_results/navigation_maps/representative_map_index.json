@@ -1,0 +1,7810 @@
+[
+  {
+    "kind": "single",
+    "task": 1,
+    "task_key": "nav2_microwave",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_01_nav2_microwave/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_01_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 2,
+    "task_key": "nav2_apple",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_02_nav2_apple/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_02_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 3,
+    "task_key": "banana_plate",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_03_banana_plate/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_03_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 4,
+    "task_key": "bowl_basket",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_04_bowl_basket/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "furnished_living_and_dining,kitchen",
+    "asset_room_names": "furnished_living_and_dining,kitchen",
+    "missing_semantic_rooms": "furnished_living_and_dining",
+    "image": "main_results/navigation_maps/single/task_04_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 5,
+    "task_key": "open_drawerA1",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_05_open_drawerA1/seeds_joint_limits_v3/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_05_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 6,
+    "task_key": "open_doorA1",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_06_open_doorA1/seeds_joint_limits_v3/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom",
+    "asset_room_names": "second_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_06_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 7,
+    "task_key": "nav2_dining_table_with_drawer",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_07_nav2_dining_table_with_drawer/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_07_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 8,
+    "task_key": "coke_opened_basket",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_08_coke_opened_basket/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_08_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 9,
+    "task_key": "fender_opened_basket",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_09_fender_opened_basket/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "furnished_living_and_dining,kitchen",
+    "asset_room_names": "furnished_living_and_dining,kitchen",
+    "missing_semantic_rooms": "furnished_living_and_dining",
+    "image": "main_results/navigation_maps/single/task_09_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 10,
+    "task_key": "close_drawerA1",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_10_close_drawerA1/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_10_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 11,
+    "task_key": "open_drawerB1",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_11_open_drawerB1/seeds_joint_limits_v3/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom",
+    "asset_room_names": "second_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_11_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 12,
+    "task_key": "open_doorB1",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_12_open_doorB1/seeds_joint_limits_v3/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_12_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 13,
+    "task_key": "nav2_apple_in_drawer",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_13_nav2_apple_in_drawer/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "furnished_living_and_dining",
+    "asset_room_names": "furnished_living_and_dining",
+    "missing_semantic_rooms": "furnished_living_and_dining",
+    "image": "main_results/navigation_maps/single/task_13_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 14,
+    "task_key": "nav2_pink_bowl_livingroom",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_14_nav2_pink_bowl_livingroom/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_14_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 15,
+    "task_key": "cup_opened_cabinet",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_15_cup_opened_cabinet/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_15_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 16,
+    "task_key": "cup_opened_drawer",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_16_cup_opened_drawer/seeds_clearance_v2/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "furnished_living_and_dining,kitchen",
+    "asset_room_names": "furnished_living_and_dining,kitchen",
+    "missing_semantic_rooms": "furnished_living_and_dining",
+    "image": "main_results/navigation_maps/single/task_16_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 17,
+    "task_key": "open_airfryerA",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_17_open_airfryerA/seeds_joint_limits_v3/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_17_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 18,
+    "task_key": "open_microwaveA",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_18_open_microwaveA/seeds_joint_limits_v3/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_18_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 19,
+    "task_key": "nav2_apple_dining_table",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_19_nav2_apple_dining_table/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_19_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 20,
+    "task_key": "close_drawerB1",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_20_close_drawerB1/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom",
+    "asset_room_names": "second_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_20_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 21,
+    "task_key": "close_airfryerA",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_21_close_airfryerA/seeds_joint_limits_v3/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_21_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 22,
+    "task_key": "close_doorA1",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_22_close_doorA1/seeds_joint_frames_v2/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom",
+    "asset_room_names": "second_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_22_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 23,
+    "task_key": "close_doorB1",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_23_close_doorB1/seeds_joint_frames_v2/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_23_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "single",
+    "task": 24,
+    "task_key": "close_microwaveA",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_single_skill_tasks/Task_24_close_microwaveA/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/single/task_24_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "combo",
+    "task": 25,
+    "task_key": "drawer_apple_basket",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_combo_skill_tasks/Task_25_drawer_apple_basket/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/combo/task_25_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "combo",
+    "task": 26,
+    "task_key": "door_bbottle",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_combo_skill_tasks/Task_26_door_bbottle/seeds_joint_frames_v2/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/combo/task_26_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "combo",
+    "task": 27,
+    "task_key": "banana_redbull_plate_basket",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_combo_skill_tasks/Task_27_banana_redbull_plate_basket/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/combo/task_27_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "combo",
+    "task": 28,
+    "task_key": "snack_captainer",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_combo_skill_tasks/Task_28_snack_captainer/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/combo/task_28_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "combo",
+    "task": 29,
+    "task_key": "potato_plate_microwave",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_combo_skill_tasks/Task_29_potato_plate_microwave/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/combo/task_29_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "combo",
+    "task": 30,
+    "task_key": "fenda_desk",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_combo_skill_tasks/Task_30_fenda_desk/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom",
+    "asset_room_names": "second_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/combo/task_30_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "combo",
+    "task": 31,
+    "task_key": "biscuit_table",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_combo_skill_tasks/Task_31_biscuit_table/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen,living_room",
+    "asset_room_names": "kitchen,living_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/combo/task_31_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "combo",
+    "task": 32,
+    "task_key": "drawer_snack_drawer",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_combo_skill_tasks/Task_32_drawer_snack_drawer/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "furnished_living_and_dining,kitchen",
+    "asset_room_names": "furnished_living_and_dining,kitchen",
+    "missing_semantic_rooms": "furnished_living_and_dining",
+    "image": "main_results/navigation_maps/combo/task_32_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "combo",
+    "task": 33,
+    "task_key": "table_drink_snack_door",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_combo_skill_tasks/Task_33_table_drink_snack_door/seeds_joint_frames_v2/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen,living_room",
+    "asset_room_names": "kitchen,living_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/combo/task_33_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "combo",
+    "task": 34,
+    "task_key": "fenda_redbull_trashcan",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_combo_skill_tasks/Task_34_fenda_redbull_trashcan/seeds/evaluation/seed_0025.usda",
+    "origin_x": -3.5300002098083496,
+    "origin_y": -8.799999237060547,
+    "grid_height": 881,
+    "grid_width": 554,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom,kitchen,living_room",
+    "asset_room_names": "kitchen,living_room,second_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/combo/task_34_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 35,
+    "task_key": "stapler_knife_basket",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_35_stapler_knife_basket/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "living_room",
+    "asset_room_names": "living_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_35_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 36,
+    "task_key": "potato_airfryer",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_36_potato_airfryer/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_36_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 37,
+    "task_key": "cup_table",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_37_cup_table/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_37_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 38,
+    "task_key": "open_fridge_door",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_38_open_fridge_door/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_38_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 39,
+    "task_key": "drawer_changer",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_39_drawer_changer/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "living_room",
+    "asset_room_names": "living_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_39_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 40,
+    "task_key": "apple_beverages_fridge",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_40_apple_beverages_fridge/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_40_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 41,
+    "task_key": "remote_control_plate",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_41_remote_control_plate/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "living_room",
+    "asset_room_names": "living_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_41_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 42,
+    "task_key": "cube_drawer_table",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_42_cube_drawer_table/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom",
+    "asset_room_names": "second_bedroom",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_42_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 43,
+    "task_key": "bread_microwave",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_43_bread_microwave/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_43_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 44,
+    "task_key": "2can_cabinet",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_44_2can_cabinet/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_44_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 45,
+    "task_key": "cube_box_drawer",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_45_cube_box_drawer/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom",
+    "asset_room_names": "second_bedroom",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_45_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 46,
+    "task_key": "apple_plate",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_46_apple_plate/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_46_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 47,
+    "task_key": "corn_kitchenware",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_47_corn_kitchenware/seeds/evaluation/seed_0025.usda",
+    "origin_x": -8.773680686950684,
+    "origin_y": -8.281161308288574,
+    "grid_height": 867,
+    "grid_width": 1055,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_47_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 48,
+    "task_key": "2toy_basket",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_48_2toy_basket/seeds/evaluation/seed_0025.usda",
+    "origin_x": -8.773680686950684,
+    "origin_y": -8.281161308288574,
+    "grid_height": 867,
+    "grid_width": 1055,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "living_room",
+    "asset_room_names": "living_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_48_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 49,
+    "task_key": "milk_cup",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_49_milk_cup/seeds/evaluation/seed_0025.usda",
+    "origin_x": -8.773680686950684,
+    "origin_y": -8.281161308288574,
+    "grid_height": 867,
+    "grid_width": 1055,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_49_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 50,
+    "task_key": "apple_pear_bowl",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_50_apple_pear_bowl/seeds/evaluation/seed_0025.usda",
+    "origin_x": -8.773680686950684,
+    "origin_y": -8.281161308288574,
+    "grid_height": 867,
+    "grid_width": 1055,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen,living_room",
+    "asset_room_names": "kitchen,living_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_50_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 51,
+    "task_key": "juice_table",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_51_juice_table/seeds/evaluation/seed_0025.usda",
+    "origin_x": -8.773680686950684,
+    "origin_y": -8.281161308288574,
+    "grid_height": 867,
+    "grid_width": 1055,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom,kitchen",
+    "asset_room_names": "kitchen,second_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_51_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 52,
+    "task_key": "drawer_shoe_box",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_52_drawer_shoe_box/seeds/evaluation/seed_0025.usda",
+    "origin_x": -8.773680686950684,
+    "origin_y": -8.281161308288574,
+    "grid_height": 867,
+    "grid_width": 1055,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom,kitchen",
+    "asset_room_names": "kitchen,second_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_52_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 53,
+    "task_key": "washer_machine_plate",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_53_washer_machine_plate/seeds/evaluation/seed_0025.usda",
+    "origin_x": -8.773680686950684,
+    "origin_y": -8.281161308288574,
+    "grid_height": 867,
+    "grid_width": 1055,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen",
+    "asset_room_names": "kitchen",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_53_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 54,
+    "task_key": "cup_boal_wash_machine",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_54_cup_boal_wash_machine/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom,kitchen,living_room",
+    "asset_room_names": "kitchen,living_room,second_bedroom",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_54_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 55,
+    "task_key": "clock_chair_cube",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_55_clock_chair_cube/seeds/evaluation/seed_0025.usda",
+    "origin_x": -8.773680686950684,
+    "origin_y": -8.281161308288574,
+    "grid_height": 867,
+    "grid_width": 1055,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom,living_room",
+    "asset_room_names": "living_room,second_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_55_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 56,
+    "task_key": "trush_computer_container",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_56_trush_computer_container/seeds/evaluation/seed_0025.usda",
+    "origin_x": -8.773680686950684,
+    "origin_y": -8.281161308288574,
+    "grid_height": 867,
+    "grid_width": 1055,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom,kitchen,living_room",
+    "asset_room_names": "kitchen,living_room,second_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_56_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 57,
+    "task_key": "apple_fridge_coke",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_57_apple_fridge_coke/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom,kitchen,living_room",
+    "asset_room_names": "kitchen,living_room,second_bedroom",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_57_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 58,
+    "task_key": "3cup_3plate",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_58_3cup_3plate/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen,living_room",
+    "asset_room_names": "kitchen,living_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_58_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 59,
+    "task_key": "ball_basket_can",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_59_ball_basket_can/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom,kitchen,living_room",
+    "asset_room_names": "kitchen,living_room,second_bedroom",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_59_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 60,
+    "task_key": "cup_microwave_desk",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_60_cup_microwave_desk/seeds/evaluation/seed_0025.usda",
+    "origin_x": -8.773680686950684,
+    "origin_y": -8.281161308288574,
+    "grid_height": 867,
+    "grid_width": 1055,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom,kitchen,living_room",
+    "asset_room_names": "kitchen,living_room,second_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_60_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 61,
+    "task_key": "detergent_brush_toy",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_61_detergent_brush_toy/seeds/evaluation/seed_0025.usda",
+    "origin_x": -8.773680686950684,
+    "origin_y": -8.281161308288574,
+    "grid_height": 867,
+    "grid_width": 1055,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom,kitchen,living_room",
+    "asset_room_names": "kitchen,living_room,second_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_61_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 62,
+    "task_key": "apple_airfryer_plate",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_62_apple_airfryer_plate/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen,living_room",
+    "asset_room_names": "kitchen,living_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_62_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 63,
+    "task_key": "bowl_drawer_banana",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_63_bowl_drawer_banana/seeds/evaluation/seed_0025.usda",
+    "origin_x": -7.9900007247924805,
+    "origin_y": -13.246149063110352,
+    "grid_height": 1057,
+    "grid_width": 758,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "kitchen,living_room",
+    "asset_room_names": "kitchen,living_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_63_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  },
+  {
+    "kind": "frozen",
+    "task": 64,
+    "task_key": "cup_remote_control",
+    "seed": 25,
+    "scene": "/home/lyt/benchmark_new/My_Project/assets/optimized_frozen_tasks/Task_64_cup_remote_control/seeds/evaluation/seed_0025.usda",
+    "origin_x": -8.773680686950684,
+    "origin_y": -8.281161308288574,
+    "grid_height": 867,
+    "grid_width": 1055,
+    "resolution": 0.019999999552965164,
+    "used_rooms": "bedroom,kitchen,living_room",
+    "asset_room_names": "kitchen,living_room,second_room",
+    "missing_semantic_rooms": "",
+    "image": "main_results/navigation_maps/frozen/task_64_seed_0025.png",
+    "points": [
+      {
+        "room": "kitchen",
+        "point": "transfer",
+        "pose": [
+          3.6,
+          -3.5,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "kitchen",
+        "point": "observation_1",
+        "pose": [
+          3.6,
+          -4.8,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_1",
+        "pose": [
+          1.5,
+          1.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "living_room",
+        "point": "observation_2",
+        "pose": [
+          -1.2,
+          1.9,
+          -1.5707963267948966
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "dining_room",
+        "point": "transfer",
+        "pose": [
+          2.6,
+          -2.0,
+          0.0
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "shared_boundary_transfer"
+      },
+      {
+        "room": "bedroom",
+        "point": "transfer",
+        "pose": [
+          0.7,
+          -4.1,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      },
+      {
+        "room": "bedroom",
+        "point": "observation_1",
+        "pose": [
+          -1.7,
+          -5.5,
+          3.141592653589793
+        ],
+        "status": "free",
+        "occupied_cell": false,
+        "inflated_cell": false,
+        "polygon_status": "configured"
+      }
+    ]
+  }
+]

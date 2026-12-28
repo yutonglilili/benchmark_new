@@ -3,14 +3,15 @@ tasks: configs/benchmark/frozen_tasks.yaml
 # All three CaP-X conditions inherit the 3600 s combination budget from default.yaml.
 runtime:
   gpu_groups:
-  - [0]
   - [1]
   - [3]
-  - [4]
   - [5]
   - [7]
-  reserved_gpu_ids: [2]
+  reserved_gpu_ids: [0, 2, 4, 6]
   workers_per_task: 4
+  # All selected tasks and seeds share one durable queue. Each free worker
+  # claims the next trial, giving four GPU slots times four workers.
+  shared_seed_queue: true
   evaluation_mode: fast
   record_video: true
   record_agent_evidence: true
@@ -24,9 +25,12 @@ model:
   profile: codex_deepseek
 services:
   config: configs/agent_tools/services_local_models.yaml
-  sam3: http://127.0.0.1:28114
-  contact_graspnet: http://127.0.0.1:28115
-  molmo: http://127.0.0.1:28123/v1
+  # These are the already-deployed local perception services on this host.
+  # Port placement is infrastructure only and does not change the CAP-X
+  # frozen trial protocol.
+  sam3: http://127.0.0.1:8114
+  contact_graspnet: http://127.0.0.1:8115
+  molmo: http://127.0.0.1:8122/v1
 deployment:
   python: /home/lyt/miniconda3/envs/lyt_isaac50/bin/python
   dsh: configs/harness/node_modules/.bin/dsh

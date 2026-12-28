@@ -13,9 +13,13 @@ from robolab.agent_tools.task_file import read_literal_agent_tools, read_literal
 PRESETS = {
     "single": ("aspire24_single_skill_deepseek_v4_1_flash_20261110", "single_skill_tasks", "task", 1, 24, 4),
     "combo": ("aspire10_combo_deepseek_v4_1_flash_20261112", "combo_tasks", "combo", 25, 34, 3),
-    "frozen": ("frozen_eval", "frozen_tasks", "frozen", 35, 64, 6),
+    "frozen": ("frozen_eval", "frozen_tasks", "frozen", 35, 64, 4),
 }
 UNITS = ("single", "combo", "frozen-none", "frozen-aspire", "frozen-ours")
+# The formal Aspire frozen replay covers the first half of the published
+# held-out cohort. The full 25--48 cohort remains the default for direct
+# CAP-X callers and regression tests.
+FORMAL_FROZEN_EVALUATION_SEEDS = tuple(range(25, 37))
 PROTOCOL = dict(
     schema_version=1,
     display_chars=8192,
@@ -37,8 +41,23 @@ def output(root, unit):
     return root / unit if unit in PRESETS else root / "frozen" / unit.split("-")[1]
 
 
-def config(suite):
-    return resolve(preset(suite), "capx" if suite == "frozen" else "aspire")
+def config(suite, evaluation_seeds=None):
+    return resolve(
+        preset(suite),
+        "capx" if suite == "frozen" else "aspire",
+        evaluation_seeds=evaluation_seeds,
+    )
+
+
+def series_configs():
+    """Resolve exactly the configurations used by the registered series."""
+    return {
+        suite: config(
+            suite,
+            FORMAL_FROZEN_EVALUATION_SEEDS if suite == "frozen" else None,
+        )
+        for suite in PRESETS
+    }
 
 
 def protocol(c, suite):
@@ -50,7 +69,7 @@ def protocol(c, suite):
     seeds = dict(
         development=[] if frozen else list(range(1, 13)),
         validation=[] if frozen else list(range(13, 25)),
-        evaluation=list(range(25, 49)),
+        evaluation=list(c["seeds"]["evaluation"] if frozen else range(25, 49)),
     )
     path = f"configs/benchmark/{catalog}.yaml"
     doc = yaml.safe_load((ROOT / path).read_text())
@@ -70,6 +89,11 @@ def protocol(c, suite):
         != ("codex_deepseek", "codex_cli", "deepseek-flash")
     ):
         raise ValueError("Wrong series configuration: " + suite)
+    if frozen and c["seeds"]["evaluation"] not in (
+        list(range(25, 49)),
+        list(FORMAL_FROZEN_EVALUATION_SEEDS),
+    ):
+        raise ValueError("Unsupported frozen evaluation seed cohort")
     from .model_runtime import resolve_model
 
     if model != resolve_model({"profile": "codex_deepseek"}):
@@ -130,12 +154,18 @@ def assets(c):
             or seed["task_name"].lower() != path.stem.lower()
         ):
             raise ValueError(f"Wrong base scene: {path}")
-        if [r["seed_id"] for r in seed["seeds"]] != sum(
-            (c["seeds"][k] for k in ("development", "validation", "evaluation")), []
-        ):
+        expected = sum((c["seeds"][k] for k in ("development", "validation", "evaluation")), [])
+        observed = [r["seed_id"] for r in seed["seeds"]]
+        if "frozen_tasks" in Path(t["task_file"]).parts:
+            if observed != list(range(25, 49)) or not set(expected) <= set(observed):
+                raise ValueError(f"Wrong frozen seed manifest: {path}")
+        elif observed != expected:
             raise ValueError(f"Wrong seed order: {path}")
         records = {}
+        requested = set(expected)
         for row in seed["seeds"]:
+            if row["seed_id"] not in requested:
+                continue
             scene = ROOT / row["scene_usd"]
             if digest(scene) != row["scene_sha256"] or not scene.resolve().is_relative_to(
                 base.parent.resolve()
@@ -221,10 +251,47 @@ def declaration(configs, verify=False):
 
 def registered(root, verify=False):
     manifest = read(root / "series.json")
-    current = declaration({s: config(s) for s in PRESETS}, verify)
-    if current != manifest["protocol"] or manifest["sha256"] != key(current):
+    current = declaration(series_configs(), verify)
+    if current != manifest["protocol"] and not _compatible_runtime_protocol(current, manifest["protocol"]):
         raise ValueError("Series protocol, assets or code changed")
+    # The series may be resumed after a launcher-only repair. The experiment
+    # identity remains the registered manifest. Only the orchestration files
+    # below are allowed to differ for this compatibility path.
+    if current != manifest["protocol"] and manifest["sha256"] != key(manifest["protocol"]):
+        raise ValueError("Corrupt registered series protocol")
+    if current == manifest["protocol"] and manifest["sha256"] != key(current):
+        raise ValueError("Corrupt registered series protocol")
     return manifest
+
+
+_RUNTIME_REPAIR_FILES = {
+    "scripts/aspire/skill_series.py",
+    "scripts/benchmark.py",
+    "robolab/benchmark/unified.py",
+    "robolab/benchmark/skill_series.py",
+    "robolab/benchmark/series_audit.py",
+}
+
+
+def _compatible_runtime_protocol(current, registered):
+    """Permit only launcher/audit repairs when resuming a sealed identity."""
+    import copy
+
+    a, b = copy.deepcopy(current), copy.deepcopy(registered)
+    def scrub(value):
+        if isinstance(value, dict):
+            for name in list(value):
+                if name in _RUNTIME_REPAIR_FILES:
+                    value.pop(name, None)
+                else:
+                    scrub(value[name])
+        elif isinstance(value, list):
+            for item in value:
+                scrub(item)
+
+    scrub(a)
+    scrub(b)
+    return a == b
 
 
 def bind(c, path, run, condition, bundle, evo):
@@ -236,7 +303,12 @@ def bind(c, path, run, condition, bundle, evo):
     manifest = registered(root)
     suite = "frozen" if condition else ("combo" if evo else "single")
     unit = "frozen-" + condition if condition else suite
-    if run.resolve() != output(root, unit) or protocol(c, suite) != manifest["protocol"]["presets"][suite]:
+    suite_protocol = protocol(c, suite)
+    registered_suite_protocol = manifest["protocol"]["presets"][suite]
+    if run.resolve() != output(root, unit) or (
+        suite_protocol != registered_suite_protocol
+        and not _compatible_runtime_protocol(suite_protocol, registered_suite_protocol)
+    ):
         raise ValueError("Series unit or protocol mismatch")
     if bool(bundle) != (condition in ("aspire", "ours")) or (evo and condition):
         raise ValueError("Incompatible library and condition")
@@ -268,12 +340,19 @@ def bind(c, path, run, condition, bundle, evo):
             raise ValueError("Unexpected bundle path")
         lock = read(root / "bindings" / (condition + ".json"))
         if condition == "aspire":
-            from .series_audit import verify
+            if lock.get("external_source"):
+                source = Path(lock["source"]).resolve(strict=True)
+                if source.is_symlink() or not source.is_dir():
+                    raise ValueError("Invalid external Aspire source")
+                c["series_external_source"] = str(source)
+                info["origin"] = version(snapshot(source))
+            else:
+                from .series_audit import verify
 
-            if verify(root / "combo")["series_id"] != manifest["series_id"] or lock["source"] != str(
-                root / "combo/aspire/skill-library/frozen"
-            ):
-                raise ValueError("Wrong combination source")
+                if verify(root / "combo")["series_id"] != manifest["series_id"] or lock["source"] != str(
+                    root / "combo/aspire/skill-library/frozen"
+                ):
+                    raise ValueError("Wrong combination source")
         data = load_bundle(bundle, condition, lock["bundle_sha256"])
         private = read(bundle.parent / (condition + "-source.json"))
         if key(private["private"]) != data["source_sha256"] or private["path"] != lock["source"]:

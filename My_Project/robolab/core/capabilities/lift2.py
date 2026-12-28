@@ -1685,7 +1685,18 @@ class Lift2ToolCapabilities:
         candidate_attempts = []
         remembered_goal = getattr(self, "_docking_footprint_goal", None)
         footprint_scope = "full"
-        if remembered_goal is not None and np.allclose(goal, remembered_goal, atol=1e-7, rtol=0):
+        if (
+            remembered_goal is not None
+            and np.allclose(
+                goal[:2],
+                np.asarray(remembered_goal, dtype=np.float64)[:2],
+                atol=1e-7,
+                rtol=0,
+            )
+            and abs(
+                math.remainder(float(goal[2]) - float(remembered_goal[2]), math.tau)
+            ) <= 1e-7
+        ):
             footprint_scope = self._docking_footprint_scope
         # Always plan with current joints, even after a successful earlier check.
         footprint_joint_positions = self.runtime.get_joint_positions()

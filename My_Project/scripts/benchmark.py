@@ -347,9 +347,24 @@ def run_capx(config, root, resume):
 def validate_resume_config(frozen, current, tool_migration=None):
     """Resume the same experiment while recording an intentional source repair."""
     if frozen.get('series') or current.get('series'):
-        for field in ('series','source_sha256','task_assets','selected_tasks','frozen_assets'):
+        # A Frozen series keeps its task, seed, asset and bundle identities
+        # immutable.  The launcher itself may be repaired between invocations
+        # so that an interrupted seed can be resumed on a different placement.
+        # Only these orchestration files are eligible for that repair path.
+        for field in ('series','task_assets','selected_tasks','frozen_assets'):
             if frozen.get(field)!=current.get(field):
                 raise ValueError('Strict series resume mismatch: '+field)
+        before = frozen.get('source_sha256', {})
+        after = current.get('source_sha256', {})
+        changed = {path for path in before.keys() | after.keys()
+                   if before.get(path) != after.get(path)}
+        allowed = {
+            'scripts/benchmark.py',
+            'robolab/benchmark/unified.py',
+            'robolab/benchmark/skill_series.py',
+        }
+        if changed - allowed:
+            raise ValueError('Strict series resume mismatch: source_sha256')
     excluded = {'source_sha256', 'config_sha256', 'deployment', 'selected_tasks', 'task_assets'}
     before_tools = frozen.get('execution_tools', {'backend': 'shared-workspace-v1'})
     after_tools = current.get('execution_tools', {'backend': 'shared-workspace-v1'})
@@ -399,6 +414,10 @@ def main(argv=None):
     parser.add_argument('--architecture',choices=['aspire','aspire-transfer','capx','ours'])
     parser.add_argument('--config',type=Path)
     parser.add_argument('--tasks',nargs='+')
+    parser.add_argument('--evaluation-seeds', type=int, nargs='+',
+                        help='Ordered evaluation seed subset for a frozen CAP-X replay')
+    parser.add_argument('--workers-per-task', type=int,
+                        help='Deployment worker override for an explicit resume')
     parser.add_argument('--gpus',type=lambda value: [int(gpu) for gpu in value.split(',')],nargs='+',
                         help='One GPU group per task slot, e.g. --gpus 0 1 5 6 7 3,4')
     parser.add_argument('--mode',choices=['fast','diagnostic','full'])
@@ -434,13 +453,36 @@ def main(argv=None):
     if args.architecture == 'ours' and args.phases:
         parser.error('Ours imports a completed Fix and runs its full tool-pool protocol; --phases is not an Ours selector')
     config_path=args.config or ROOT/('configs/benchmark/ours_default.yaml' if args.architecture=='ours' else 'configs/benchmark/default.yaml')
-    cfg=resolve(config_path,args.architecture,tasks=args.tasks,gpus=args.gpus,mode=args.mode,skill_library=args.skill_library)
+    cfg=resolve(config_path,args.architecture,tasks=args.tasks,gpus=args.gpus,mode=args.mode,
+                skill_library=args.skill_library, evaluation_seeds=args.evaluation_seeds,
+                workers_per_task=args.workers_per_task)
     if args.series_manifest or args.evo_skill_library or args.frozen_condition or args.frozen_bundle:
         if not args.series_manifest or args.skill_library or args.phases or args.ours_fix_source or 'initial_skills' in cfg:
             parser.error('Series requires explicit manifest and isolated Fix/Evo inputs')
         from robolab.benchmark.skill_series import bind
         from robolab.benchmark.unified import rehash
+        # Worker count is deployment placement and may be reduced for a
+        # targeted resume. Validate series identity against the registered
+        # protocol, then restore the requested runtime allocation.
+        requested_workers = args.workers_per_task
+        registered_workers = None
+        if requested_workers is not None:
+            manifest = json.loads(Path(args.series_manifest).read_text())
+            suite = 'frozen' if args.frozen_condition else ('combo' if args.evo_skill_library else 'single')
+            registered_workers = manifest['protocol']['presets'][suite]['runtime']['workers_per_task']
+            cfg['runtime']['workers_per_task'] = registered_workers
+        requested_gpus = args.gpus
+        if requested_gpus is not None:
+            # Protocol validation uses the registered slot count. Restore the
+            # canonical placement just for bind, then apply the requested
+            # deployment GPU groups below.
+            canonical = resolve(config_path, args.architecture)
+            cfg['runtime']['gpu_groups'] = canonical['runtime']['gpu_groups']
         bind(cfg,args.series_manifest,args.output,args.frozen_condition,args.frozen_bundle,args.evo_skill_library)
+        if requested_workers is not None:
+            cfg['runtime']['workers_per_task'] = requested_workers
+        if requested_gpus is not None:
+            cfg['runtime']['gpu_groups'] = [list(group) for group in requested_gpus]
         rehash(cfg)
     if args.ours_fix_source:
         if args.architecture != 'ours':

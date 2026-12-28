@@ -1,0 +1,124 @@
+{
+  "images": [
+    {
+      "layout": "frozen_layout_a",
+      "task": 42,
+      "seed": 25,
+      "cache": "/data-training/lyt/outputs/navigation_frozen_v3_20261221/navigation_0499e344cb073994f108e766.npz",
+      "image": "main_results/navigation_maps/frozen_fixed/frozen_layout_a_task42_seed0025.png",
+      "points": [
+        {
+          "room": "kitchen",
+          "point": "transfer",
+          "x": 1.2,
+          "y": 3.8,
+          "yaw": 0.0,
+          "body_footprint_safe": true
+        },
+        {
+          "room": "living_room",
+          "point": "transfer",
+          "x": -0.4,
+          "y": 0.65,
+          "yaw": 3.141592653589793,
+          "body_footprint_safe": true
+        },
+        {
+          "room": "living_room",
+          "point": "observation_1",
+          "x": -4.06,
+          "y": 1.5,
+          "yaw": -1.5707963267948966,
+          "body_footprint_safe": true
+        },
+        {
+          "room": "dining_room",
+          "point": "transfer",
+          "x": 1.2,
+          "y": -0.35,
+          "yaw": 0.0,
+          "body_footprint_safe": true
+        },
+        {
+          "room": "bedroom",
+          "point": "transfer",
+          "x": -1.8,
+          "y": -4.5,
+          "yaw": 3.141592653589793,
+          "body_footprint_safe": true
+        }
+      ]
+    },
+    {
+      "layout": "frozen_layout_b",
+      "task": 51,
+      "seed": 25,
+      "cache": "/data-training/lyt/outputs/navigation_frozen_v3_20261221/navigation_8b915b6ea3c8956a4a8a4f3f.npz",
+      "image": "main_results/navigation_maps/frozen_fixed/frozen_layout_b_task51_seed0025.png",
+      "points": [
+        {
+          "room": "kitchen",
+          "point": "transfer",
+          "x": 5.42,
+          "y": 0.3,
+          "yaw": 0.0,
+          "body_footprint_safe": true
+        },
+        {
+          "room": "living_room",
+          "point": "transfer",
+          "x": -0.5,
+          "y": 0.3,
+          "yaw": 3.141592653589793,
+          "body_footprint_safe": true
+        },
+        {
+          "room": "living_room",
+          "point": "observation_1",
+          "x": -2.2,
+          "y": -1.45,
+          "yaw": 0.0,
+          "body_footprint_safe": true
+        },
+        {
+          "room": "dining_room",
+          "point": "transfer",
+          "x": 4.0,
+          "y": 1.4,
+          "yaw": 3.141592653589793,
+          "body_footprint_safe": true
+        },
+        {
+          "room": "bedroom",
+          "point": "transfer",
+          "x": 4.0,
+          "y": 3.75,
+          "yaw": 1.5707963267948966,
+          "body_footprint_safe": true
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "a": {
+      "cached_maps": 432,
+      "safe_counts": {
+        "kitchen.transfer": 432,
+        "living_room.transfer": 432,
+        "living_room.observation_1": 432,
+        "dining_room.transfer": 432,
+        "bedroom.transfer": 432
+      }
+    },
+    "b": {
+      "cached_maps": 288,
+      "safe_counts": {
+        "kitchen.transfer": 288,
+        "living_room.transfer": 288,
+        "living_room.observation_1": 288,
+        "dining_room.transfer": 288,
+        "bedroom.transfer": 288
+      }
+    }
+  }
+}

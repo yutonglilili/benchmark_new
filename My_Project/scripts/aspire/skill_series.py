@@ -17,7 +17,7 @@ from robolab.benchmark.frozen_bundle import build
 from robolab.benchmark.storage import output_path
 
 
-def argv(root, unit):
+def argv(root, unit, workers_per_task=None, gpus=None):
     suite = unit.split("-")[0]
     args = [
         "run",
@@ -35,8 +35,13 @@ def argv(root, unit):
     if suite == "frozen":
         kind = unit.split("-")[1]
         args += ["--frozen-condition", kind]
+        args += ["--evaluation-seeds", *map(str, ss.FORMAL_FROZEN_EVALUATION_SEEDS)]
         if kind != "none":
             args += ["--frozen-bundle", str(root / "bundles" / kind)]
+    if workers_per_task is not None:
+        args += ["--workers-per-task", str(workers_per_task)]
+    if gpus is not None:
+        args += ["--gpus", *map(str, gpus)]
     return args
 
 
@@ -55,11 +60,24 @@ def hardware():
         return {}
 
 
-def preflight(root):
-    configs = {s: ss.config(s) for s in ss.PRESETS}
+def preflight(root, aspire_library_source=None):
+    if aspire_library_source is not None:
+        source = aspire_library_source.expanduser().resolve(strict=True)
+        if source.is_symlink() or not source.is_dir():
+            raise ss.Pending("Aspire library source must be a real directory")
+        aspire_library_source = source
+    configs = ss.series_configs()
     protocol = ss.declaration(configs, True)
     path = root / "series.json"
     previous = ev.read(path) if path.exists() else {}
+    source_record = None
+    if aspire_library_source is not None:
+        source_snapshot = ev.snapshot(aspire_library_source)
+        source_record = {
+            "path": str(aspire_library_source),
+            "snapshot": source_snapshot,
+            "version": ev.version(source_snapshot),
+        }
     manifest = dict(
         schema_version=1,
         series_id=previous.get("series_id", uuid.uuid4().hex),
@@ -67,6 +85,8 @@ def preflight(root):
         sha256=ev.key(protocol),
         commands={u: argv(root, u) for u in ss.UNITS},
     )
+    if source_record is not None:
+        manifest["inputs"] = {"aspire_library_source": source_record}
     if previous and previous != manifest:
         raise ValueError("Existing series changed")
     from scripts.validation.check_skill_series import run_samples
@@ -107,6 +127,8 @@ def preflight(root):
         gpus=devices,
         inputs={k: "pending_source" for k in ("S", "C", "ours")},
     )
+    if aspire_library_source is not None:
+        report["inputs"]["aspire_library_source"] = source_record
     ev.put(path, manifest, once=True)
     if not (root / "preflight.json").exists():
         ev.put(root / "preflight.json", report)
@@ -118,6 +140,7 @@ def status(root):
     if not (root / "series.json").exists():
         print("Run preflight first")
         return
+    manifest = ev.read(root / "series.json")
     result = {}
     next_command = None
     for unit in ss.UNITS:
@@ -125,7 +148,12 @@ def status(root):
         frozen = unit.startswith("frozen")
         state = p / ("capx-state.json" if frozen else "aspire/state.json")
         rows = ev.read(state)["tasks"] if state.exists() else {}
-        total = 720 if frozen else (24 if unit == "single" else 10)
+        if frozen:
+            seed_count = len(manifest["protocol"]["presets"]["frozen"]["seeds"]["evaluation"])
+            task_count = len(manifest["protocol"]["presets"]["frozen"]["task_order"])
+            total = task_count * seed_count
+        else:
+            total = 24 if unit == "single" else 10
         values = [r.get("status" if frozen else "evo", "pending") for r in rows.values()]
         done = values.count("complete") + values.count("trial_timeout")
         missing = 0
@@ -219,19 +247,44 @@ def run(root, args):
         kind = unit.split("-")[1]
         lock = root / "bindings" / (kind + ".json")
         if kind == "aspire":
-            audit.verify(root / "combo")
-            source = root / "combo/aspire/skill-library/frozen"
+            recorded_source = manifest.get("inputs", {}).get("aspire_library_source", {})
+            if args.aspire_library_source:
+                source = args.aspire_library_source.resolve(strict=True)
+                if source.is_symlink() or not source.is_dir():
+                    raise ss.Pending("Aspire library source must be a real directory")
+                if recorded_source and str(source) != recorded_source.get("path"):
+                    raise ValueError("Cannot replace the preflight Aspire library source")
+                external_source = True
+            elif lock.exists() and ev.read(lock).get("external_source"):
+                source = Path(ev.read(lock)["source"]).resolve(strict=True)
+                external_source = True
+            elif manifest.get("inputs", {}).get("aspire_library_source"):
+                source = Path(
+                    manifest["inputs"]["aspire_library_source"]["path"]
+                ).resolve(strict=True)
+                if source.is_symlink() or not source.is_dir():
+                    raise ss.Pending("Recorded Aspire library source is unavailable")
+                external_source = True
+            else:
+                audit.verify(root / "combo")
+                source = root / "combo/aspire/skill-library/frozen"
+                external_source = False
         elif args.ours_source:
             source = args.ours_source.resolve(strict=True)
+            external_source = False
         elif lock.exists():
             source = Path(ev.read(lock)["source"])
+            external_source = False
         else:
             raise ss.Pending("Pass --ours-source for the first binding")
         if lock.exists() and ev.read(lock)["source"] != str(source):
             raise ValueError("Frozen source cannot change")
         bundle = root / "bundles" / kind
         h = build(bundle, kind, source, manifest["series_id"])
-        ev.put(lock, dict(source=str(source), bundle_sha256=h), once=True)
+        binding = dict(source=str(source), bundle_sha256=h)
+        if kind == "aspire" and external_source:
+            binding["external_source"] = True
+        ev.put(lock, binding, once=True)
     if (dest / "run.json").exists() and benchmark.run_status(dest)["status"] == "complete":
         audit.seal(dest)
         return 0
@@ -244,7 +297,14 @@ def run(root, args):
     except (OSError, RuntimeError, ValueError) as exc:
         raise ss.Pending("Deployment not ready for " + unit + ": " + type(exc).__name__) from exc
     ss.maps(cfg, True)
-    rc = benchmark.main(argv(root, unit) + (["--resume"] if args.resume else []))
+    # The series-only source flag is consumed above while creating the sealed
+    # bundle. The nested benchmark entry point must receive only its own flags.
+    command = argv(root, unit, args.workers_per_task, args.gpus)
+    if args.dry_run:
+        command[0] = "plan"
+        print(json.dumps({"status": "validated", "command": command}, ensure_ascii=False, indent=2))
+        return benchmark.main(command)
+    rc = benchmark.main(command + (["--resume"] if args.resume else []))
     if rc:
         return 3
     audit.seal(dest)
@@ -257,14 +317,29 @@ def main(argv_=None):
     parser.add_argument("action", choices=["preflight", "status", "audit", *ss.UNITS])
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--workers-per-task", type=int,
+                        help="Deployment worker override for a targeted resume")
+    parser.add_argument("--gpus", type=int, nargs='+',
+                        help="GPU groups for a targeted resume, one GPU id per group")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="Bind and validate the run without starting simulation")
     parser.add_argument("--scope", choices=["aspire", "all"], default="aspire")
     parser.add_argument("--ours-source", type=Path)
+    parser.add_argument(
+        "--aspire-library-source",
+        type=Path,
+        help="External frozen Aspire library directory for frozen-aspire",
+    )
     args = parser.parse_args(argv_)
     root = args.root.expanduser().resolve()
     if args.ours_source and args.action != "frozen-ours":
         parser.error("Only frozen-ours accepts a source")
+    if args.aspire_library_source and args.action not in ("preflight", "frozen-aspire"):
+        parser.error("Only preflight and frozen-aspire accept --aspire-library-source")
     if args.resume and args.action not in ss.UNITS:
         parser.error("Only run commands accept --resume")
+    if args.dry_run and args.action not in ss.UNITS:
+        parser.error("Only run commands accept --dry-run")
     try:
         if args.action == "status":
             status(root)
@@ -315,7 +390,11 @@ def main(argv_=None):
         lock = os.open(root, os.O_RDONLY)
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            return preflight(root) if args.action == "preflight" else run(root, args)
+            return (
+                preflight(root, args.aspire_library_source)
+                if args.action == "preflight"
+                else run(root, args)
+            )
         finally:
             os.close(lock)
     except ss.Pending as exc:

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "coordinate_frame": "scene_local_xy",
+  "layout_id": "frozen_layout_a",
+  "rooms": {
+    "kitchen": {
+      "aliases": ["kitchen", "厨房"],
+      "polygon_xy": [[1.0, 2.45], [6.6, 2.45], [6.6, 7.29], [1.0, 7.29]],
+      "points": {
+        "transfer": [1.2, 3.8, 0.0]
+      }
+    },
+    "living_room": {
+      "aliases": ["living_room", "living room", "客厅"],
+      "polygon_xy": [[-7.46, -1.15], [-1.0, -1.15], [-1.0, -6.75], [1.0, -6.75], [1.0, 7.29], [-1.0, 7.29], [-1.0, 6.65], [-7.46, 6.65]],
+      "points": {
+        "transfer": [-0.4, 0.65, 3.141592653589793],
+        "observation_1": [-4.06, 1.5, -1.5707963267948966]
+      }
+    },
+    "dining_room": {
+      "aliases": ["dining_room", "dining room", "餐厅"],
+      "polygon_xy": [[1.0, -1.55], [5.06, -1.55], [5.06, 2.45], [1.0, 2.45]],
+      "points": {
+        "transfer": [1.2, -0.35, 0.0]
+      }
+    },
+    "bedroom": {
+      "aliases": ["bedroom", "卧室"],
+      "polygon_xy": [[-6.6, -6.75], [-1.0, -6.75], [-1.0, -1.15], [-6.6, -1.15]],
+      "points": {
+        "transfer": [-1.8, -4.5, 3.141592653589793]
+      }
+    }
+  }
+}

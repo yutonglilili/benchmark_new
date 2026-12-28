@@ -179,7 +179,7 @@ class TaskActor:
             scope['optional_files'] = [f"{facts['directory']}/candidate_{letter}/code.py"
                 for letter in 'BCDEFGH']
             scope['distinct_files'] = scope['required_files'][1:] + scope['optional_files']
-        elif stage == 'generate':
+        elif stage == 'generate' or stage.startswith('generate_retry_'):
             # Frozen transfer has one declared code artifact and deliberately
             # does not ask for a development-analysis document.
             scope['required_files'] = [facts['output']]

@@ -12,6 +12,8 @@ import numpy as np
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
 DEFAULT_ROOM_CONFIG = PROJECT_ROOT / "configs/navigation/lift2_rooms_v1.json"
+FROZEN_LAYOUT_A_CONFIG = PROJECT_ROOT / "configs/navigation/lift2_rooms_frozen_layout_a.json"
+FROZEN_LAYOUT_B_CONFIG = PROJECT_ROOT / "configs/navigation/lift2_rooms_frozen_layout_b.json"
 
 
 def load_room_config(path: str | Path = DEFAULT_ROOM_CONFIG) -> dict[str, Any]:
@@ -48,6 +50,42 @@ def load_room_config(path: str | Path = DEFAULT_ROOM_CONFIG) -> dict[str, Any]:
                     f"Destination {room_name}.{point_name} lies outside its room polygon"
                 )
     return payload
+
+
+def load_room_config_for_scene(
+    scene: str | Path | None = None,
+    grid: Any | None = None,
+) -> dict[str, Any]:
+    """Select the room graph for Frozen's concrete house layout.
+
+    Single-skill and combo-skill scenes keep the published ``lift2_rooms_v1``
+    graph. Frozen assets contain two layouts with different map dimensions, so
+    using one fixed graph would put every destination in the wrong house. The
+    map shape is stable across all cached seeds and is the authoritative
+    discriminator. The scene-name check prevents an unrelated future scene
+    with a coincidentally equal grid shape from selecting a Frozen graph.
+    """
+
+    metadata = getattr(grid, "metadata", None) if grid is not None else None
+    meta_scene = ""
+    if isinstance(metadata, dict):
+        meta_scene = str(
+            metadata.get("scene")
+            or (metadata.get("config") or {}).get("scene")
+            or ""
+        )
+    scene_text = f"{scene or ''} {meta_scene}".lower()
+    if "frozen_tasks" not in scene_text and "frozentask" not in scene_text:
+        return load_room_config()
+    size_xy = tuple(getattr(grid, "size_xy", ())) if grid is not None else ()
+    if size_xy == (758, 1057):
+        return load_room_config(FROZEN_LAYOUT_A_CONFIG)
+    if size_xy == (1055, 867):
+        return load_room_config(FROZEN_LAYOUT_B_CONFIG)
+    raise ValueError(
+        "Frozen scene has an unknown navigation-map layout. Expected map sizes "
+        f"(758, 1057) or (1055, 867), got {size_xy!r}"
+    )
 
 
 def normalize_destination(destination: str, config: dict[str, Any]) -> tuple[str, str]:

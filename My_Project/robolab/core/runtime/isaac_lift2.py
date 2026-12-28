@@ -2255,12 +2255,17 @@ class IsaacLift2Runtime:
 
         from robolab.core.navigation.agent_tool.room_graph import (
             classify_room,
-            load_room_config,
+            load_room_config_for_scene,
             world_destinations,
         )
 
-        config = load_room_config()
         grid, _, cache_hit = self._agent_navigation_map()
+        scene_hint = (
+            self.scene_usd
+            or os.environ.get("ROBOLAB_TASK_SCENE_USD")
+            or str(getattr(_LAUNCH_CONFIG, "env_cfg_type", ""))
+        )
+        config = load_room_config_for_scene(scene_hint, grid)
         origin_xy = self._agent_navigation_origin()
         position, _, yaw = self.get_base_pose_world()
         local_xy = np.asarray(position[:2], dtype=np.float64) - origin_xy
@@ -2311,11 +2316,17 @@ class IsaacLift2Runtime:
 
         from robolab.core.navigation.agent_tool.room_graph import (
             classify_room,
-            load_room_config,
+            load_room_config_for_scene,
             normalize_destination,
         )
 
-        config = load_room_config()
+        grid, _, _ = self._agent_navigation_map()
+        scene_hint = (
+            self.scene_usd
+            or os.environ.get("ROBOLAB_TASK_SCENE_USD")
+            or str(getattr(_LAUNCH_CONFIG, "env_cfg_type", ""))
+        )
+        config = load_room_config_for_scene(scene_hint, grid)
         room_name, point_name = normalize_destination(destination, config)
         origin_xy = self._agent_navigation_origin()
         goal = np.asarray(config["rooms"][room_name]["points"][point_name], dtype=np.float64)
@@ -2361,7 +2372,6 @@ class IsaacLift2Runtime:
             "destination": f"{room_name}.{point_name}",
         }, sort_keys=True).encode("utf-8")
         route_id = hashlib.sha256(route_key).hexdigest()[:16]
-        grid, _, _ = self._agent_navigation_map()
         route_image = self.public_output_dir() / "room_navigation" / f"route_{route_id}.png"
         stride = max(1, len(planned.path_xy) // 120)
         overlays = [
@@ -2948,14 +2958,25 @@ class IsaacLift2Runtime:
             return diagnostics
 
         prepared = getattr(self, "_prepared_navigation_plan", None)
+        prepared_goal = (
+            prepared.get("goal_world") if isinstance(prepared, dict) else None
+        )
         prepared_matches = bool(
             isinstance(prepared, dict)
+            and prepared_goal is not None
             and np.allclose(
-                goal_world,
-                prepared.get("goal_world"),
-                atol=1.0e-9,
+                goal_world[:2],
+                np.asarray(prepared_goal, dtype=np.float64)[:2],
+                atol=1.0e-6,
                 rtol=0.0,
             )
+            and abs(
+                math.remainder(
+                    float(goal_world[2]) - float(prepared_goal[2]),
+                    math.tau,
+                )
+            )
+            <= 1.0e-6
             and np.allclose(
                 np.array(
                     [start_position_world[0], start_position_world[1], start_yaw]
