@@ -158,6 +158,8 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
         raise ValueError('gpu_groups must contain nonempty GPU lists')
     devices = physical_gpu_ids(runtime)
     if not devices or len(set(devices))!=len(devices) or any(type(g)!=int or g<0 for g in devices): raise ValueError('invalid GPU selection')
+    if gpus is not None:
+        runtime['reserved_gpu_ids'] = [g for g in runtime['reserved_gpu_ids'] if g not in set(devices)]
     if set(devices)&set(runtime['reserved_gpu_ids']): raise ValueError('selected GPU is reserved')
     if runtime['evaluation_mode'] not in ('fast','diagnostic','full') or not all(type(runtime[k]) is bool for k in ['record_video','record_agent_evidence']):
         raise ValueError('benchmark requires a supported mode and boolean recording flags')

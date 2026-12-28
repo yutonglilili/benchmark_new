@@ -18,7 +18,7 @@ def output_path(value):
     """Redirect legacy new-output names, without silently splitting old runs."""
     path = Path(value).expanduser().absolute()
     resolved = path.resolve()
-    if resolved.is_relative_to(OUTPUT_ROOT):
+    if resolved.is_relative_to(OUTPUT_ROOT) or resolved.is_relative_to(OUTPUT_ROOT.resolve()):
         return resolved
     legacy_data = DATA_ROOT / 'My_Project/outputs'
     if path.is_relative_to(legacy_data):
@@ -132,4 +132,5 @@ def method_snapshot_allowed(package, project_root=PROJECT_ROOT):
     """Controller-selected frozen methods may live on the data filesystem."""
     package = Path(package).resolve()
     return (package.is_relative_to(DATA_ROOT)
+            or package.is_relative_to(DATA_ROOT.resolve())
             or package.is_relative_to(Path(project_root) / 'outputs'))

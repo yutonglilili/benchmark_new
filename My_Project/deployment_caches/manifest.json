@@ -3,7 +3,7 @@
   "git_commit": "888e632b9",
   "canonical_project_path": "/home/lyt/benchmark_new/My_Project",
   "canonical_outputs_root": "/data-training/lyt/outputs",
-  "expected_declaration_sha256": "a91d84696991952e40e3200a053b1f9e1ea60c670f014c3b1b7f9ab666ac43b4",
+  "expected_declaration_sha256": "38a05041053b8128002669c807d047bcc900da2bfbf17f9cb668175f0b3bdcf8",
   "archives": [
     {
       "name": "navigation_frozen_v3_20261221",

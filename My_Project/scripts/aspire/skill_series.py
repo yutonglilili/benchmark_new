@@ -60,7 +60,7 @@ def hardware():
         return {}
 
 
-def preflight(root, aspire_library_source=None):
+def preflight(root, aspire_library_source=None, gpus=None):
     if aspire_library_source is not None:
         source = aspire_library_source.expanduser().resolve(strict=True)
         if source.is_symlink() or not source.is_dir():
@@ -97,11 +97,13 @@ def preflight(root, aspire_library_source=None):
     from robolab.benchmark.model_runtime import verified_codex
 
     for suite, cfg in configs.items():
-        row = dict(gpus=cfg["runtime"]["gpu_groups"], services=cfg["services"], deployment=cfg["deployment"])
+        effective_groups = [[g] for g in gpus] if (gpus is not None and suite == "frozen") else cfg["runtime"]["gpu_groups"]
+        checked_gpus = list(gpus) if (gpus is not None and suite == "frozen") else benchmark.physical_gpu_ids(cfg["runtime"])
+        row = dict(gpus=effective_groups, services=cfg["services"], deployment=cfg["deployment"])
         try:
             row["codex"] = verified_codex(cfg["model"], benchmark.environment(cfg, root))
             row.update(status="ready", health=benchmark.check(cfg))
-            if any(str(i) not in devices for i in benchmark.physical_gpu_ids(cfg["runtime"])):
+            if any(str(i) not in devices for i in checked_gpus):
                 raise RuntimeError("GPU unavailable")
         except Exception as e:
             row.update(status="not_deployed", reason=type(e).__name__)
@@ -290,7 +292,8 @@ def run(root, args):
         return 0
     cfg = ss.config(unit.split("-")[0])
     devices = hardware()
-    if any(str(i) not in devices for i in benchmark.physical_gpu_ids(cfg["runtime"])):
+    checked_gpus = list(args.gpus) if args.gpus is not None else benchmark.physical_gpu_ids(cfg["runtime"])
+    if any(str(i) not in devices for i in checked_gpus):
         raise ss.Pending("Configured GPU unavailable")
     try:
         benchmark.check(cfg)
@@ -391,7 +394,7 @@ def main(argv_=None):
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             return (
-                preflight(root, args.aspire_library_source)
+                preflight(root, args.aspire_library_source, args.gpus)
                 if args.action == "preflight"
                 else run(root, args)
             )
