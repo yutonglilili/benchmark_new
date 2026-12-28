@@ -29,7 +29,7 @@ from robolab.core.navigation.agent_tool.room_graph import (
 
 
 ROOT = Path(__file__).resolve().parents[2]
-CACHE = Path("/data-training/lyt/outputs/navigation_frozen_v3_20261221")
+CACHE = Path("/data-training/lyt/outputs/navigation_frozen_v4_20261229")
 OUT = ROOT / "main_results" / "navigation_maps" / "frozen_fixed"
 COLORS = {
     "kitchen": "#e66101",

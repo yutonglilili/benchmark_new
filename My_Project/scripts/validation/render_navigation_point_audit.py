@@ -34,14 +34,14 @@ FROZEN_ASSETS_PATH = ROOT / "configs" / "frozen_scene_assets.json"
 CACHE_SPECS = {
     "single": ROOT / ".." / ".." / "data-training" / "lyt" / "outputs" / "navigation_cache_v5_combo_20261221",
     "combo": ROOT / ".." / ".." / "data-training" / "lyt" / "outputs" / "navigation_cache_v5_combo_20261221",
-    "frozen": ROOT / ".." / ".." / "data-training" / "lyt" / "outputs" / "navigation_frozen_v3_20261221",
+    "frozen": ROOT / ".." / ".." / "data-training" / "lyt" / "outputs" / "navigation_frozen_v4_20261229",
 }
 # The absolute paths above are used on the benchmark host. Resolve explicitly
 # because the repository is under /home/lyt/benchmark_new/My_Project.
 CACHE_SPECS = {
     "single": Path("/data-training/lyt/outputs/navigation_cache_v5_combo_20261221"),
     "combo": Path("/data-training/lyt/outputs/navigation_cache_v5_combo_20261221"),
-    "frozen": Path("/data-training/lyt/outputs/navigation_frozen_v3_20261221"),
+    "frozen": Path("/data-training/lyt/outputs/navigation_frozen_v4_20261229"),
 }
 
 ROOM_COLORS = {

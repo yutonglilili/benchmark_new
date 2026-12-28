@@ -9,12 +9,26 @@ TASK_KEY = "Task_44_2can_cabinet"
 MOVABLE = {
     "sardines": "/root/kitchen/model_Can_Toy_B0C1KFXZ6C_Sardines_69323/E_Can_Toy_B0C1KFXZ6C_Sardines001_2",
     "catfood": "/root/kitchen/model_Can_Toy_B09312SFGB_CatFood_69323/E_Can_Toy_B09312SFGB_CatFoodM002_2",
+    "right": "/root/kitchen/model_HAVSTA_Cabinet_with_plinth_white_81x47x89cm_1_/E_door1_3",
+    "left": "/root/kitchen/model_HAVSTA_Cabinet_with_plinth_white_81x47x89cm_1_/E_door2_50",
 }
 TARGETS = {
     "shelf": "/root/kitchen/model_HAVSTA_Cabinet_with_plinth_white_81x47x89cm_1_/E_HAVSTA_Cabinet_with_plinth_white_81x47x89cm_28/E_shelf_10",
+    "cabinet": "/root/kitchen/model_HAVSTA_Cabinet_with_plinth_white_81x47x89cm_1_/E_HAVSTA_Cabinet_with_plinth_white_81x47x89cm_28",
     "table": "/root/kitchen/model_board",
 }
-JOINTS = {}
+JOINTS = {
+    "right": [
+        "cabinet",
+        "/root/kitchen/model_HAVSTA_Cabinet_with_plinth_white_81x47x89cm_1_/E_door1_3/RevoluteJoint",
+        "lower",
+    ],
+    "left": [
+        "cabinet",
+        "/root/kitchen/model_HAVSTA_Cabinet_with_plinth_white_81x47x89cm_1_/E_door2_50/RevoluteJoint",
+        "upper",
+    ],
+}
 BINDING = common.bind(TASK_KEY, MOVABLE, TARGETS, JOINTS)
 
 

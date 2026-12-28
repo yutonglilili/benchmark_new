@@ -151,7 +151,7 @@ def main() -> None:
     # 2. Install or rebuild the 3 static navigation map caches
     if same_project_path:
         for name in (
-            "navigation_frozen_v3_20261221",
+            "navigation_frozen_v4_20261229",
             "navigation_cache_v5_furniture_20261219",
             "navigation_cache_v5_combo_20261221",
         ):
@@ -169,7 +169,7 @@ def main() -> None:
             "building local-path-keyed static navigation caches from local USD assets (~3-4 min on CPU)...",
             flush=True,
         )
-        build_local_map_cache(outputs_root, "navigation_frozen_v3_20261221", ["configs/benchmark/frozen_tasks.yaml"])
+        build_local_map_cache(outputs_root, "navigation_frozen_v4_20261229", ["configs/benchmark/frozen_tasks.yaml"])
         build_local_map_cache(outputs_root, "navigation_cache_v5_combo_20261221", ["configs/benchmark/single_skill_tasks.yaml", "configs/benchmark/combo_tasks.yaml"])
         if not verify_map_dir(outputs_root / "navigation_cache_v5_furniture_20261219"):
             print("[install_caches] Mirroring navigation_cache_v5_combo_20261221 -> navigation_cache_v5_furniture_20261219 ...", flush=True)

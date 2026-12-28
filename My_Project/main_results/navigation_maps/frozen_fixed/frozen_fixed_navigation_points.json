@@ -4,7 +4,7 @@
       "layout": "frozen_layout_a",
       "task": 42,
       "seed": 25,
-      "cache": "/data-training/lyt/outputs/navigation_frozen_v3_20261221/navigation_0499e344cb073994f108e766.npz",
+      "cache": "/data-training/lyt/outputs/navigation_frozen_v4_20261229/navigation_0499e344cb073994f108e766.npz",
       "image": "main_results/navigation_maps/frozen_fixed/frozen_layout_a_task42_seed0025.png",
       "points": [
         {
@@ -53,7 +53,7 @@
       "layout": "frozen_layout_b",
       "task": 51,
       "seed": 25,
-      "cache": "/data-training/lyt/outputs/navigation_frozen_v3_20261221/navigation_8b915b6ea3c8956a4a8a4f3f.npz",
+      "cache": "/data-training/lyt/outputs/navigation_frozen_v4_20261229/navigation_8a3b6057bf34d23f09967b86.npz",
       "image": "main_results/navigation_maps/frozen_fixed/frozen_layout_b_task51_seed0025.png",
       "points": [
         {

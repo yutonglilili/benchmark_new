@@ -106,6 +106,18 @@ class TestFrozenProgress(unittest.TestCase):
                 self.assertTrue(s.step(name, *goals)[1][0])
                 self.assertFalse(s.step(*goals)[1].any())
 
+    def test_loaded_drawer_close_settling_lag(self):
+        for i in (36, 39, 54):
+            s = Scenario(i)
+            name = list(s.plan)[-1]
+            goals = s.plan[name]["requires"]
+            with self.subTest(task=i):
+                # Closed at reset -> opened & loaded -> drawer settles 1 tick before contents.
+                self.assertFalse(s.step(name)[1].any())
+                self.assertFalse(s.step(*goals)[1].any())
+                self.assertFalse(s.step(name)[1].any())
+                self.assertTrue(s.step(name, *goals)[1][0])
+
     def test_independent_outcomes_in_every_order(self):
         for number in (45, 47, 49, 52, 53, 55, 57, 59, 61, 62, 63, 64):
             finals = [k for k, v in stages(number).items() if v.get("final")]

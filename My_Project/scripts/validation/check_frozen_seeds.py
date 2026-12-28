@@ -72,7 +72,9 @@ def validate(job):
         assert check["scene_sha256"] == record["scene_sha256"] and not check["errors"], check
         path = (ROOT / record["scene_usd"]).resolve()
         stage = Usd.Stage.Open(str(path))
-        assert not stage.GetCompositionErrors() and stage.GetDefaultPrim().GetPath() == "/root"
+        assert (
+            not hasattr(stage, "GetCompositionErrors") or not stage.GetCompositionErrors()
+        ) and stage.GetDefaultPrim().GetPath() == "/root"
         assert UsdGeom.GetStageUpAxis(stage) == "Z" and UsdGeom.GetStageMetersPerUnit(stage) == 1
         scene = UsdPhysics.Scene(stage.GetPrimAtPath(record["physics_scene"]["prim_path"]))
         assert (

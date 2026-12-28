@@ -228,6 +228,7 @@ def track(world, key, plan, current, observer_factory=None, credit_guards=None):
     dependencies = {name: spec.get("requires", []) for name, spec in plan.items()}
     final = []
     required = []
+    next_prev = physical.clone()
     for j, (name, spec) in enumerate(plan.items()):
         if spec.get("final"):
             final.append(j)
@@ -235,7 +236,12 @@ def track(world, key, plan, current, observer_factory=None, credit_guards=None):
             required.append(j)
         if dependencies[name]:
             # A state reached too soon has to be established again in order.
-            reached[:, j] &= ~state["prev"][:, j]
+            # Once prior milestones are already done after an observed open
+            # state, a 1-2 frame lag while the closed container's contents
+            # finish settling must not lock out closure credit.
+            blocked = state["prev"][:, j]
+            reached[:, j] &= ~blocked
+            all_prior = torch.ones_like(fresh)
             for dep in dependencies[name]:
                 i = names.index(dep)
                 prior = done[:, i]
@@ -243,11 +249,13 @@ def track(world, key, plan, current, observer_factory=None, credit_guards=None):
                 # contents. It must still close after an observed open state.
                 if spec["kind"] == "close" and plan[dep]["kind"] == "place":
                     prior = prior | (reached[:, i] & (state["last"] >= 0))
-                reached[:, j] &= prior
+                all_prior &= prior
                 if plan[dep].get("final"):
                     reached[:, j] &= flags[:, i]
+            reached[:, j] &= all_prior
+            next_prev[:, j] = physical[:, j] & (~all_prior | blocked)
     done |= reached & fresh[:, None]
-    state["prev"].copy_(torch.where(fresh[:, None], physical, state["prev"]))
+    state["prev"].copy_(torch.where(fresh[:, None], next_prev, state["prev"]))
     state["last"].copy_(tick)
     success = flags[:, final].all(-1)
     if required:
